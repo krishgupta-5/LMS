@@ -1,0 +1,173 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useAuth } from "@/components/layout/AuthProvider";
+import { logout } from "@/lib/auth";
+import Container from "@/components/ui/Container";
+import Button from "@/components/ui/Button";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+
+function NavItem({
+  href,
+  children,
+  onClick,
+}: {
+  href: string;
+  children: React.ReactNode;
+  onClick?: () => void;
+}) {
+  return (
+    <a
+      href={href}
+      onClick={onClick}
+      className="rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+    >
+      {children}
+    </a>
+  );
+}
+
+export default function Navbar() {
+  const user = useAuth();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  async function handleLogout() {
+    await logout();
+    setOpen(false);
+  }
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
+      <Container className="py-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 sm:gap-4">
+            <a href="/" className="text-sm font-semibold tracking-tight text-foreground">
+              Babua LMS
+            </a>
+
+            <nav className="hidden items-center gap-1 sm:flex">
+              <NavItem href="/courses">Courses</NavItem>
+              <span
+                className="rounded-md px-2 py-1.5 text-sm text-muted-foreground/60"
+                aria-disabled="true"
+                title="Community is coming soon"
+              >
+                Community
+              </span>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <nav className="hidden items-center gap-1 sm:flex">
+              {!user ? (
+                <>
+                  <NavItem href="/auth/login">Login</NavItem>
+                  <a
+                    href="/auth/signup"
+                    className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                  >
+                    Sign up
+                  </a>
+                </>
+              ) : (
+                <>
+                  <NavItem href="/protected/dashboard">Dashboard</NavItem>
+                  <Button
+                    variant="secondary"
+                    fullWidth={false}
+                    onClick={handleLogout}
+                  >
+                    Logout
+                  </Button>
+                </>
+              )}
+            </nav>
+
+            <ThemeToggle />
+
+            <button
+              type="button"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground sm:hidden"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              onClick={() => setOpen((v) => !v)}
+            >
+              {open ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="h-5 w-5"
+                >
+                  <path d="M18 6 6 18" />
+                  <path d="M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="h-5 w-5"
+                >
+                  <path d="M4 6h16" />
+                  <path d="M4 12h16" />
+                  <path d="M4 18h16" />
+                </svg>
+              )}
+            </button>
+          </div>
+        </div>
+      </Container>
+
+      {open ? (
+        <div className="border-t border-border bg-background sm:hidden">
+          <Container className="py-3">
+            <div className="flex flex-col gap-1">
+              <NavItem href="/courses">Courses</NavItem>
+              <span
+                className="rounded-md px-2 py-1.5 text-sm text-muted-foreground/60"
+                aria-disabled="true"
+              >
+                Community
+              </span>
+
+              <div className="my-2 h-px bg-border" />
+
+              {!user ? (
+                <>
+                  <NavItem href="/auth/login">Login</NavItem>
+                  <a
+                    href="/auth/signup"
+                    className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                  >
+                    Sign up
+                  </a>
+                </>
+              ) : (
+                <>
+                  <NavItem href="/protected/dashboard">Dashboard</NavItem>
+                  <Button
+                    variant="secondary"
+                    fullWidth={true}
+                    onClick={handleLogout}
+                    className="justify-start"
+                  >
+                    Logout
+                  </Button>
+                </>
+              )}
+            </div>
+          </Container>
+        </div>
+      ) : null}
+    </header>
+  );
+}

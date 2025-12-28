@@ -12,12 +12,14 @@ import Container from "@/components/ui/Container";
 export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [success, setSuccess] = useState(false); // ✅ added
   const user = useAuth();
   const router = useRouter();
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
     await signup(email, password);
+    setSuccess(true); // ✅ trigger toast
   }
 
   useEffect(() => {
@@ -44,7 +46,14 @@ export default function SignupPage() {
               Free access to all learning content.
             </p>
 
-            <div className="mt-4 min-h-[20px]" aria-live="polite" />
+            {/* ✅ Success toast */}
+            <div className="mt-4 min-h-[20px]" aria-live="polite">
+              {success && (
+                <div className="rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-800">
+                  Account created successfully 🎉
+                </div>
+              )}
+            </div>
 
             <form onSubmit={handleSignup} className="mt-4 space-y-4">
               <Input
