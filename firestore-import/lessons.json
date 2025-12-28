@@ -1,0 +1,154 @@
+{
+  "lessons": {
+    "two_pointers_day_1": {
+      "courseId": "dsa",
+      "moduleId": "two_pointers",
+      "title": "Two Pointers – Theory",
+      "description": "DSA Pattern #1 – Core two pointers intuition",
+      "day": 1,
+      "order": 1,
+      "duration": "37:16",
+      "youtubeUrl": "https://www.youtube.com/watch?v=Elnhh8cC2vM&list=PLVItHqpXY_DDScMxEiRhVwfSYZLDtlIiM&index=1",
+      "thumbnailUrl": "/thumbnails/two-pointers-day-1.png",
+      "questions": [],
+      "isPublished": true
+    },
+    "two_pointers_day_2": {
+      "courseId": "dsa",
+      "moduleId": "two_pointers",
+      "title": "Master 5 Two Pointer Problems",
+      "description": "Hands-on interview level problems",
+      "day": 2,
+      "order": 2,
+      "duration": "1:08:17",
+      "youtubeUrl": "https://www.youtube.com/watch?v=Yi90cuHYyWQ&list=PLVItHqpXY_DDScMxEiRhVwfSYZLDtlIiM&index=2",
+      "thumbnailUrl": "/thumbnails/two-pointers-day-2.png",
+      "questions": [
+        {
+          "title": "Valid Palindrome",
+          "leetcodeId": 125,
+          "leetcodeUrl": "https://leetcode.com/problems/valid-palindrome/description/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Reverse String",
+          "leetcodeId": 344,
+          "leetcodeUrl": "https://leetcode.com/problems/reverse-string/description/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Squares of a Sorted Array",
+          "leetcodeId": 977,
+          "leetcodeUrl": "https://leetcode.com/problems/squares-of-a-sorted-array/description/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Valid Palindrome II",
+          "leetcodeId": 680,
+          "leetcodeUrl": "https://leetcode.com/problems/valid-palindrome-ii/description/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Valid Word Abbreviation",
+          "leetcodeId": "NeetCode",
+          "leetcodeUrl": "https://neetcode.io/problems/valid-word-abbreviation/question?list=neetcode250",
+          "difficulty": "Medium"
+        }
+      ],
+      "isPublished": true
+    },
+    "two_pointers_day_3": {
+      "courseId": "dsa",
+      "moduleId": "two_pointers",
+      "title": "5 LeetCode Problems Explained",
+      "description": "Two pointer pattern on LeetCode",
+      "day": 3,
+      "order": 3,
+      "duration": "1:28:24",
+      "youtubeUrl": "https://www.youtube.com/watch?v=VIDEO_ID_3",
+      "thumbnailUrl": "/thumbnails/two-pointers-day-3.png",
+      "questions": [
+        {
+          "title": "Two Sum II",
+          "leetcodeId": 167,
+          "leetcodeUrl": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
+          "difficulty": "Medium"
+        }
+      ],
+      "isPublished": true
+    },
+    "fast_slow_day_7": {
+      "courseId": "dsa",
+      "moduleId": "fast_slow_pointers",
+      "title": "Fast & Slow Pointers – Theory",
+      "description": "Cycle detection and linked list tricks",
+      "day": 7,
+      "order": 1,
+      "duration": "34:48",
+      "youtubeUrl": "https://www.youtube.com/watch?v=VIDEO_ID_7",
+      "thumbnailUrl": "/thumbnails/fast-slow-day-7.png",
+      "questions": [
+        {
+          "title": "Linked List Cycle",
+          "leetcodeId": 141,
+          "leetcodeUrl": "https://leetcode.com/problems/linked-list-cycle/",
+          "difficulty": "Easy"
+        }
+      ],
+      "isPublished": true
+    },
+    "sliding_window_day_12": {
+      "courseId": "dsa",
+      "moduleId": "sliding_window",
+      "title": "Sliding Window – Theory",
+      "description": "Fixed and dynamic sliding window",
+      "day": 12,
+      "order": 1,
+      "duration": "1:10:05",
+      "youtubeUrl": "https://www.youtube.com/watch?v=VIDEO_ID_12",
+      "thumbnailUrl": "/thumbnails/sliding-window-day-12.png",
+      "questions": [],
+      "isPublished": true
+    },
+    "sliding_window_day_18": {
+      "courseId": "dsa",
+      "moduleId": "sliding_window",
+      "title": "Longest Repeating Character Replacement",
+      "description": "Brute force → optimized sliding window",
+      "day": 18,
+      "order": 6,
+      "duration": "52:17",
+      "youtubeUrl": "https://www.youtube.com/watch?v=VIDEO_ID_18",
+      "thumbnailUrl": "/thumbnails/sliding-window-day-18.png",
+      "questions": [
+        {
+          "title": "Longest Repeating Character Replacement",
+          "leetcodeId": 424,
+          "leetcodeUrl": "https://leetcode.com/problems/longest-repeating-character-replacement/",
+          "difficulty": "Medium"
+        }
+      ],
+      "isPublished": true
+    },
+    "intervals_day_21": {
+      "courseId": "dsa",
+      "moduleId": "intervals",
+      "title": "Merge Intervals",
+      "description": "LeetCode 56 – Interval merging pattern",
+      "day": 21,
+      "order": 3,
+      "duration": "19:05",
+      "youtubeUrl": "https://www.youtube.com/watch?v=VIDEO_ID_21",
+      "thumbnailUrl": "/thumbnails/intervals-day-21.png",
+      "questions": [
+        {
+          "title": "Merge Intervals",
+          "leetcodeId": 56,
+          "leetcodeUrl": "https://leetcode.com/problems/merge-intervals/",
+          "difficulty": "Medium"
+        }
+      ],
+      "isPublished": true
+    }
+  }
+}

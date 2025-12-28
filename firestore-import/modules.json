@@ -1,0 +1,184 @@
+{
+  "modules": {
+    "two_pointers": {
+      "courseId": "dsa",
+      "title": "Two Pointers",
+      "order": 1,
+      "isPublished": true
+    },
+    "fast_slow_pointers": {
+      "courseId": "dsa",
+      "title": "Fast and Slow Pointers",
+      "order": 2,
+      "isPublished": true
+    },
+    "sliding_window": {
+      "courseId": "dsa",
+      "title": "Sliding Window",
+      "order": 3,
+      "isPublished": true
+    },
+    "intervals": {
+      "courseId": "dsa",
+      "title": "Intervals",
+      "order": 4,
+      "isPublished": true
+    },
+    "linked_list_in_place": {
+      "courseId": "dsa",
+      "title": "Linked List: In-Place Manipulation",
+      "order": 5,
+      "isPublished": true
+    },
+    "heaps": {
+      "courseId": "dsa",
+      "title": "Heaps",
+      "order": 6,
+      "isPublished": true
+    },
+    "k_way_merge": {
+      "courseId": "dsa",
+      "title": "K-way Merge",
+      "order": 7,
+      "isPublished": true
+    },
+    "top_k_elements": {
+      "courseId": "dsa",
+      "title": "Top K Elements",
+      "order": 8,
+      "isPublished": true
+    },
+    "binary_search": {
+      "courseId": "dsa",
+      "title": "Binary Search",
+      "order": 9,
+      "isPublished": true
+    },
+    "subsets": {
+      "courseId": "dsa",
+      "title": "Subsets",
+      "order": 10,
+      "isPublished": true
+    },
+    "greedy_programming": {
+      "courseId": "dsa",
+      "title": "Greedy Programming",
+      "order": 11,
+      "isPublished": true
+    },
+    "backtracking": {
+      "courseId": "dsa",
+      "title": "Backtracking",
+      "order": 12,
+      "isPublished": true
+    },
+    "dynamic_programming": {
+      "courseId": "dsa",
+      "title": "Dynamic Programming",
+      "order": 13,
+      "isPublished": true
+    },
+    "cyclic_sort": {
+      "courseId": "dsa",
+      "title": "Cyclic Sort",
+      "order": 14,
+      "isPublished": true
+    },
+    "topological_sort": {
+      "courseId": "dsa",
+      "title": "Topological Sort",
+      "order": 15,
+      "isPublished": true
+    },
+    "sort_and_search": {
+      "courseId": "dsa",
+      "title": "Sort and Search",
+      "order": 16,
+      "isPublished": true
+    },
+    "matrices": {
+      "courseId": "dsa",
+      "title": "Matrices",
+      "order": 17,
+      "isPublished": true
+    },
+    "stacks": {
+      "courseId": "dsa",
+      "title": "Stacks",
+      "order": 18,
+      "isPublished": true
+    },
+    "graphs": {
+      "courseId": "dsa",
+      "title": "Graphs",
+      "order": 19,
+      "isPublished": true
+    },
+    "tree_dfs": {
+      "courseId": "dsa",
+      "title": "Tree Depth-First Search",
+      "order": 20,
+      "isPublished": true
+    },
+    "tree_bfs": {
+      "courseId": "dsa",
+      "title": "Tree Breadth-First Search",
+      "order": 21,
+      "isPublished": true
+    },
+    "trie": {
+      "courseId": "dsa",
+      "title": "Trie",
+      "order": 22,
+      "isPublished": true
+    },
+    "hashmap": {
+      "courseId": "dsa",
+      "title": "HashMap",
+      "order": 23,
+      "isPublished": true
+    },
+    "tracking_patterns_frequency": {
+      "courseId": "dsa",
+      "title": "Tracking Patterns & Frequency",
+      "order": 24,
+      "isPublished": true
+    },
+    "union_find": {
+      "courseId": "dsa",
+      "title": "Union Find",
+      "order": 25,
+      "isPublished": true
+    },
+    "custom_data_structures": {
+      "courseId": "dsa",
+      "title": "Custom Data Structures",
+      "order": 26,
+      "isPublished": true
+    },
+    "bitwise_manipulation": {
+      "courseId": "dsa",
+      "title": "Bitwise Manipulation",
+      "order": 27,
+      "isPublished": true
+    },
+    "math_and_geometry": {
+      "courseId": "dsa",
+      "title": "Math and Geometry",
+      "order": 28,
+      "isPublished": true
+    },
+    "segment_tree": {
+      "courseId": "dsa",
+      "title": "Segment Tree",
+      "order": 29,
+      "isPublished": true
+    },
+    "extra_problems": {
+      "courseId": "dsa",
+      "title": "Extra Problems",
+      "order": 30,
+      "isPublished": true
+    }
+  }
+}
