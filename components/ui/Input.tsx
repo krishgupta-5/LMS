@@ -1,70 +1,32 @@
-type InputProps = {
-  id?: string;
-  name?: string;
-  type?: string;
+import { forwardRef } from "react";
+
+// Extend standard HTML Input attributes so 'value', 'onChange', etc. work automatically
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
-  placeholder: string;
-  autoComplete?: string;
   error?: string;
-  hint?: string;
-  required?: boolean;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-};
-
-export default function Input({
-  id,
-  name,
-  type = "text",
-  label,
-  placeholder,
-  autoComplete,
-  error,
-  hint,
-  required = true,
-  onChange,
-}: InputProps) {
-  const inputId = id ?? name;
-  const describedBy = error
-    ? `${inputId ?? "field"}-error`
-    : hint
-      ? `${inputId ?? "field"}-hint`
-      : undefined;
-
-  return (
-    <div className="space-y-2">
-      {label ? (
-        <label
-          htmlFor={inputId}
-          className="block text-sm font-medium text-foreground"
-        >
-          {label}
-        </label>
-      ) : null}
-
-      <input
-        id={inputId}
-        name={name}
-        type={type}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        onChange={onChange}
-        required={required}
-        aria-invalid={Boolean(error)}
-        aria-describedby={describedBy}
-        className={`block w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground shadow-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
-          error ? "border-red-500 focus:ring-red-500" : "border-input"
-        }`}
-      />
-
-      {error ? (
-        <p id={`${inputId ?? "field"}-error`} className="text-sm text-red-500 dark:text-red-400">
-          {error}
-        </p>
-      ) : hint ? (
-        <p id={`${inputId ?? "field"}-hint`} className="text-sm text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-    </div>
-  );
 }
+
+const Input = forwardRef<HTMLInputElement, InputProps>(
+  ({ className, type, label, error, ...props }, ref) => {
+    return (
+      <div className="w-full space-y-2">
+        {label && (
+          <label className="text-sm font-medium leading-none text-white peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+            {label}
+          </label>
+        )}
+        <input
+          type={type}
+          className={`flex h-10 w-full rounded-md border border-white/10 bg-black/50 px-3 py-2 text-sm text-white ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+          ref={ref}
+          {...props} // This spreads 'value', 'onChange', and other props to the actual input tag
+        />
+        {error && <p className="text-xs text-red-500">{error}</p>}
+      </div>
+    );
+  }
+);
+
+Input.displayName = "Input";
+
+export default Input;
