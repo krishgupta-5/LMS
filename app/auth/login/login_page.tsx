@@ -8,6 +8,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
+import Link from "next/link";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -45,12 +46,9 @@ export default function LoginPage() {
       <Container className="flex min-h-screen items-center justify-center py-12">
         <div className="w-full max-w-md">
           <div className="mb-6">
-            <a
-              href="/"
-              className="text-sm font-semibold tracking-tight text-foreground"
-            >
+            <Link href="/" className="text-sm font-semibold tracking-tight text-foreground">
               Babua LMS
-            </a>
+            </Link>
           </div>
 
           <Card className="p-6 sm:p-8">
@@ -61,7 +59,6 @@ export default function LoginPage() {
               Login to continue learning.
             </p>
 
-            {/* Error / popup messages */}
             <div className="mt-4 min-h-[20px]" aria-live="polite">
               {error === "WRONG_PASSWORD" && (
                 <p className="text-sm text-red-600">
@@ -74,12 +71,12 @@ export default function LoginPage() {
                   <p className="font-medium text-yellow-800">
                     This email is not registered.
                   </p>
-                  <a
+                  <Link
                     href="/auth/signup"
                     className="mt-2 inline-block font-semibold text-foreground hover:underline"
                   >
                     Create an account →
-                  </a>
+                  </Link>
                 </div>
               )}
 
@@ -119,12 +116,9 @@ export default function LoginPage() {
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
             New here?{" "}
-            <a
-              href="/auth/signup"
-              className="font-medium text-foreground hover:underline"
-            >
+            <Link href="/auth/signup" className="font-medium text-foreground hover:underline">
               Create an account
-            </a>
+            </Link>
           </p>
         </div>
       </Container>

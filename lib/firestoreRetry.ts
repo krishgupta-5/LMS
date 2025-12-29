@@ -5,12 +5,14 @@ function sleep(ms: number) {
 function shouldRetry(error: unknown) {
   const anyErr = error as any;
   const code = anyErr?.code;
-  const message = String(anyErr?.message ?? "").toLowerCase();
+  
+  // Do NOT retry if it's a permission issue or a "not-found"
+  if (code === 'permission-denied' || code === 'not-found') return false;
 
+  const message = String(anyErr?.message ?? "").toLowerCase();
   if (code === 14 || code === "unavailable") return true;
-  if (message.includes("etimedout")) return true;
-  if (message.includes("unavailable")) return true;
-  if (message.includes("deadline")) return true;
+  if (message.includes("etimedout") || message.includes("deadline")) return true;
+  
   return false;
 }
 

@@ -27,9 +27,9 @@ export default function Button({
   } as const;
 
   const variants = {
-    primary: "bg-primary text-primary-foreground hover:bg-primary/90",
-    secondary: "border border-input bg-background text-secondary-foreground hover:bg-accent hover:text-accent-foreground",
-    ghost: "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+    primary: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 ring-1 ring-white/20",
+secondary: "border border-white/10 bg-white/5 text-white hover:bg-white/10 backdrop-blur-sm",
+ghost: "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
   } as const;
 
   return (

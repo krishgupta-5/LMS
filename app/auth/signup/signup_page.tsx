@@ -8,18 +8,19 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
+import Link from "next/link";
 
 export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [success, setSuccess] = useState(false); // ✅ added
+  const [success, setSuccess] = useState(false);
   const user = useAuth();
   const router = useRouter();
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
     await signup(email, password);
-    setSuccess(true); // ✅ trigger toast
+    setSuccess(true);
   }
 
   useEffect(() => {
@@ -33,9 +34,9 @@ export default function SignupPage() {
       <Container className="flex min-h-screen items-center justify-center py-12">
         <div className="w-full max-w-md">
           <div className="mb-6">
-            <a href="/" className="text-sm font-semibold tracking-tight text-foreground">
+            <Link href="/" className="text-sm font-semibold tracking-tight text-foreground">
               Babua LMS
-            </a>
+            </Link>
           </div>
 
           <Card className="p-6 sm:p-8">
@@ -46,7 +47,6 @@ export default function SignupPage() {
               Free access to all learning content.
             </p>
 
-            {/* ✅ Success toast */}
             <div className="mt-4 min-h-[20px]" aria-live="polite">
               {success && (
                 <div className="rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-800">
@@ -82,9 +82,9 @@ export default function SignupPage() {
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
             Already have an account?{" "}
-            <a href="/auth/login" className="font-medium text-foreground hover:underline">
+            <Link href="/auth/login" className="font-medium text-foreground hover:underline">
               Login
-            </a>
+            </Link>
           </p>
         </div>
       </Container>

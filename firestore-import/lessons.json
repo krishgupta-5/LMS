@@ -9,12 +9,12 @@
       "order": 1,
       "duration": "37:16",
       "youtubeUrl": "https://www.youtube.com/watch?v=Elnhh8cC2vM",
-      "thumbnailUrl": "/twopointer.jpg",
+      "thumbnailUrl": "/thumbnail/1.jpeg",
       "questions": [],
       "notes": [
         {
-          "title": "Two Pointers – Visual Notes",
-          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/11_Day/NOTES",
+          "title": "Two Pointers - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/1_Day",
           "source": "github"
         }
       ],
@@ -28,8 +28,8 @@
       "day": 2,
       "order": 2,
       "duration": "1:08:17",
-      "youtubeUrl": "https://www.youtube.com/watch?v=Yi90cuHYyWQ&list=PLVItHqpXY_DDScMxEiRhVwfSYZLDtlIiM&index=2",
-      "thumbnailUrl": "/thumbnails/two-pointers-day-2.png",
+      "youtubeUrl": "https://www.youtube.com/watch?v=Yi90cuHYyWQ",
+      "thumbnailUrl": "/thumbnail/2.jpeg",
       "questions": [
         {
           "title": "Valid Palindrome",
@@ -62,24 +62,179 @@
           "difficulty": "Medium"
         }
       ],
+      "notes": [
+        {
+          "title": "Two Pointers - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/2_Day",
+          "source": "github"
+        }
+      ],
       "isPublished": true
     },
     "two_pointers_day_3": {
       "courseId": "dsa",
       "moduleId": "two_pointers",
-      "title": "5 LeetCode Problems Explained",
-      "description": "Two pointer pattern on LeetCode",
+      "title": "Two Pointer Pattern – 5 LeetCode Problems",
+      "description": "Deep dive into two pointer problems",
       "day": 3,
       "order": 3,
       "duration": "1:28:24",
-      "youtubeUrl": "https://www.youtube.com/watch?v=VIDEO_ID_3",
-      "thumbnailUrl": "/thumbnails/two-pointers-day-3.png",
+      "youtubeUrl": "https://youtu.be/SP065oLnxGA?si=lQb6DyzV7IW8mQoZ",
+      "thumbnailUrl": "/thumbnail/3.jpeg",
       "questions": [
         {
-          "title": "Two Sum II",
-          "leetcodeId": 167,
-          "leetcodeUrl": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
+          "title": "Merge Sorted Array",
+          "leetcodeId": 88,
+          "leetcodeUrl": "https://leetcode.com/problems/merge-sorted-array/",
+          "difficulty": "Easy"
+        },
+        {
+          "title": "Count Pairs Whose Sum is Less than Target",
+          "leetcodeId": 259,
+          "leetcodeUrl": "https://leetcode.com/problems/count-pairs-whose-sum-is-less-than-target/",
+          "difficulty": "Easy"
+        },
+        {
+          "title": "Two Sum",
+          "leetcodeId": 1,
+          "leetcodeUrl": "https://leetcode.com/problems/two-sum/description/",
+          "difficulty": "Easy"
+        },
+        {
+          "title": "Valid Palindrome II",
+          "leetcodeId": 680,
+          "leetcodeUrl": "https://leetcode.com/problems/valid-palindrome-ii/description/",
           "difficulty": "Medium"
+        },
+        {
+          "title": "Two Sum II - Input Array Is Sorted",
+          "leetcodeId": "167",
+          "leetcodeUrl": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/description/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "3Sum",
+          "leetcodeId": "15",
+          "leetcodeUrl": "https://leetcode.com/problems/3sum/description/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Two Pointers - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/3_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "two_pointers_day_4": {
+      "courseId": "dsa",
+      "moduleId": "two_pointers",
+      "title": "3 Popular Two Pointer Interview Questions",
+      "description": "Frequently asked interview problems",
+      "day": 4,
+      "order": 4,
+      "duration": "54:19",
+      "youtubeUrl": "https://youtu.be/pcj6S1KLxWc?si=lK0FMdC8Hg4KGHSI",
+      "thumbnailUrl": "/thumbnail/4.jpeg",
+      "questions": [
+        {
+          "title": "Sort Two Colors",
+          "leetcodeId": "Programiz",
+          "leetcodeUrl": "https://leetcode.com/problems/sort-colors/description/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Sort Colors",
+          "leetcodeId": 75,
+          "leetcodeUrl": "https://leetcode.com/problems/sort-colors/description/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Remove Nth Node From End of List",
+          "leetcodeId": 19,
+          "leetcodeUrl": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/description/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Two Pointers - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/4_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "two_pointers_day_5": {
+      "courseId": "dsa",
+      "moduleId": "two_pointers",
+      "title": "Advanced Two Pointer Interview Problems",
+      "description": "More real interview problems",
+      "day": 5,
+      "order": 5,
+      "duration": "59:50",
+      "youtubeUrl": "https://youtu.be/jA74srakqvI?si=GQOYHAacmT9fLgSU",
+      "thumbnailUrl": "/thumbnail/5.jpeg",
+      "questions": [
+        {
+          "title": "Strobogrammatic numbers",
+          "leetcodeId": "Programiz",
+          "leetcodeUrl": "https://www.programiz.com/java-programming/online-compiler/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Lowest Common Ancestor of a Binary Tree III",
+          "leetcodeId": "NeetCode",
+          "leetcodeUrl": "https://neetcode.io/problems/lowest-common-ancestor-of-a-binary-tree-iii?list=neetcode250",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Append Characters to String to Make Subsequence",
+          "leetcodeId": 2486,
+          "leetcodeUrl": "https://leetcode.com/problems/append-characters-to-string-to-make-subsequence/description/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Two Pointers - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/5_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "two_pointers_day_6": {
+      "courseId": "dsa",
+      "moduleId": "two_pointers",
+      "title": "Solve 3 Popular String Interview Questions with 1 Trick",
+      "description": "String problems using two pointer based trick",
+      "day": 6,
+      "order": 6,
+      "duration": "46:39",
+      "youtubeUrl": "https://youtu.be/IW8gQ2u2O_I?si=7xHFK2x7FDlHNgss",
+      "thumbnailUrl": "/thumbnail/6.jpeg",
+      "questions": [
+        {
+          "title": "Reverse Words in a String",
+          "leetcodeId": 151,
+          "leetcodeUrl": "https://leetcode.com/problems/reverse-words-in-a-string/description/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Reverse Words in a String III",
+          "leetcodeId": 557,
+          "leetcodeUrl": "https://leetcode.com/problems/reverse-words-in-a-string-iii/description/",
+          "difficulty": "Easy"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Two Pointers - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/6_Day",
+          "source": "github"
         }
       ],
       "isPublished": true
@@ -88,18 +243,162 @@
       "courseId": "dsa",
       "moduleId": "fast_slow_pointers",
       "title": "Fast & Slow Pointers – Theory",
-      "description": "Cycle detection and linked list tricks",
+      "description": "Cycle detection and pointer tricks",
       "day": 7,
       "order": 1,
       "duration": "34:48",
-      "youtubeUrl": "https://www.youtube.com/watch?v=VIDEO_ID_7",
-      "thumbnailUrl": "/thumbnails/fast-slow-day-7.png",
+      "youtubeUrl": "https://youtu.be/FguUjuCzhj0?si=KWtWW1z3bK3WkTM3",
+      "thumbnailUrl": "/thumbnail/7.jpg",
+      "questions": [],
+      "notes": [
+        {
+          "title": "Fast & Slow Pointers - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/7_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "fast_slow_day_8": {
+      "courseId": "dsa",
+      "moduleId": "fast_slow_pointers",
+      "title": "5 Fast & Slow Pointer Interview Problems",
+      "description": "Linked list interview problems",
+      "day": 8,
+      "order": 2,
+      "duration": "1:13:45",
+      "youtubeUrl": "https://youtu.be/eIItwq8UTmU?si=X2IuiGXlVGbHBP8-",
+      "thumbnailUrl": "/thumbnail/8.jpeg",
       "questions": [
+        {
+          "title": "Happy Number",
+          "leetcodeId": 202,
+          "leetcodeUrl": "https://leetcode.com/problems/happy-number/description/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Middle of the Linked List",
+          "leetcodeId": 876,
+          "leetcodeUrl": "https://leetcode.com/problems/middle-of-the-linked-list/description/",
+          "difficulty": "Easy"
+        },
         {
           "title": "Linked List Cycle",
           "leetcodeId": 141,
-          "leetcodeUrl": "https://leetcode.com/problems/linked-list-cycle/",
+          "leetcodeUrl": "https://leetcode.com/problems/linked-list-cycle/description/",
           "difficulty": "Easy"
+        },
+        {
+          "title": "Linked List Cycle II",
+          "leetcodeId": 142,
+          "leetcodeUrl": "https://leetcode.com/problems/linked-list-cycle-ii/description/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Find Length of Loop",
+          "leetcodeId": "GFG",
+          "leetcodeUrl": "https://www.geeksforgeeks.org/problems/find-length-of-loop/1",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Fast & Slow Pointers - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/8_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "fast_slow_day_9": {
+      "courseId": "dsa",
+      "moduleId": "fast_slow_pointers",
+      "title": "More Fast & Slow Pointer Problems",
+      "description": "Advanced linked list tricks",
+      "day": 9,
+      "order": 3,
+      "duration": "58:30",
+      "youtubeUrl": "https://youtu.be/E85jp_rHivc?si=_rgp3TvMXCZiJ3UR",
+      "thumbnailUrl": "/thumbnail/9.jpeg",
+      "questions": [
+        {
+          "title": "Split a Circular Linked List Into Two Halves",
+          "leetcodeId": "GFG",
+          "leetcodeUrl": "https://www.geeksforgeeks.org/problems/split-a-circular-linked-list-into-two-halves/1",
+          "difficulty": "Easy"
+        },
+        {
+          "title": "Palindrome Linked List",
+          "leetcodeId": 234,
+          "leetcodeUrl": "https://leetcode.com/problems/palindrome-linked-list/description/",
+          "difficulty": "Easy"
+        },
+        {
+          "title": "Find the Duplicate Number",
+          "leetcodeId": 287,
+          "leetcodeUrl": "https://leetcode.com/problems/find-the-duplicate-number/description/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Fast & Slow Pointers - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/9_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "fast_slow_day_10": {
+      "courseId": "dsa",
+      "moduleId": "fast_slow_pointers",
+      "title": "Maximum Twin Sum of a Linked List",
+      "description": "LeetCode 2130",
+      "day": 10,
+      "order": 4,
+      "duration": "22:44",
+      "youtubeUrl": "https://youtu.be/t40HN4Rla30?si=1a7QW2TEQNDwz6gY",
+      "thumbnailUrl": "/thumbnail/10.jpeg",
+      "questions": [
+        {
+          "title": "Maximum Twin Sum of a Linked List",
+          "leetcodeId": 2130,
+          "leetcodeUrl": "https://leetcode.com/problems/maximum-twin-sum-of-a-linked-list/description/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Fast & Slow Pointers - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/10_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "fast_slow_day_11": {
+      "courseId": "dsa",
+      "moduleId": "fast_slow_pointers",
+      "title": "Circular Array Loop",
+      "description": "Cycle detection in arrays",
+      "day": 11,
+      "order": 5,
+      "duration": "56:52",
+      "youtubeUrl": "https://youtu.be/nFZ1mysCZc0?si=qCbuBq9oj83kHKRY",
+      "thumbnailUrl": "/thumbnail/11.jpeg",
+      "questions": [
+        {
+          "title": "Circular Array Loop",
+          "leetcodeId": 457,
+          "leetcodeUrl": "https://leetcode.com/problems/circular-array-loop/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Fast & Slow Pointers - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/11_Day",
+          "source": "github"
         }
       ],
       "isPublished": true
@@ -108,31 +407,256 @@
       "courseId": "dsa",
       "moduleId": "sliding_window",
       "title": "Sliding Window – Theory",
-      "description": "Fixed and dynamic sliding window",
+      "description": "Fixed + Dynamic sliding window",
       "day": 12,
       "order": 1,
       "duration": "1:10:05",
-      "youtubeUrl": "https://www.youtube.com/watch?v=VIDEO_ID_12",
-      "thumbnailUrl": "/thumbnails/sliding-window-day-12.png",
+      "youtubeUrl": "https://youtu.be/wAQI89N44u4?si=tdUJOWrYAoMBNMLC",
+      "thumbnailUrl": "/thumbnail/12.jpeg",
       "questions": [],
+      "notes": [
+        {
+          "title": "Sliding Window - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/12_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "sliding_window_day_13": {
+      "courseId": "dsa",
+      "moduleId": "sliding_window",
+      "title": "3 Sliding Window Problems",
+      "description": "Interview must-do problems",
+      "day": 13,
+      "order": 2,
+      "duration": "1:32:02",
+      "youtubeUrl": "https://youtu.be/D4kHj9FMcK8?si=aEUEIMkXQeA1N5YW",
+      "thumbnailUrl": "/thumbnail/13.jpeg",
+      "questions": [
+        {
+          "title": "Max Sum Subarray of size K",
+          "leetcodeId": "GFG",
+          "leetcodeUrl": "https://www.geeksforgeeks.org/problems/max-sum-subarray-of-size-k5313/1",
+          "difficulty": "Easy"
+        },
+        {
+          "title": "Minimum Size Subarray Sum",
+          "leetcodeId": 209,
+          "leetcodeUrl": "https://leetcode.com/problems/minimum-size-subarray-sum/description/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Maximum Sum of Distinct Subarrays of Length K",
+          "leetcodeId": 2461,
+          "leetcodeUrl": "https://leetcode.com/problems/maximum-sum-of-distinct-subarrays-with-length-k/description/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sliding Window - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/13_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "sliding_window_day_14": {
+      "courseId": "dsa",
+      "moduleId": "sliding_window",
+      "title": "3 Important Sliding Window Problems",
+      "description": "Core sliding window patterns",
+      "day": 14,
+      "order": 3,
+      "duration": "1:11:29",
+      "youtubeUrl": "https://youtu.be/CYY-Zy7HTLg?si=qc2pXa6l7WGZmdis",
+      "thumbnailUrl": "/thumbnail/14.jpeg",
+      "questions": [
+        {
+          "title": "Contains Duplicate II",
+          "leetcodeId": 219,
+          "leetcodeUrl": "https://leetcode.com/problems/contains-duplicate-ii/description/",
+          "difficulty": "Easy"
+        },
+        {
+          "title": "Maximum Average Subarray I",
+          "leetcodeId": 643,
+          "leetcodeUrl": "https://leetcode.com/problems/maximum-average-subarray-i/description/",
+          "difficulty": "Easy"
+        },
+        {
+          "title": "Longest Substring Without Repeating Characters",
+          "leetcodeId": 3,
+          "leetcodeUrl": "https://leetcode.com/problems/longest-substring-without-repeating-characters/description/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sliding Window - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/14_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "sliding_window_day_15": {
+      "courseId": "dsa",
+      "moduleId": "sliding_window",
+      "title": "Rabin-Karp + Repeated DNA Sequences",
+      "description": "Rolling hash + sliding window",
+      "day": 15,
+      "order": 4,
+      "duration": "58:46",
+      "youtubeUrl": "https://youtu.be/Mtwto_-RK10?si=w_HMRXdNpc2t8CHp",
+      "thumbnailUrl": "/thumbnail/15.jpeg",
+      "questions": [
+        {
+          "title": "Repeated DNA Sequences",
+          "leetcodeId": 187,
+          "leetcodeUrl": "https://leetcode.com/problems/repeated-dna-sequences/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sliding Window - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/15_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "sliding_window_day_16": {
+      "courseId": "dsa",
+      "moduleId": "sliding_window",
+      "title": "2 Important Sliding Window Interview Problems",
+      "description": "Optimization techniques",
+      "day": 16,
+      "order": 5,
+      "duration": "50:48",
+      "youtubeUrl": "https://youtu.be/iV7fGqFnaYI?si=NX0uhqrcaEvpdXfc",
+      "thumbnailUrl": "/thumbnail/16.jpeg",
+      "questions": [
+        {
+          "title": "Fruit Into Baskets",
+          "leetcodeId": 904,
+          "leetcodeUrl": "https://leetcode.com/problems/fruit-into-baskets/description/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Reverse String",
+          "leetcodeId": 3,
+          "leetcodeUrl": "https://leetcode.com/problems/longest-substring-without-repeating-characters/description/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sliding Window - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/16_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "sliding_window_day_17": {
+      "courseId": "dsa",
+      "moduleId": "sliding_window",
+      "title": "Sliding Window Mastery",
+      "description": "LeetCode 1838 & 1343",
+      "day": 17,
+      "order": 6,
+      "duration": "1:09:49",
+      "youtubeUrl": "https://youtu.be/yhmTk_HAiwA?si=Qgug4l5Zs_9jHP9k",
+      "thumbnailUrl": "/thumbnail/17.jpeg",
+      "questions": [
+        {
+          "title": "Frequency of the Most Frequent Element",
+          "leetcodeId": 1838,
+          "leetcodeUrl": "https://leetcode.com/problems/frequency-of-the-most-frequent-element/description/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold",
+          "leetcodeId": 1343,
+          "leetcodeUrl": "https://leetcode.com/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/description/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sliding Window - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/17_Day",
+          "source": "github"
+        }
+      ],
       "isPublished": true
     },
     "sliding_window_day_18": {
       "courseId": "dsa",
       "moduleId": "sliding_window",
       "title": "Longest Repeating Character Replacement",
-      "description": "Brute force → optimized sliding window",
+      "description": "LeetCode 424",
       "day": 18,
-      "order": 6,
+      "order": 7,
       "duration": "52:17",
-      "youtubeUrl": "https://www.youtube.com/watch?v=VIDEO_ID_18",
-      "thumbnailUrl": "/thumbnails/sliding-window-day-18.png",
+      "youtubeUrl": "https://youtu.be/Z4SoQHqMb7k?si=92oAU-5epUS_IMS-",
+      "thumbnailUrl": "/thumbnail/18.jpeg",
       "questions": [
         {
           "title": "Longest Repeating Character Replacement",
           "leetcodeId": 424,
-          "leetcodeUrl": "https://leetcode.com/problems/longest-repeating-character-replacement/",
+          "leetcodeUrl": "https://leetcode.com/problems/longest-repeating-character-replacement/description/",
           "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sliding Window - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/18_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "intervals_day_19": {
+      "courseId": "dsa",
+      "moduleId": "intervals",
+      "title": "Intervals – Theory Part 1",
+      "description": "Interval patterns basics",
+      "day": 19,
+      "order": 1,
+      "duration": "55:47",
+      "youtubeUrl": "https://youtu.be/rpzaI1EPYSI?si=maXMf7HWVxdh-Ulu",
+      "thumbnailUrl": "/thumbnail/19.jpeg",
+      "questions": [],
+      "notes": [
+        {
+          "title": "Intervals - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/19_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "intervals_day_20": {
+      "courseId": "dsa",
+      "moduleId": "intervals",
+      "title": "Intervals – Theory Part 2",
+      "description": "Advanced interval concepts",
+      "day": 20,
+      "order": 2,
+      "duration": "37:20",
+      "youtubeUrl": "https://youtu.be/V1CWx1lUhUw?si=iUCheBwsbR3kHvWF",
+      "thumbnailUrl": "/thumbnail/20.jpeg",
+      "questions": [],
+      "notes": [
+        {
+          "title": "Intervals - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/20_Day",
+          "source": "github"
         }
       ],
       "isPublished": true
@@ -141,18 +665,292 @@
       "courseId": "dsa",
       "moduleId": "intervals",
       "title": "Merge Intervals",
-      "description": "LeetCode 56 – Interval merging pattern",
+      "description": "LeetCode 56",
       "day": 21,
       "order": 3,
       "duration": "19:05",
-      "youtubeUrl": "https://www.youtube.com/watch?v=VIDEO_ID_21",
-      "thumbnailUrl": "/thumbnails/intervals-day-21.png",
+      "youtubeUrl": "https://youtu.be/qY0qii68LAU?si=_rvpnnilqhaS2-m2",
+      "thumbnailUrl": "/thumbnail/21.jpeg",
       "questions": [
         {
           "title": "Merge Intervals",
           "leetcodeId": 56,
-          "leetcodeUrl": "https://leetcode.com/problems/merge-intervals/",
+          "leetcodeUrl": "https://leetcode.com/problems/merge-intervals/description/",
           "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Intervals - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/21_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "intervals_day_22": {
+      "courseId": "dsa",
+      "moduleId": "intervals",
+      "title": "Intervals Pattern Mastery",
+      "description": "LeetCode 986 & 3169",
+      "day": 22,
+      "order": 4,
+      "duration": "55:36",
+      "youtubeUrl": "https://youtu.be/f70RgdbUdaE?si=Gu7Udnw843hgnG-J",
+      "thumbnailUrl": "/thumbnail/22.jpeg",
+      "questions": [
+        {
+          "title": " Interval List Intersections",
+          "leetcodeId": 986,
+          "leetcodeUrl": "https://leetcode.com/problems/interval-list-intersections/description/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Count Days Without Meetings",
+          "leetcodeId": 3169,
+          "leetcodeUrl": "https://leetcode.com/problems/count-days-without-meetings/description/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Intervals - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/22_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "intervals_day_23": {
+      "courseId": "dsa",
+      "moduleId": "intervals",
+      "title": "Intervals Problems Deep Dive",
+      "description": "LeetCode 57 & 3169",
+      "day": 23,
+      "order": 5,
+      "duration": "1:03:35",
+      "youtubeUrl": "https://youtu.be/UfnfgOdMvac?si=_VxRDEgQ6nEMe7x_",
+      "thumbnailUrl": "/thumbnail/23.jpeg",
+      "questions": [
+        {
+          "title": "Insert Interval",
+          "leetcodeId": 57,
+          "leetcodeUrl": "https://leetcode.com/problems/insert-interval/description/",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "Count Days Without Meetings",
+          "leetcodeId": 3169,
+          "leetcodeUrl": "https://leetcode.com/problems/count-days-without-meetings/description/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Intervals - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/23_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "intervals_day_24": {
+      "courseId": "dsa",
+      "moduleId": "intervals",
+      "title": "Remove Covered Intervals",
+      "description": "LeetCode 1288",
+      "day": 24,
+      "order": 6,
+      "duration": "43:23",
+      "youtubeUrl": "https://youtu.be/Q8b773muUQY?si=A49N63jwCtGDTlcq",
+      "thumbnailUrl": "/thumbnail/24.jpeg",
+      "questions": [
+        {
+          "title": "Remove Covered Intervals",
+          "leetcodeId": 1288,
+          "leetcodeUrl": "https://leetcode.com/problems/remove-covered-intervals/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Intervals - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/24_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "intervals_day_25": {
+      "courseId": "dsa",
+      "moduleId": "intervals",
+      "title": "Line Sweep Algorithm – Theory",
+      "description": "TreeMap + Line Sweep",
+      "day": 25,
+      "order": 7,
+      "duration": "1:41:31",
+      "youtubeUrl": "https://youtu.be/EPBYfs8J5tI?si=sQsgoY6ySaHNrAGQ",
+      "thumbnailUrl": "/thumbnail/25.jpeg",
+      "questions": [
+        {
+          "title": "My Calendar II",
+          "leetcodeId": 731,
+          "leetcodeUrl": "https://leetcode.com/problems/my-calendar-ii/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Intervals - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/25_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "intervals_day_26": {
+      "courseId": "dsa",
+      "moduleId": "intervals",
+      "title": "My Calendar II",
+      "description": "Line Sweep application",
+      "day": 26,
+      "order": 8,
+      "duration": "37:15",
+      "youtubeUrl": "https://youtu.be/xh57S8W6-tc?si=ykyga2Qbtxo18LLb",
+      "thumbnailUrl": "/thumbnail/26.jpeg",
+      "questions": [
+        {
+          "title": "My Calendar II",
+          "leetcodeId": 731,
+          "leetcodeUrl": "https://leetcode.com/problems/my-calendar-ii/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Intervals - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/26_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "intervals_day_27": {
+      "courseId": "dsa",
+      "moduleId": "intervals",
+      "title": "2 Interval Interview Problems",
+      "description": "Pattern mastery",
+      "day": 27,
+      "order": 9,
+      "duration": "53:12",
+      "youtubeUrl": "https://youtu.be/gODaq3rrQ0E?si=-XEFgSp8By8tvq_r",
+      "thumbnailUrl": "/thumbnail/27.jpeg",
+      "questions": [
+        {
+          "title": "Meeting Rooms",
+          "leetcodeId": 252,
+          "leetcodeUrl": "https://www.geeksforgeeks.org/problems/attend-all-meetings/1",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "My Calendar I",
+          "leetcodeId": 729,
+          "leetcodeUrl": "https://leetcode.com/problems/my-calendar-i/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Intervals - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/27_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "intervals_day_28": {
+      "courseId": "dsa",
+      "moduleId": "intervals",
+      "title": "Car Pooling Problem",
+      "description": "LeetCode 1094",
+      "day": 28,
+      "order": 10,
+      "duration": "50:40",
+      "youtubeUrl": "https://youtu.be/1ic73n25nMg?si=omcvHIye9WR68tu1",
+      "thumbnailUrl": "/thumbnail/28.jpeg",
+      "questions": [
+        {
+          "title": "Car Pooling",
+          "leetcodeId": 1094,
+          "leetcodeUrl": "https://leetcode.com/problems/car-pooling/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Intervals - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/28_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "intervals_day_29": {
+      "courseId": "dsa",
+      "moduleId": "intervals",
+      "title": "2 Interval Interview Problems",
+      "description": "2 Interval Interview Problems",
+      "day": 29,
+      "order": 11,
+      "duration": "38:47",
+      "youtubeUrl": "https://youtu.be/CvPHNlhm7tU?si=ude5BbCYjOGs-my3",
+      "thumbnailUrl": "/thumbnail/29.jpeg",
+      "questions": [
+        {
+          "title": "Meeting Rooms II",
+          "leetcodeId": "GFG",
+          "leetcodeUrl": "https://www.geeksforgeeks.org/problems/attend-all-meetings-ii/1",
+          "difficulty": "Medium"
+        },
+        {
+          "title": "My Calendar II",
+          "leetcodeId": 731,
+          "leetcodeUrl": "https://leetcode.com/problems/my-calendar-ii/",
+          "difficulty": "Medium"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Intervals - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/29_Day",
+          "source": "github"
+        }
+      ],
+      "isPublished": true
+    },
+    "intervals_day_30": {
+      "courseId": "dsa",
+      "moduleId": "intervals",
+      "title": "Data Stream as Disjoint Intervals",
+      "description": "1 Interval Interview Problems",
+      "day": 30,
+      "order": 12,
+      "duration": "38:47",
+      "youtubeUrl": "https://youtu.be/CvPHNlhm7tU?si=ude5BbCYjOGs-my3",
+      "thumbnailUrl": "/thumbnail/30.jpeg",
+      "questions": [
+        {
+          "title": "Data Stream as Disjoint Intervals",
+          "leetcodeId": 729,
+          "leetcodeUrl": "https://leetcode.com/problems/data-stream-as-disjoint-intervals/",
+          "difficulty": "Hard"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Intervals - Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/30_Day",
+          "source": "github"
         }
       ],
       "isPublished": true

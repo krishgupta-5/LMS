@@ -1,19 +1,29 @@
+import React from "react";
+
 type AppShellProps = {
   children: React.ReactNode;
 };
 
 export default function AppShell({ children }: AppShellProps) {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
+    <div className="relative min-h-screen overflow-hidden bg-[#0a0a0c] text-foreground selection:bg-primary/30">
+      {/* Primary Glow */}
       <div
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(900px_circle_at_15%_5%,hsl(var(--primary)/0.14),transparent_55%),radial-gradient(700px_circle_at_85%_10%,hsl(var(--accent)/0.12),transparent_55%),radial-gradient(900px_circle_at_50%_100%,hsl(var(--muted)/0.10),transparent_60%)]"
+        className="pointer-events-none absolute left-[-10%] top-[-10%] h-[600px] w-[600px] rounded-full bg-primary/10 blur-[120px]"
         aria-hidden="true"
       />
+      {/* Secondary Accent Glow */}
       <div
-        className="pointer-events-none absolute inset-0 -z-10 opacity-25 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_75%)] bg-[linear-gradient(to_right,hsl(var(--border)/0.35)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border)/0.35)_1px,transparent_1px)] bg-[size:72px_72px]"
+        className="pointer-events-none absolute right-[-5%] top-[10%] h-[500px] w-[500px] rounded-full bg-blue-500/10 blur-[100px]"
         aria-hidden="true"
       />
-      <main className="relative z-10 py-10 sm:py-12">
+      {/* Subtle Grid Pattern */}
+      <div
+        className="pointer-events-none absolute inset-0 -z-10 opacity-[0.03] [mask-image:radial-gradient(ellipse_at_center,black,transparent)] bg-[linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)] bg-[size:44px_44px]"
+        aria-hidden="true"
+      />
+      
+      <main className="relative z-10 py-10 sm:py-16">
         {children}
       </main>
     </div>

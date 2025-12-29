@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import { useAuth } from "@/components/layout/AuthProvider";
-import { getCourseProgress } from "@/services/progress.service";
+import { getCourseProgress, enrollCourse } from "@/services/progress.service";
 
 export default function CourseDetailActions({
   courseId,
@@ -15,70 +15,64 @@ export default function CourseDetailActions({
 }) {
   const user = useAuth();
   const router = useRouter();
-  const [continueLessonId, setContinueLessonId] = useState<string | null>(null);
-
-  const canContinue = useMemo(() => {
-    return Boolean(firstLessonId) && (Boolean(user) ? true : false);
-  }, [firstLessonId, user]);
+  const [loading, setLoading] = useState(false);
+  const [progress, setProgress] = useState<any>(null);
 
   useEffect(() => {
-    let cancelled = false;
+    if (user && courseId) {
+      getCourseProgress(user.uid, courseId).then(setProgress);
+    }
+  }, [user, courseId]);
 
-    async function run() {
-      if (!user || !firstLessonId) {
-        setContinueLessonId(null);
-        return;
-      }
-
-      const progress = await getCourseProgress(user.uid, courseId);
-      if (cancelled) return;
-
-      const last = (progress as any)?.lastAccessedLesson;
-      setContinueLessonId(typeof last === "string" ? last : null);
+  async function handleStart() {
+    // 1. Auth Guard
+    if (!user) {
+      router.push("/auth/login");
+      return;
     }
 
-    run();
+    if (!firstLessonId) return;
 
-    return () => {
-      cancelled = true;
-    };
-  }, [user, courseId, firstLessonId]);
+    setLoading(true);
+    try {
+      // 2. Logic: If they already have progress, resume. If not, enroll them.
+      const targetLesson = progress?.lastAccessedLesson || firstLessonId;
+      
+      if (!progress) {
+        // Create the enrollment record in Firestore
+        await enrollCourse(user.uid, courseId, targetLesson);
+      }
+      
+      // 3. Redirect
+      router.push(`/courses/${courseId}/lessons/${targetLesson}`);
+    } catch (err) {
+      console.error("Enrollment failed", err);
+    } finally {
+      setLoading(false);
+    }
+  }
 
+  // If data is loading (user is undefined), show a skeleton button
   if (user === undefined) {
-    return null;
+    return <div className="h-10 w-32 animate-pulse rounded bg-white/10" />;
   }
 
-  if (user === null) {
-    return (
-      <div className="w-full sm:w-auto">
-        <Button
-          variant="secondary"
-          fullWidth={false}
-          onClick={() => router.push("/auth/login")}
-        >
-          Login to track progress
-        </Button>
-      </div>
-    );
-  }
+  const isEnrolled = !!progress;
 
   return (
-    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:justify-end">
-      <div className="hidden text-right text-xs text-muted-foreground sm:block">
-        Progress tracking enabled
-      </div>
+    <div className="flex w-full flex-col gap-3 sm:w-auto">
       <Button
-        variant="secondary"
-        fullWidth={false}
-        disabled={!canContinue}
-        onClick={() => {
-          const target = continueLessonId ?? firstLessonId;
-          if (!target) return;
-          router.push(`/courses/${courseId}/lessons/${target}`);
-        }}
+        onClick={handleStart}
+        disabled={loading || !firstLessonId}
+        className="h-12 px-8 text-base shadow-[0_0_20px_-5px_rgba(249,115,22,0.4)] hover:shadow-[0_0_30px_-5px_rgba(249,115,22,0.6)]"
       >
-        Continue learning
+        {loading ? "Loading..." : isEnrolled ? "Continue Learning" : "Start Learning Now"}
       </Button>
+      {!isEnrolled && (
+        <p className="text-center text-xs text-muted-foreground">
+          Join 10,000+ others enrolled
+        </p>
+      )}
     </div>
   );
 }

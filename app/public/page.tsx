@@ -3,7 +3,6 @@ export default function LandingPage() {
     <main className="max-w-4xl mx-auto px-6 py-24">
       <h1 className="text-4xl font-bold">
         Free Tech Education.
-        <br />
         Real Engineering.
       </h1>
 
