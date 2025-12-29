@@ -3,9 +3,12 @@ import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
 import PageHeader from "@/components/ui/PageHeader";
 import CourseDetailActions from "@/components/course/CourseDetailActions";
+import LessonLink from "@/components/course/LessonLink";
 import { getCourseById } from "@/services/courses.service";
 import { listLessonsByCourseId, listPublishedLessonsByCourseId } from "@/services/lessons.service";
 import { listPublishedModulesByCourseId } from "@/services/modules.service";
+
+export const dynamic = "force-dynamic";
 
 type CourseDetailPageProps = {
   params: Promise<{ courseId: string }>;
@@ -66,7 +69,21 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
     );
   }
 
-  const firstLessonId = lessons[0]?.id ?? null;
+  let firstLessonId: string | null = null;
+  for (const module of modules) {
+    const moduleLessons = lessons
+      .filter((lesson) => lesson.moduleId === module.id)
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+    if (moduleLessons.length > 0) {
+      firstLessonId = moduleLessons[0]?.id ?? null;
+      break;
+    }
+  }
+
+  if (!firstLessonId) {
+    firstLessonId = lessons[0]?.id ?? null;
+  }
 
   return (
     <AppShell>
@@ -96,68 +113,94 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
             </Card>
 
             <div className="mt-6">
-              <p className="text-sm font-medium text-foreground">Lessons</p>
+              <p className="text-sm font-medium text-foreground">Modules</p>
               <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                Start from lesson 1 or jump to any lesson.
+                Browse modules and jump to any lesson.
               </p>
 
-              {lessonsFetchError ? (
+              {lessonsFetchError || modulesFetchError ? (
                 <div className="mt-4 rounded-lg border border-dashed border-border bg-background p-6">
-                  <p className="text-sm font-medium text-foreground">Unable to load lessons</p>
+                  <p className="text-sm font-medium text-foreground">Unable to load modules</p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     We couldn't reach Firestore (often Code 14 UNAVAILABLE / ETIMEDOUT, or a missing
                     index). Refresh and try again.
                   </p>
                 </div>
-              ) : lessons.length === 0 ? (
+              ) : modules.length === 0 ? (
                 <div className="mt-4 rounded-lg border border-dashed border-border bg-background p-6">
-                  <p className="text-sm font-medium text-foreground">No published lessons</p>
-                  {allLessons.length === 0 ? (
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      No lessons were found for this course yet. Lessons can be linked either by
-                      setting <span className="font-medium">courseId</span> on lesson documents, or
-                      by setting <span className="font-medium">moduleId</span> to one of this
-                      course's modules.
-                    </p>
-                  ) : (
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Found {allLessons.length} lesson(s) for this course, but none are published.
-                      Set <span className="font-medium">isPublished</span> to{" "}
-                      <span className="font-medium">true</span> on those lesson documents.
-                    </p>
-                  )}
-                  <div className="mt-3 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                    Lesson visibility rules: <span className="font-medium">isPublished</span> is
-                    treated as published unless it is explicitly set to{" "}
-                    <span className="font-medium">false</span>. Linking: lessons can match this
-                    course by <span className="font-medium">courseId</span> =={" "}
-                    <span className="font-medium">{courseId}</span> or by
-                    <span className="font-medium"> moduleId</span> in this course's modules.
-                  </div>
+                  <p className="text-sm font-medium text-foreground">No published modules</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    No modules were found for this course yet. Publish modules by setting{" "}
+                    <span className="font-medium">isPublished</span> to{" "}
+                    <span className="font-medium">true</span>.
+                  </p>
                 </div>
               ) : (
-                <div className="mt-4 space-y-2">
-                  {lessons.map((lesson, idx) => (
-                    <a
-                      key={lesson.id}
-                      href={`/courses/${courseId}/lessons/${lesson.id}`}
-                      className="block"
-                    >
-                      <div className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 hover:bg-accent">
-                        <div>
+                <div className="mt-4 space-y-4">
+                  {modules.map((module) => {
+                    const moduleLessons = lessons
+                      .filter((lesson) => lesson.moduleId === module.id)
+                      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+                    return (
+                      <div
+                        key={module.id}
+                        className="rounded-lg border border-border bg-card p-4"
+                      >
+                        <div className="flex items-center justify-between">
                           <p className="text-sm font-medium text-card-foreground">
-                            {idx + 1}. {lesson.title ?? "Lesson"}
+                            {module.order ?? ""}
+                            {module.order ? ". " : ""}
+                            {module.title ?? "Module"}
                           </p>
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            {lesson.description ?? ""}
-                          </p>
+                          <span className="text-xs text-muted-foreground">
+                            {moduleLessons.length} lesson(s)
+                          </span>
                         </div>
-                        <span className="rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                          Free
-                        </span>
+
+                        {moduleLessons.length === 0 ? (
+                          <p className="mt-2 text-sm text-muted-foreground">No lessons yet</p>
+                        ) : (
+                          <div className="mt-3 space-y-2">
+                            {moduleLessons.map((lesson, idx) => (
+                              <LessonLink
+                                key={lesson.id}
+                                href={`/courses/${courseId}/lessons/${lesson.id}`}
+                                className="block"
+                              >
+                                <div className="flex items-center justify-between rounded-lg border border-border bg-background px-4 py-3 hover:bg-accent">
+                                  <div>
+                                    <p className="text-sm font-medium text-card-foreground">
+                                      {idx + 1}. {lesson.title ?? "Lesson"}
+                                    </p>
+                                    <p className="mt-1 text-sm text-muted-foreground">
+                                      {lesson.description ?? ""}
+                                    </p>
+                                  </div>
+                                  <span className="rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                                    Free
+                                  </span>
+                                </div>
+                              </LessonLink>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    </a>
-                  ))}
+                    );
+                  })}
+
+                  {allLessons.length > 0 &&
+                  lessons.length === 0 &&
+                  allLessons.some((lesson) => lesson.isPublished === false) ? (
+                    <div className="rounded-lg border border-dashed border-border bg-background p-6">
+                      <p className="text-sm font-medium text-foreground">No published lessons</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Found {allLessons.length} lesson(s) linked to this course, but none are
+                        published. Set <span className="font-medium">isPublished</span> to{" "}
+                        <span className="font-medium">true</span> on lesson documents.
+                      </p>
+                    </div>
+                  ) : null}
                 </div>
               )}
             </div>

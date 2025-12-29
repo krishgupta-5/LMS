@@ -39,7 +39,11 @@ export default function LessonActions({
     }
   }
 
-  if (!user) {
+  if (user === undefined) {
+    return null;
+  }
+
+  if (user === null) {
     return (
       <div className="space-y-3">
         <div className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">

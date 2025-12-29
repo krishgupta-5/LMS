@@ -44,7 +44,11 @@ export default function CourseDetailActions({
     };
   }, [user, courseId, firstLessonId]);
 
-  if (!user) {
+  if (user === undefined) {
+    return null;
+  }
+
+  if (user === null) {
     return (
       <div className="w-full sm:w-auto">
         <Button

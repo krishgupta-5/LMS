@@ -17,6 +17,16 @@ export type Lesson = {
   courseId?: string;
   moduleId?: string;
   order?: number;
+  day?: number;
+  duration?: string;
+  youtubeUrl?: string;
+  thumbnailUrl?: string;
+  questions?: Array<{
+    title?: string;
+    leetcodeId?: number;
+    leetcodeUrl?: string;
+    difficulty?: string;
+  }>;
   isPublished?: boolean;
 };
 

@@ -5,6 +5,38 @@ import LessonActions from "@/components/course/LessonActions";
 import { getCourseById } from "@/services/courses.service";
 import { getLessonById, listPublishedLessonsByCourseId } from "@/services/lessons.service";
 
+export const dynamic = "force-dynamic";
+
+function getYouTubeEmbedUrl(rawUrl?: string) {
+  if (!rawUrl) return null;
+
+  try {
+    const url = new URL(rawUrl);
+    const host = url.hostname.replace(/^www\./, "");
+
+    if (host === "youtu.be") {
+      const id = url.pathname.split("/").filter(Boolean)[0];
+      return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+    }
+
+    if (host === "youtube.com" || host === "m.youtube.com") {
+      if (url.pathname === "/watch") {
+        const id = url.searchParams.get("v");
+        return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+      }
+
+      if (url.pathname.startsWith("/embed/")) {
+        const id = url.pathname.split("/embed/")[1]?.split("/")[0];
+        return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  return null;
+}
+
 type LessonPageProps = {
   params: Promise<{ courseId: string; lessonId: string }>;
 };
@@ -110,10 +142,55 @@ export default async function LessonPage({ params }: LessonPageProps) {
                 <p className="text-sm font-medium text-foreground">Video</p>
               </div>
               <div className="aspect-video bg-background">
-                <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                  Video placeholder
-                </div>
+                {getYouTubeEmbedUrl(lesson.youtubeUrl) ? (
+                  <iframe
+                    className="h-full w-full"
+                    src={getYouTubeEmbedUrl(lesson.youtubeUrl) ?? undefined}
+                    title={lesson.title ?? "Lesson video"}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
+                ) : (
+                  <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                    Video unavailable
+                  </div>
+                )}
               </div>
+            </Card>
+
+            <Card className="mt-6 p-6">
+              <p className="text-sm font-medium text-card-foreground">Practice</p>
+              {lesson.questions && lesson.questions.length > 0 ? (
+                <div className="mt-4 space-y-3">
+                  {lesson.questions.map((q, idx) => (
+                    <a
+                      key={`${q.leetcodeUrl ?? q.title ?? "question"}-${idx}`}
+                      href={q.leetcodeUrl ?? "#"}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block rounded-lg border border-border bg-background px-4 py-3 hover:bg-accent"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-medium text-card-foreground">
+                            {q.title ?? "LeetCode Problem"}
+                          </p>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {q.leetcodeId ? `LeetCode #${q.leetcodeId}` : null}
+                          </p>
+                        </div>
+                        {q.difficulty ? (
+                          <span className="shrink-0 rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                            {q.difficulty}
+                          </span>
+                        ) : null}
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-3 text-sm text-muted-foreground">No practice questions yet.</p>
+              )}
             </Card>
 
             <Card className="mt-6 p-6">

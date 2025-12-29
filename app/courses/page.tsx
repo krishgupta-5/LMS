@@ -4,6 +4,8 @@ import Container from "@/components/ui/Container";
 import PageHeader from "@/components/ui/PageHeader";
 import { listPublishedCourses } from "@/services/courses.service";
 
+export const dynamic = "force-dynamic";
+
 export default async function CoursesPage() {
   const courses = await listPublishedCourses();
 

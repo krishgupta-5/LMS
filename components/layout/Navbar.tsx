@@ -30,6 +30,7 @@ function NavItem({
 
 export default function Navbar() {
   const user = useAuth();
+  const authLoading = user === undefined;
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -65,7 +66,7 @@ export default function Navbar() {
 
           <div className="flex items-center gap-2">
             <nav className="hidden items-center gap-1 sm:flex">
-              {!user ? (
+              {authLoading ? null : user === null ? (
                 <>
                   <NavItem href="/auth/login">Login</NavItem>
                   <a
@@ -141,7 +142,7 @@ export default function Navbar() {
 
               <div className="my-2 h-px bg-border" />
 
-              {!user ? (
+              {authLoading ? null : user === null ? (
                 <>
                   <NavItem href="/auth/login">Login</NavItem>
                   <a
