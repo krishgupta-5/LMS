@@ -8,9 +8,16 @@
       "day": 1,
       "order": 1,
       "duration": "37:16",
-      "youtubeUrl": "https://www.youtube.com/watch?v=Elnhh8cC2vM&list=PLVItHqpXY_DDScMxEiRhVwfSYZLDtlIiM&index=1",
-      "thumbnailUrl": "/thumbnails/two-pointers-day-1.png",
+      "youtubeUrl": "https://www.youtube.com/watch?v=Elnhh8cC2vM",
+      "thumbnailUrl": "/twopointer.jpg",
       "questions": [],
+      "notes": [
+        {
+          "title": "Two Pointers – Visual Notes",
+          "url": "https://github.com/team-codebug/babua-dsa-patterns-course/tree/main/11_Day/NOTES",
+          "source": "github"
+        }
+      ],
       "isPublished": true
     },
     "two_pointers_day_2": {
