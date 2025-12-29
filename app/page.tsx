@@ -2,57 +2,54 @@ import AppShell from "@/components/ui/AppShell";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
+import Image from "next/image";
 
 export default function LandingPage() {
   return (
     <AppShell>
       <Container>
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <section className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-foreground" />
-              Practical curriculum for engineers
+              Trusted by builders who learn daily
             </div>
 
-            <h1 className="mt-6 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-              Learn Computer Science.
+            <h1 className="mt-6 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+              Consistent learning,
               <br />
-              <span className="text-muted-foreground">The right way.</span>
+              <span className="text-muted-foreground">real skills.</span>
             </h1>
 
-            <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-              Babua LMS is structured learning for DSA, System Design, and core CS
-              fundamentals.
-              <span className="text-foreground"> No certificates.</span>
-              <span className="text-foreground"> No paywalls.</span>
-              <span className="text-foreground"> Just skills.</span>
+            <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+              A focused LMS for DSA patterns and practical CS fundamentals. Learn in small steps,
+              practice with curated questions, and track progress when you log in.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <a href="/auth/signup" className="sm:w-auto">
+              <a href="/courses" className="sm:w-auto">
                 <Button fullWidth={false} size="md">
-                  Start learning
+                  Browse courses
                 </Button>
               </a>
-              <a
-                href="/auth/login"
-                className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent"
-              >
-                Already have an account?
+              <a href="/auth/login" className="sm:w-auto">
+                <Button variant="secondary" fullWidth={false} size="md">
+                  Login
+                </Button>
               </a>
             </div>
 
             <div className="mt-10 grid gap-4 sm:grid-cols-2">
               <Card className="p-5">
-                <p className="text-sm font-medium text-card-foreground">DSA + Patterns</p>
+                <p className="text-sm font-medium text-card-foreground">Pattern-first curriculum</p>
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                  Clear progression. Strong fundamentals. Interview-relevant.
+                  Modules designed around repeatable problem-solving frameworks.
                 </p>
               </Card>
               <Card className="p-5">
-                <p className="text-sm font-medium text-card-foreground">System Design</p>
+                <p className="text-sm font-medium text-card-foreground">Practice that sticks</p>
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                  Practical tradeoffs and real-world architecture.
+                  Each lesson can include LeetCode questions and clear next steps.
                 </p>
               </Card>
             </div>
@@ -60,41 +57,81 @@ export default function LandingPage() {
 
           <aside className="lg:col-span-5">
             <Card className="p-6">
-              <p className="text-sm font-medium text-card-foreground">What you get</p>
-              <div className="mt-4 space-y-3">
-                <div className="flex gap-3">
-                  <div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-foreground" />
-                  <p className="text-sm leading-6 text-muted-foreground">
-                    A calm, structured curriculum designed for consistency.
-                  </p>
-                </div>
-                <div className="flex gap-3">
-                  <div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-foreground" />
-                  <p className="text-sm leading-6 text-muted-foreground">
-                    Lesson-focused learning with space for notes and revision.
-                  </p>
-                </div>
-                <div className="flex gap-3">
-                  <div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-foreground" />
-                  <p className="text-sm leading-6 text-muted-foreground">
-                    No distractions—built for daily use.
-                  </p>
+              <p className="text-sm font-medium text-card-foreground">Hero</p>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                A quick visual preview of the instructor.
+              </p>
+
+              <div className="mt-5 overflow-hidden rounded-xl border border-border bg-muted/30">
+                <div className="relative aspect-[16/10] w-full">
+                  <Image
+                    src="/anuj-clone.png"
+                    alt="Hero image"
+                    fill
+                    priority
+                    className="object-contain"
+                  />
                 </div>
               </div>
 
-              <div className="mt-6 rounded-lg border border-border bg-muted/50 p-4">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Next up
-                </p>
-                <p className="mt-2 text-sm font-medium text-foreground">
-                  Continue learning (coming inside dashboard)
-                </p>
-                <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                  Once you log in, you’ll see your progress and next lesson.
-                </p>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-lg border border-border bg-background/60 p-4">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Modules
+                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Structured learning paths
+                  </p>
+                </div>
+                <div className="rounded-lg border border-border bg-background/60 p-4">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Progress
+                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Save completion & streaks
+                  </p>
+                </div>
               </div>
             </Card>
           </aside>
+        </div>
+
+        <div className="mt-14">
+          <div className="flex items-end justify-between gap-6">
+            <div>
+              <p className="text-sm font-medium text-foreground">Why Babua LMS</p>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                A simple, modern learning experience—no noise.
+              </p>
+            </div>
+            <a
+              href="/courses"
+              className="text-sm font-medium text-muted-foreground hover:text-foreground"
+            >
+              See courses
+            </a>
+          </div>
+
+          <div className="mt-6 grid gap-4 lg:grid-cols-3">
+            <Card className="p-6">
+              <p className="text-sm font-medium text-card-foreground">Stay consistent</p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Bite-sized lessons you can finish even on busy days.
+              </p>
+            </Card>
+            <Card className="p-6">
+              <p className="text-sm font-medium text-card-foreground">Real-world prep</p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Patterns that map directly to interview problem sets.
+              </p>
+            </Card>
+            <Card className="p-6">
+              <p className="text-sm font-medium text-card-foreground">Focused UI</p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Clean navigation and a theme that stays consistent across pages.
+              </p>
+            </Card>
+          </div>
         </div>
       </Container>
     </AppShell>
