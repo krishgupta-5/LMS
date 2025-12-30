@@ -106,7 +106,7 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
 
   return (
     <div>
-        {/* --- HEADER (Centered Massive) --- */}
+        {/* --- HEADER (Single Line) --- */}
         <div className="flex flex-col items-center text-center gap-6 mb-20">
           <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-900/10 px-4 py-1.5 text-xs font-bold text-orange-400 uppercase tracking-widest">
               <span className="relative flex h-2 w-2">
@@ -116,8 +116,9 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
               Stats: {totalSolved} / {initialProblems.length} Solved
           </div>
 
-          <h1 className="text-5xl sm:text-7xl font-black text-white tracking-tighter uppercase leading-[0.9]">
-            PRACTICE <br />
+          {/* Updated to Single Line */}
+          <h1 className="text-4xl sm:text-6xl md:text-7xl font-black text-white tracking-tighter uppercase">
+            PRACTICE{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-red-500">
               ARENA
             </span>
