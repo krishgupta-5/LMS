@@ -12,7 +12,7 @@ export default function LessonLink({
   className?: string;
   children: ReactNode;
 }) {
-  const user = useAuth();
+  const { user } = useAuth();
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     if (user === undefined) {

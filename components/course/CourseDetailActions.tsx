@@ -13,7 +13,7 @@ export default function CourseDetailActions({
   courseId: string;
   firstLessonId: string | null;
 }) {
-  const user = useAuth();
+  const { user } = useAuth();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState<any>(null);

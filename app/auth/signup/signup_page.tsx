@@ -15,7 +15,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [success, setSuccess] = useState(false);
-  const user = useAuth();
+  const { user } = useAuth();
   const router = useRouter();
 
   async function handleSignup(e: React.FormEvent) {

@@ -1,5 +1,5 @@
 import "./globals.css";
-import { AuthProvider } from "@/components/layout/AuthProvider";
+import AuthProvider from "@/components/layout/AuthProvider";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import Navbar from "@/components/layout/Navbar";
 

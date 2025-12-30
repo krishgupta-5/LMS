@@ -14,5 +14,5 @@ export function useAuthGuard() {
     }
   }, [user, router]);
 
-  return user;
+  return user.user;
 }

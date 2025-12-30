@@ -15,7 +15,7 @@ export default function LessonActions({
   lessonId: string;
   nextLessonId: string | null;
 }) {
-  const user = useAuth();
+  const { user } = useAuth();
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);

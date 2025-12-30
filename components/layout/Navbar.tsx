@@ -22,7 +22,7 @@ function MenuItem({ href, onClick, children, icon }: { href: string; onClick?: (
 }
 
 export default function Navbar() {
-  const user = useAuth();
+  const { user } = useAuth();
   const authLoading = user === undefined;
   const [isOpen, setIsOpen] = useState(false);
   

@@ -1,26 +1,73 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { User } from "firebase/auth";
-import { subscribeToAuthChanges } from "@/lib/auth";
+import { 
+  User, 
+  onAuthStateChanged, 
+  GoogleAuthProvider, 
+  signInWithPopup, 
+  signOut 
+} from "firebase/auth";
+import { auth } from "@/lib/firebase"; 
 
-const AuthContext = createContext<User | null | undefined>(undefined);
+// 1. Define the shape of our Context
+type AuthContextType = {
+  uid: any;
+  user: User | null;
+  loading: boolean;
+  login: () => Promise<void>;
+  logout: () => Promise<void>;
+};
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null | undefined>(undefined);
+// 2. Create the Context with default values
+const AuthContext = createContext<AuthContextType>({
+  uid: null,
+  user: null,
+  loading: true,
+  login: async () => {},
+  logout: async () => {},
+});
 
+// 3. Export a custom hook to use it easily
+export const useAuth = () => useContext(AuthContext);
+
+// 4. Create the Provider Component
+export default function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Listen for Firebase Auth changes
   useEffect(() => {
-    const unsubscribe = subscribeToAuthChanges(setUser);
-    return unsubscribe;
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setLoading(false); // ✅ STOP LOADING when we get the user status
+    });
+    return () => unsubscribe();
   }, []);
 
+  // Login Function
+  const login = async () => {
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+    } catch (error) {
+      console.error("Login Error:", error);
+    }
+  };
+
+  // Logout Function
+  const logout = async () => {
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error("Logout Error:", error);
+    }
+  };
+
+  // 5. Wrap children with the Provider
   return (
-    <AuthContext.Provider value={user}>
+    <AuthContext.Provider value={{ uid: user?.uid || null, user, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  return useContext(AuthContext);
 }
