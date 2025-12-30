@@ -15,6 +15,7 @@ export type Course = {
   description?: string;
   difficulty?: string;
   isPublished?: boolean;
+  thumbnailUrl?: string;
 };
 
 export async function listPublishedCourses(): Promise<Course[]> {
