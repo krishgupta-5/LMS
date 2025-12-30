@@ -2,6 +2,7 @@ import AppShell from "@/components/ui/AppShell";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
+import Footer from "@/components/layout/Footer";
 import Image from "next/image";
 import { listPublishedCourses } from "@/services/courses.service";
 
@@ -117,6 +118,7 @@ export default async function CoursesPage() {
           )}
         </div>
       </Container>
+      <Footer />
     </AppShell>
   );
 }

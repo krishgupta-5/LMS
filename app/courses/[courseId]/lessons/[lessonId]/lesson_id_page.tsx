@@ -1,5 +1,6 @@
 import AppShell from "@/components/ui/AppShell";
 import Card from "@/components/ui/Card";
+import Footer from "@/components/layout/Footer";
 import LessonActions from "@/components/course/LessonActions";
 import { getCourseById } from "@/services/courses.service";
 import { getLessonById, listPublishedLessonsByCourseId } from "@/services/lessons.service";
@@ -242,6 +243,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
         </div>
       </div>
+      <Footer />
     </AppShell>
   );
 }

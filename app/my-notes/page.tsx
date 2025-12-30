@@ -6,6 +6,7 @@ import AppShell from "@/components/ui/AppShell";
 import Container from "@/components/ui/Container";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
+import Footer from "@/components/layout/Footer";
 import { collection, query, getDocs, addDoc, deleteDoc, doc, serverTimestamp, orderBy } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
@@ -107,6 +108,7 @@ export default function MyNotesPage() {
           </div>
         </div>
       </Container>
+      <Footer />
     </AppShell>
   );
 }

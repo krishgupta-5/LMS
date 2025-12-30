@@ -7,38 +7,30 @@ import Container from "@/components/ui/Container";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import { listPublishedCourses, type Course } from "@/services/courses.service";
+import { listPublishedCourses } from "@/services/courses.service";
 import { createCourse, deleteCourse } from "@/services/admin.service";
 import { useRouter } from "next/navigation";
 
-// 🔒 SECURITY: Add your email here
+// 🔒 SECURITY: Replace with your actual email
 const ADMIN_EMAILS = ["krishgupta0072@gmail.com"]; 
 
 export default function AdminDashboard() {
   const user = useAuthGuard();
   const router = useRouter();
-  const [courses, setCourses] = useState<Course[]>([]);
+  const [courses, setCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   
-  // Create Form State
   const [newTitle, setNewTitle] = useState("");
   const [newDesc, setNewDesc] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Fetch Courses (We reuse the public service for now, but in real app fetch drafts too)
   const fetchCourses = async () => {
     const res = await listPublishedCourses(); 
     setCourses(res);
     setLoading(false);
   };
 
-  useEffect(() => {
-    let mounted = true;
-    if (mounted) {
-      fetchCourses();
-    }
-    return () => { mounted = false; };
-  }, []);
+  useEffect(() => { fetchCourses(); }, []);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,14 +46,32 @@ export default function AdminDashboard() {
     fetchCourses();
   };
 
-  if (!user || !ADMIN_EMAILS.includes(user.email || "")) return null;
+  // --- ACCESS CHECK ---
+  if (user === undefined) return <div className="p-20 text-center text-white">Checking access...</div>;
+
+  if (!user || !ADMIN_EMAILS.includes(user.email || "")) {
+    return (
+      <AppShell>
+        <Container className="pt-20 text-center">
+          <h1 className="text-3xl font-bold text-red-500">Access Denied</h1>
+          <p className="text-muted-foreground mt-4">
+            You are logged in as: <span className="text-white font-mono">{user?.email || "Guest"}</span>
+          </p>
+          <div className="mt-8 flex justify-center gap-4">
+            <a href="/auth/login"><Button variant="secondary">Login as Admin</Button></a>
+            <a href="/"><Button>Go Home</Button></a>
+          </div>
+        </Container>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell>
       <Container className="pt-8">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-3xl font-bold text-white">Admin Dashboard</h1>
-          <div className="px-3 py-1 rounded bg-red-500/10 text-red-500 text-xs border border-red-500/20">
+          <div className="px-3 py-1 rounded bg-red-500/10 text-red-500 text-xs border border-red-500/20 flex items-center">
             Admin Mode
           </div>
         </div>
@@ -80,7 +90,7 @@ export default function AdminDashboard() {
                   required
                 />
                 <textarea 
-                  className="w-full rounded-md border border-white/10 bg-black/50 p-3 text-sm text-white focus:border-primary focus:outline-none"
+                  className="w-full rounded-md border border-white/10 bg-black/50 p-3 text-sm text-white focus:border-primary focus:outline-none min-h-[100px]"
                   placeholder="Description..."
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
@@ -105,8 +115,13 @@ export default function AdminDashboard() {
                     Manage Content
                   </Button>
                   <button 
-                    onClick={async () => { await deleteCourse(course.id); fetchCourses(); }}
-                    className="p-2 text-red-400 hover:bg-red-500/10 rounded-md"
+                    onClick={async () => { 
+                      if(confirm("Delete this course?")) {
+                        await deleteCourse(course.id); 
+                        fetchCourses(); 
+                      }
+                    }}
+                    className="p-2 text-red-400 hover:bg-red-500/10 rounded-md transition-colors"
                   >
                     🗑️
                   </button>

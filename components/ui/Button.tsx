@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes } from "react";
 type ButtonProps = {
   children: React.ReactNode;
   variant?: "primary" | "secondary" | "ghost";
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   fullWidth?: boolean;
   className?: string;
 } & Pick<ButtonHTMLAttributes<HTMLButtonElement>, "type" | "onClick" | "disabled">;
@@ -24,6 +24,7 @@ export default function Button({
   const sizes = {
     sm: "h-9 px-3 text-sm",
     md: "h-10 px-4 text-sm",
+    lg: "h-12 px-6 text-base",
   } as const;
 
   const variants = {

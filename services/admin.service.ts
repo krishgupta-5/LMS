@@ -8,7 +8,8 @@ import {
   query,
   where,
   serverTimestamp,
-  orderBy
+  orderBy,
+  setDoc
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
@@ -59,7 +60,7 @@ export async function getAdminLessons(courseId: string) {
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }
 
-export async function createLesson(courseId: string, moduleId: string, data: { title: string; youtubeUrl?: string; order: number; duration?: string }) {
+export async function createLesson(courseId: string, moduleId: string, data: { title: string; youtubeUrl?: string; order: number; duration?: string; questions?: any[]; notes?: any[] }) {
   await addDoc(collection(db, "lessons"), {
     courseId,
     moduleId,
@@ -71,4 +72,10 @@ export async function createLesson(courseId: string, moduleId: string, data: { t
 
 export async function deleteLesson(lessonId: string) {
   await deleteDoc(doc(db, "lessons", lessonId));
+}
+
+export async function updateLesson(lessonId: string, data: any) {
+  const ref = doc(db, "lessons", lessonId);
+  // We use { merge: true } so we don't overwrite existing fields like 'createdAt'
+  await setDoc(ref, data, { merge: true });
 }

@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import AppShell from "@/components/ui/AppShell";
 import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
+import Footer from "@/components/layout/Footer";
 import { useEffect, useState } from "react";
 import { getCourseProgress, getUserStats } from "@/services/progress.service";
 
@@ -137,6 +138,7 @@ export default function DashboardPage() {
           </aside>
         </div>
       </Container>
+      <Footer />
     </AppShell>
   );
 }
