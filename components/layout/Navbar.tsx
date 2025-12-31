@@ -80,7 +80,6 @@ export default function Navbar() {
 
           {/* --- RIGHT: ACTIONS --- */}
           <div className="flex items-center gap-4">
-            <ThemeToggle />
 
             {/* Menu Trigger Button */}
             <button
