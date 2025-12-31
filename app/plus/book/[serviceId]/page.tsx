@@ -9,6 +9,7 @@ import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
+import Script from "next/script"; // ✅ Added Script for Razorpay
 
 // --- CONFIGURATION: Service Details ---
 const SERVICES: Record<string, {
@@ -131,22 +132,67 @@ export default function BookingPage() {
     );
   }
 
-  const handlePayment = (e: React.FormEvent) => {
+  // ✅ FIXED: Proper Async Razorpay Integration
+  const handlePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsProcessing(true);
 
-    // SIMULATE PAYMENT GATEWAY DELAY
-    setTimeout(() => {
+    try {
+        // 1. Create Order on Server
+        const res = await fetch("/api/payment/create-order", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ serviceId }),
+        });
+        
+        const order = await res.json();
+
+        if (!order.id) {
+            throw new Error("Failed to create order");
+        }
+
+        // 2. Razorpay Options
+        const options = {
+            key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID, 
+            amount: order.amount,
+            currency: order.currency,
+            name: "Babua LMS",
+            description: `Booking: ${service.title}`,
+            order_id: order.id, 
+            handler: function (response: any) {
+                // Success Callback
+                alert(`Payment Successful! Payment ID: ${response.razorpay_payment_id}`);
+                router.push("/dashboard");
+            },
+            prefill: {
+                name: user?.displayName || "User",
+                email: email,
+                contact: "9999999999", // Can be dynamic if you collect phone
+            },
+            theme: {
+                color: "#EAB308", // Matches the Gold/Yellow theme
+            },
+        };
+
+        // 3. Open Razorpay
+        const paymentObject = new (window as any).Razorpay(options);
+        paymentObject.open();
+
+    } catch (error) {
+        console.error("Payment Error:", error);
+        alert("Something went wrong while initializing payment. Please try again.");
+    } finally {
         setIsProcessing(false);
-        alert(`Payment of ${service.price} Successful via ${paymentMethod.toUpperCase()}! \nBooking confirmed for ${selectedDate} at ${selectedTime || "scheduled time"}.`);
-        router.push("/dashboard");
-    }, 2000);
+    }
   };
 
   const nextDays = getNextDays();
 
   return (
     <AppShell>
+      {/* ✅ Added Script for Razorpay */}
+      <Script src="https://checkout.razorpay.com/v1/checkout.js" />
+
       {/* Background Ambience */}
       <div className="fixed top-0 left-0 right-0 h-full bg-[#02040a] -z-50" />
       <div className="fixed top-[-20%] right-0 h-[600px] w-[800px] bg-blue-600/5 blur-[150px] -z-40 pointer-events-none" />
@@ -199,7 +245,6 @@ export default function BookingPage() {
 
                 {/* Trust Badges */}
                 <div className="mt-6 flex items-center justify-center gap-6 opacity-40 grayscale">
-                     {/* Use simple text or SVGs for payment icons */}
                      <span className="text-xs font-bold text-white border border-white px-2 py-1 rounded">UPI</span>
                      <span className="text-xs font-bold text-white border border-white px-2 py-1 rounded">VISA</span>
                      <span className="text-xs font-bold text-white border border-white px-2 py-1 rounded">MasterCard</span>
@@ -283,7 +328,7 @@ export default function BookingPage() {
                                     required 
                                     type="email" 
                                     placeholder="you@example.com" 
-                                    value={email} // ✅ Pre-filled from Auth
+                                    value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     className="w-full bg-[#0A0A0A] border border-white/10 rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-blue-500/50 transition-colors placeholder:text-gray-700" 
                                 />
