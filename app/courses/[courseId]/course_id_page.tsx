@@ -95,7 +95,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
   const totalSeconds = lessons.reduce((acc, curr) => acc + parseDuration(curr.duration), 0);
   const totalHours = Math.floor(totalSeconds / 3600) || 40; 
   
-  const launchVideoUrl = course.launchVideoUrl || "https://www.youtube.com/watch?v=bTnmMc7hHEQ";
+  const launchVideoUrl = course.launchVideoUrl || "https://www.youtube.com/watch?v=zvK49innOZY";
 
   const prerequisites = course.prerequisites || [
     "One programming language (Java, C++, or Python)",

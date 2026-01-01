@@ -14,6 +14,14 @@ import {
 import { db } from "@/lib/firebase";
 
 // --- COURSE OPERATIONS ---
+
+// ✅ ADDED: Required for Admin Dashboard list
+export async function getAllCourses() {
+  const q = query(collection(db, "courses"));
+  const snap = await getDocs(q);
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
 export async function createCourse(data: { title: string; description: string; difficulty: string }) {
   const ref = collection(db, "courses");
   return await addDoc(ref, {
@@ -29,11 +37,13 @@ export async function updateCourse(courseId: string, data: Partial<{ title: stri
 }
 
 export async function deleteCourse(courseId: string) {
-  if(!confirm("Delete course? This will orphan all modules/lessons.")) return;
+  // Note: confirm() might not work in server contexts, but fine for client-side service calls
+  if(typeof window !== "undefined" && !confirm("Delete course? This will orphan all modules/lessons.")) return;
   await deleteDoc(doc(db, "courses", courseId));
 }
 
 // --- MODULE OPERATIONS ---
+
 export async function getAdminModules(courseId: string) {
   const q = query(collection(db, "modules"), where("courseId", "==", courseId), orderBy("order", "asc"));
   const snap = await getDocs(q);
@@ -54,6 +64,7 @@ export async function deleteModule(moduleId: string) {
 }
 
 // --- LESSON OPERATIONS ---
+
 export async function getAdminLessons(courseId: string) {
   const q = query(collection(db, "lessons"), where("courseId", "==", courseId), orderBy("order", "asc"));
   const snap = await getDocs(q);
