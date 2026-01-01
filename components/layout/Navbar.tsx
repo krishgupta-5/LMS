@@ -65,7 +65,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 bg-[#02040a] border-b border-white/5">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-[#02040a]/95 backdrop-blur-md border-b border-white/5">
       <Container className="relative py-4">
         <div className="flex items-center justify-between">
           

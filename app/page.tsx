@@ -57,7 +57,7 @@ export default function LandingPage() {
         </div>
 
         {/* --- HOW IT WORKS --- */}
-        <div className="mb-16 text-center">
+        <div className="mb-24 text-center">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto items-center">
                 {[
                     { title: "1. Learn", sub: "Master Patterns", icon: "📚" },
@@ -84,7 +84,7 @@ export default function LandingPage() {
         </div>
 
         {/* --- WHAT YOU LEARN --- */}
-        <div className="mb-16">
+        <div className="mb-24">
           <div className="text-center mb-12">
             <h2 className="text-4xl sm:text-5xl font-bold text-white tracking-tight uppercase">What You <span className="text-gray-500">Learn</span></h2>
           </div>
@@ -129,7 +129,7 @@ export default function LandingPage() {
         </div>
 
         {/* --- ADDED: WHY BABUA LMS (FEATURES GRID) --- */}
-        <div id="features" className="mb-16">
+        <div id="features" className="mb-24">
           <div className="text-center mb-16">
             <h2 className="text-4xl sm:text-5xl font-bold text-white tracking-tight uppercase">Why <span className="text-gray-500">Babua LMS?</span></h2>
             <p className="mt-4 text-gray-400 max-w-2xl mx-auto">
@@ -192,7 +192,7 @@ export default function LandingPage() {
         </div>
 
         {/* --- OUR PHILOSOPHY (Formerly Why Babua) --- */}
-        <div className="mb-16">
+        <div className="mb-24">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight uppercase">Our <span className="text-gray-500">Philosophy</span></h2>
           </div>
@@ -218,7 +218,7 @@ export default function LandingPage() {
         </div>
 
         {/* --- BPL HIGHLIGHT --- */}
-        <div className="mb-16">
+        <div className="mb-24">
              <Card className="group relative overflow-hidden p-0 max-w-6xl mx-auto border-white/10 bg-[#0A0A0A] hover:border-yellow-500/30 transition-all">
               <div className="absolute inset-0 bg-yellow-500/5 opacity-0 transition-opacity group-hover:opacity-100" />
               <div className="flex h-full flex-col p-8 sm:flex-row sm:items-center sm:gap-10">
@@ -247,7 +247,7 @@ export default function LandingPage() {
         </div>
 
         {/* --- OPTIONAL SUPPORT --- */}
-        <div className="mb-12">
+        <div className="mb-16">
              <div className="text-center mb-12">
                 <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">Optional Support <span className="text-gray-500 text-2xl block mt-1 font-normal">(When You Need It)</span></h2>
                 <p className="text-gray-500 mt-2">Learning is free. These services are optional premium add-ons.</p>

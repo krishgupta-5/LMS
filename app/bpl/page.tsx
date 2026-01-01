@@ -18,7 +18,7 @@ export default function BPLPage() {
       <Container className="pt-2 sm:pt-4 pb-20">
         
         {/* --- HERO SECTION --- */}
-        <div className="flex flex-col items-center text-center gap-8 mb-16">
+        <div className="flex flex-col items-center text-center gap-8 mb-24">
           
           <div className="inline-flex items-center gap-2 rounded-full border border-yellow-500/20 bg-yellow-900/10 px-4 py-1.5 text-xs font-bold text-yellow-400 uppercase tracking-widest">
               <span className="relative flex h-2 w-2">

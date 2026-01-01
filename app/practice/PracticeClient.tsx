@@ -156,7 +156,7 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
         </div>
 
         {/* PATTERNS GRID */}
-        <div className="mb-16">
+        <div className="mb-24">
             <div className="flex items-center justify-between mb-8">
                <h3 className="text-2xl font-bold text-white tracking-tight">Browse by <span className="text-gray-500">Pattern</span></h3>
                {selectedPattern && (

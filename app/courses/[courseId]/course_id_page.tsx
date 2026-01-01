@@ -118,7 +118,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
 
       <Container className="pt-2 sm:pt-4 pb-20 relative z-10">
         
-        <div className="max-w-5xl mx-auto flex flex-col gap-16">
+        <div className="max-w-5xl mx-auto flex flex-col gap-24">
             
             {/* HERO SECTION */}
             <div className="flex flex-col items-center text-center gap-8">

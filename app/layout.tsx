@@ -24,7 +24,9 @@ export default function RootLayout({
         >
           <AuthProvider>
             <Navbar />
-            {children}
+            <main className="pt-20">
+              {children}
+            </main>
           </AuthProvider>
         </ThemeProvider>
       </body>

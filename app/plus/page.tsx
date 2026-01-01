@@ -20,7 +20,7 @@ export default function BabuaPlusPage() {
 
       <Container className="pt-2 sm:pt-4 pb-20">
         {/* HERO */}
-        <div className="flex flex-col items-center text-center gap-8 mb-16">
+        <div className="flex flex-col items-center text-center gap-8 mb-24">
           <div className="inline-flex items-center gap-2 rounded-full border border-yellow-500/20 bg-yellow-900/10 px-4 py-1.5 text-xs font-bold text-yellow-400 uppercase tracking-widest">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
@@ -44,7 +44,7 @@ export default function BabuaPlusPage() {
         </div>
 
         {/* GRID */}
-        <div className="grid gap-6 lg:grid-cols-2 max-w-6xl mx-auto mb-16">
+        <div className="grid gap-6 lg:grid-cols-2 max-w-6xl mx-auto mb-24">
           
           {/* 1. MOCK INTERVIEWS */}
           <Card className="p-8 border-white/10 bg-[#0A0A0A] hover:border-yellow-500/30 transition-all group relative overflow-hidden">

@@ -185,7 +185,7 @@ export default function DashboardPage() {
         <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
           
           {/* LEFT COLUMN */}
-          <div className="lg:col-span-8 space-y-8">
+          <div className="lg:col-span-8 space-y-12">
 
              {/* ✅ ACTIVITY LOG */}
              <section className="rounded-2xl border border-white/10 bg-[#0d1117] p-6 overflow-hidden">

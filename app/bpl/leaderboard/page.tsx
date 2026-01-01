@@ -49,7 +49,7 @@ export default function LeaderboardPage() {
       <Container className="pt-2 sm:pt-4 pb-20">
         
         {/* --- HEADER --- */}
-        <div className="text-center mb-16">
+        <div className="text-center mb-24">
              <div className="inline-flex items-center gap-2 rounded-full border border-yellow-500/20 bg-yellow-900/10 px-4 py-1.5 text-xs font-bold text-yellow-400 uppercase tracking-widest mb-6">
                 Season 5 Results
             </div>
@@ -60,7 +60,7 @@ export default function LeaderboardPage() {
         </div>
 
         {/* --- TOP 3 PODIUM --- */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end max-w-5xl mx-auto mb-16 px-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end max-w-5xl mx-auto mb-24 px-4">
             
             {/* Rank 2 */}
             <div className="order-2 md:order-1 relative group">
