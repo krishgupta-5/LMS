@@ -6,7 +6,7 @@ type AppShellProps = {
 
 export default function AppShell({ children }: AppShellProps) {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#0a0a0c] text-foreground selection:bg-primary/30">
+    <div className="relative bg-[#0a0a0c] text-foreground selection:bg-primary/30">
       {/* Primary Glow */}
       <div
         className="pointer-events-none absolute left-[-10%] top-[-10%] h-[600px] w-[600px] rounded-full bg-primary/10 blur-[120px]"
@@ -23,7 +23,7 @@ export default function AppShell({ children }: AppShellProps) {
         aria-hidden="true"
       />
       
-      <main className="relative z-10 py-10 sm:py-16">
+      <main className="relative z-10 pt-10 sm:pt-16">
         {children}
       </main>
     </div>

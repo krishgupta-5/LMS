@@ -4,7 +4,7 @@ import CourseDetailActions from "@/components/course/CourseDetailActions";
 import CourseVideoPlayer from "@/components/course/CourseVideoPlayer"; 
 import CourseAccordion from "@/components/course/CourseAccordion";
 import FAQAccordion from "@/components/course/FAQAccordion";
-import Footer from "@/components/layout/Footer"; // ✅ Imported Footer
+import Footer from "@/components/layout/Footer";
 import { getCourseById } from "@/services/courses.service";
 import { listPublishedLessonsByCourseId } from "@/services/lessons.service";
 import { listPublishedModulesByCourseId } from "@/services/modules.service";

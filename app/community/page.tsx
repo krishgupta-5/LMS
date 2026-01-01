@@ -23,7 +23,7 @@ export default async function CommunityPage() {
       <div className="fixed top-[-20%] left-1/2 -translate-x-1/2 h-[600px] w-[800px] bg-green-600/10 blur-[150px] -z-40 pointer-events-none" />
       <div className="fixed bottom-0 right-0 h-[500px] w-[500px] bg-blue-600/5 blur-[150px] -z-40 pointer-events-none" />
 
-      <Container className="pt-24 sm:pt-32 pb-20">
+      <Container className="pt-2 sm:pt-4 pb-20">
         
         {/* --- HERO SECTION --- */}
         <div className="flex flex-col items-center text-center gap-8 mb-24">

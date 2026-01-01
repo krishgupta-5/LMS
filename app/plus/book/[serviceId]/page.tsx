@@ -197,7 +197,7 @@ export default function BookingPage() {
       <div className="fixed top-0 left-0 right-0 h-full bg-[#02040a] -z-50" />
       <div className="fixed top-[-20%] right-0 h-[600px] w-[800px] bg-blue-600/5 blur-[150px] -z-40 pointer-events-none" />
 
-      <Container className="pt-24 pb-20">
+      <Container className="pt-2 sm:pt-4 pb-20">
         
         {/* Back Link */}
         <div className="mb-8">

@@ -160,7 +160,7 @@ export default function DashboardPage() {
       <div className="fixed top-0 left-0 right-0 h-full bg-[#02040a] -z-50" />
       <div className="fixed top-[-10%] right-[-10%] h-[600px] w-[600px] bg-purple-600/10 blur-[150px] -z-40 pointer-events-none" />
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-24 pb-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-2 sm:pt-4 pb-20">
         
         {/* HEADER */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10 border-b border-white/5 pb-8">
