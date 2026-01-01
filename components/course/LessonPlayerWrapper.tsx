@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { getCourseProgress } from "@/services/progress.service";
+import { getCourseProgress, markLessonCompleted } from "@/services/progress.service"; // ✅ Import markLessonCompleted
 import { useAuthGuard } from "@/lib/useAuthGuard";
 import LessonActions from "@/components/course/LessonActions";
 import Link from "next/link";
@@ -29,14 +29,14 @@ export default function LessonPlayerWrapper({
   // Sidebar State
   const [openModuleId, setOpenModuleId] = useState<string | null>(lesson.moduleId);
   
-  // ✅ NEW: Track Completed Lessons locally
+  // Track Completed Lessons locally
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([]);
 
   // Video State
   const [isVideoCompleted, setIsVideoCompleted] = useState(false);
   const [showNextPrompt, setShowNextPrompt] = useState(false);
 
-  // ✅ NEW: Fetch User Progress on Mount
+  // Fetch User Progress on Mount
   useEffect(() => {
     if (user?.uid && courseId) {
         getCourseProgress(user.uid, courseId).then((data) => {
@@ -67,7 +67,8 @@ export default function LessonPlayerWrapper({
        }
 
        try {
-         await markLessonComplete(user.uid, courseId, lesson.id); 
+         // ✅ FIXED: Call the real service with 4 arguments (including title)
+         await markLessonCompleted(user.uid, courseId, lesson.id, lesson.title); 
          console.log("Lesson marked as complete!");
        } catch (err) {
          console.error("Failed to auto-mark complete", err);
@@ -126,7 +127,6 @@ export default function LessonPlayerWrapper({
                                 <div className="bg-[#050505] py-2">
                                     {mod.lessons.map((l: any) => {
                                         const isCurrent = l.id === lesson.id;
-                                        // ✅ Check if completed
                                         const isCompleted = completedLessonIds.includes(l.id);
 
                                         return (
@@ -139,7 +139,6 @@ export default function LessonPlayerWrapper({
                                                     : 'border-transparent text-gray-500 hover:text-gray-300 hover:bg-white/5'
                                                 }`}
                                             >
-                                                {/* ✅ Status Icon Logic */}
                                                 {isCompleted ? (
                                                     <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-green-500 text-[10px] font-bold text-black">
                                                         ✓
@@ -256,6 +255,7 @@ export default function LessonPlayerWrapper({
                     <LessonActions
                         courseId={courseId}
                         lessonId={lesson.id}
+                        lessonTitle={lesson.title}
                         nextLessonId={nextLessonId}
                     />
                 </div>
@@ -336,8 +336,4 @@ export default function LessonPlayerWrapper({
       </main>
     </div>
   );
-}
-
-function markLessonComplete(uid: string, courseId: string, id: any) {
-    throw new Error("Function not implemented.");
 }

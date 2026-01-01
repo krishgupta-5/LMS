@@ -9,10 +9,12 @@ import { markLessonCompleted, getCourseProgress } from "@/services/progress.serv
 export default function LessonActions({
   courseId,
   lessonId,
+  lessonTitle, // ✅ 1. Accept lessonTitle as a prop
   nextLessonId,
 }: {
   courseId: string;
   lessonId: string;
+  lessonTitle: string; // ✅ 2. Define type
   nextLessonId: string | null;
 }) {
   const { user } = useAuth();
@@ -39,12 +41,18 @@ export default function LessonActions({
 
     setSubmitting(true);
     try {
-      await markLessonCompleted(user.uid, courseId, lessonId);
+      // ✅ 3. Pass lessonTitle as the 4th argument
+      await markLessonCompleted(user.uid, courseId, lessonId, lessonTitle);
       setIsCompleted(true);
       
       // Trigger Animation
       setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 2000); 
+      
+      // Optional: Auto-redirect to next lesson
+      if (nextLessonId) {
+         // setTimeout(() => router.push(`/courses/${courseId}/lessons/${nextLessonId}`), 1000);
+      }
 
     } finally {
       setSubmitting(false);
@@ -79,7 +87,6 @@ export default function LessonActions({
           <Button 
             onClick={handleMarkComplete} 
             disabled={submitting}
-            // We pass the exact same width class to the Button
             className={`${commonClasses} active:scale-95`}
           >
             {submitting ? (
@@ -99,7 +106,6 @@ export default function LessonActions({
 
       <Button
         variant="secondary"
-        // Apply same width to "Next Lesson" for symmetry if desired, or keep auto
         className="w-full sm:w-40" 
         onClick={() => {
           if (nextLessonId) {
