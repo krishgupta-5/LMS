@@ -5,7 +5,7 @@ import Footer from "@/components/layout/Footer";
 export default function ContactPage() {
   return (
     <AppShell>
-      <Container className="pt-32 pb-20 max-w-4xl">
+      <Container className="pt-2 sm:pt-4 pb-20 max-w-4xl">
         <h1 className="text-4xl font-black text-white mb-8 uppercase">Contact Us</h1>
         
         <div className="grid md:grid-cols-2 gap-12">

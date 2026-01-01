@@ -52,7 +52,7 @@ export default function AdminDashboard() {
   if (!user || !ADMIN_EMAILS.includes(user.email || "")) {
     return (
       <AppShell>
-        <Container className="pt-20 text-center">
+        <Container className="pt-2 sm:pt-4 text-center">
           <h1 className="text-3xl font-bold text-red-500">Access Denied</h1>
           <p className="text-muted-foreground mt-4">
             You are logged in as: <span className="text-white font-mono">{user?.email || "Guest"}</span>

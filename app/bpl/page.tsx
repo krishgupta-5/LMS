@@ -15,10 +15,10 @@ export default function BPLPage() {
       <div className="fixed top-[-20%] left-1/2 -translate-x-1/2 h-[600px] w-[800px] bg-yellow-600/10 blur-[150px] -z-40 pointer-events-none" />
       <div className="fixed bottom-0 left-0 h-[500px] w-[500px] bg-orange-600/5 blur-[150px] -z-40 pointer-events-none" />
 
-      <Container className="pt-24 sm:pt-32 pb-20">
+      <Container className="pt-2 sm:pt-4 pb-20">
         
         {/* --- HERO SECTION --- */}
-        <div className="flex flex-col items-center text-center gap-8 mb-24">
+        <div className="flex flex-col items-center text-center gap-8 mb-16">
           
           <div className="inline-flex items-center gap-2 rounded-full border border-yellow-500/20 bg-yellow-900/10 px-4 py-1.5 text-xs font-bold text-yellow-400 uppercase tracking-widest">
               <span className="relative flex h-2 w-2">

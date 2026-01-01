@@ -116,9 +116,9 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
       <div className="fixed top-0 left-0 right-0 h-full bg-[#02040a] pointer-events-none" />
       <div className="fixed top-[-20%] left-1/2 -translate-x-1/2 h-[600px] w-[800px] bg-blue-600/10 blur-[150px] pointer-events-none" />
 
-      <Container className="pt-20 pb-32 relative z-10">
+      <Container className="pt-2 sm:pt-4 pb-20 relative z-10">
         
-        <div className="max-w-5xl mx-auto flex flex-col gap-24">
+        <div className="max-w-5xl mx-auto flex flex-col gap-16">
             
             {/* HERO SECTION */}
             <div className="flex flex-col items-center text-center gap-8">
