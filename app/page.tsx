@@ -76,7 +76,7 @@ export default function LandingPage() {
                 Join Free Cohort ↗
               </Button>
             </Link>
-            <CourseVideoPlayer videoUrl="https://www.youtube.com/watch?v=bTnmMc7hHEQ" />
+            <CourseVideoPlayer videoUrl="https://www.youtube.com/watch?v=zvK49innOZY" />
           </div>
         </div>
 
