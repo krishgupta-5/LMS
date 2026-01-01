@@ -295,33 +295,7 @@ export default function DashboardPage() {
                 )}
              </section>
 
-             {/* 2. UPCOMING SESSIONS */}
-             <section>
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                        <span className="text-yellow-500">⚡</span> Upcoming Mentorship
-                    </h3>
-                </div>
-                <div className="grid md:grid-cols-2 gap-4">
-                    {DUMMY_SESSIONS.map((session) => (
-                        <div key={session.id} className="bg-[#0F111A] border border-white/10 hover:border-yellow-500/30 rounded-2xl p-5 transition-all">
-                             <div className="flex justify-between items-start mb-2">
-                                <h4 className="text-white font-bold text-lg">{session.title}</h4>
-                                <span className="text-[10px] font-bold uppercase bg-yellow-500/10 text-yellow-500 px-2 py-1 rounded">
-                                    {session.status}
-                                </span>
-                             </div>
-                             <p className="text-gray-400 text-sm mb-4">with {session.mentor}</p>
-                             <div className="flex items-center gap-2 text-xs text-gray-500 mb-4 bg-white/5 p-2 rounded w-fit">
-                                <span>🗓 {session.date}</span>
-                             </div>
-                             <Button size="sm" className="w-full bg-white/5 border-white/10 text-white hover:bg-white/10">Join Session</Button>
-                        </div>
-                    ))}
-                </div>
-             </section>
-
-             {/* 3. ACTIVE COURSE */}
+             {/* 2. ACTIVE COURSE */}
              <section>
                 <h3 className="text-lg font-bold text-white mb-4">Active Course</h3>
                 {activeCourse ? (
@@ -355,6 +329,32 @@ export default function DashboardPage() {
                     </div>
                 )}
              </section>
+
+             {/* 3. UPCOMING SESSIONS */}
+             <section>
+                <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                        <span className="text-yellow-500">⚡</span> Upcoming Mentorship
+                    </h3>
+                </div>
+                <div className="grid md:grid-cols-2 gap-4">
+                    {DUMMY_SESSIONS.map((session) => (
+                        <div key={session.id} className="bg-[#0F111A] border border-white/10 hover:border-yellow-500/30 rounded-2xl p-5 transition-all">
+                             <div className="flex justify-between items-start mb-2">
+                                <h4 className="text-white font-bold text-lg">{session.title}</h4>
+                                <span className="text-[10px] font-bold uppercase bg-yellow-500/10 text-yellow-500 px-2 py-1 rounded">
+                                    {session.status}
+                                </span>
+                             </div>
+                             <p className="text-gray-400 text-sm mb-4">with {session.mentor}</p>
+                             <div className="flex items-center gap-2 text-xs text-gray-500 mb-4 bg-white/5 p-2 rounded w-fit">
+                                <span>🗓 {session.date}</span>
+                             </div>
+                             <Button size="sm" className="w-full bg-white/5 border-white/10 text-white hover:bg-white/10">Join Session</Button>
+                        </div>
+                    ))}
+                </div>
+             </section>
           </div>
 
           {/* RIGHT SIDEBAR */}
@@ -377,10 +377,6 @@ export default function DashboardPage() {
                             <span className="text-gray-400">Total XP</span>
                             <span className="text-white font-bold">{stats.xp}</span>
                         </div>
-                        <div className="flex justify-between text-sm">
-                            <span className="text-gray-400">Global Rank</span>
-                            <span className="text-yellow-500 font-bold">#{stats.rank}</span>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -388,8 +384,6 @@ export default function DashboardPage() {
             <div className="rounded-2xl border border-white/10 bg-[#0A0A0A] p-6">
                 <h3 className="text-sm font-bold uppercase tracking-widest text-gray-400 mb-4">Account</h3>
                 <div className="space-y-1">
-                    <Link href="/profile" className="block p-3 hover:bg-white/5 rounded-lg text-sm text-gray-300 transition-colors">👤 Profile</Link>
-                    <Link href="/settings" className="block p-3 hover:bg-white/5 rounded-lg text-sm text-gray-300 transition-colors">⚙️ Settings</Link>
                     <button 
                       onClick={() => {
                         logout();

@@ -21,7 +21,6 @@ function parseDuration(durationStr?: string) {
   return 0;
 }
 
-// ✅ HELPER: Sanitize Firestore Data
 const sanitizeData = (data: any) => {
   if (!data) return null;
   const { createdAt, updatedAt, ...rest } = data;
@@ -98,17 +97,16 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
   
   const launchVideoUrl = course.launchVideoUrl || "https://www.youtube.com/watch?v=bTnmMc7hHEQ";
 
-  // Fallbacks if data missing in real DB
   const prerequisites = course.prerequisites || [
-    "No prior experience needed - just bring your brain.",
-    "A working laptop or computer.",
-    "Internet connection for downloading tools."
+    "One programming language (Java, C++, or Python)",
+    "Time and space complexity knowledge",
+    "Onboarding sheet completion"
   ];
 
   const resources = course.resources || [
-    { title: "Source Code", type: "github", link: "#", desc: "Access project repositories." },
-    { title: "Lecture Slides", type: "notes", link: "#", desc: "Download PDF slides." },
-    { title: "Community", type: "discord", link: "#", desc: "Get help from peers." }
+    { title: "Git Repo", type: "github", link: "https://github.com/team-codebug/babua-dsa-patterns-course", desc: "Access project repositories." },
+    { title: "Onboarding Sheet", type: "notes", link: "https://github.com/team-codebug/babua-dsa-patterns-course/blob/main/ONBOARDING.md", desc: "Solve the Questions." },
+    { title: "DSA Sheet", type: "coding", link: "/practice", desc: "Practice DSA problems and patterns." }
   ];
 
   return (
@@ -180,22 +178,63 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                 </div>
             </div>
 
-            {/* INSTRUCTOR SECTION */}
+            {/* ✅ INSTRUCTOR SECTION (UPDATED) */}
             <div className="w-full">
                <div className="text-center mb-10">
-                   <h2 className="text-4xl sm:text-5xl font-bold text-white tracking-tight">Meet the <span className="text-gray-400">Instructor</span></h2>
+                   <h2 className="text-4xl sm:text-5xl font-bold text-white tracking-tight">Meet the <span className="text-gray-400">Mentor</span></h2>
                </div>
-               <div className="relative overflow-hidden rounded-3xl bg-[#0A0A0A] border border-white/5 shadow-2xl max-w-4xl mx-auto">
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 h-64 w-64 bg-blue-500/10 blur-[100px] pointer-events-none"></div>
-                  <div className="flex flex-col items-center p-10 sm:p-14 text-center">
-                     <div className="relative h-40 w-40 sm:h-48 sm:w-48 mb-8 rounded-full border-4 border-white/5 shadow-2xl">
-                        <Image src="/anuj-clone.png" alt="Anuj Kumar" fill className="object-cover rounded-full" />
+               
+               <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A0A0A] to-[#111] border border-white/10 shadow-2xl max-w-5xl mx-auto">
+                  {/* Subtle Glows */}
+                  <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600/5 blur-[120px] pointer-events-none" />
+                  <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-600/5 blur-[120px] pointer-events-none" />
+
+                  <div className="grid md:grid-cols-12 gap-8 items-center p-8 sm:p-12 relative z-10">
+                     
+                     {/* 1. Mentor Image (Left) */}
+                     <div className="md:col-span-4 flex flex-col items-center">
+                        {/* Removed heavy border, added subtle drop shadow for transparent PNG look */}
+                        <div className="relative h-56 w-56 sm:h-64 sm:w-64 mb-6 filter drop-shadow-[0_20px_50px_rgba(59,130,246,0.15)]">
+                           <Image 
+                              src="/anuj-clone.png" 
+                              alt="Anuj Kumar" 
+                              fill 
+                              className="object-contain" // Changed to contain to respect cutout
+                           />
+                        </div>
+                        <div className="text-center">
+                            <h3 className="text-3xl font-black text-white uppercase tracking-tight">CTO Bhaiya</h3>
+                            <p className="text-sm text-blue-400 font-bold uppercase tracking-widest mt-1">Ex-CTO • Engineer • Mentor</p>
+                        </div>
                      </div>
-                     <h3 className="text-4xl font-bold text-white mb-2">Anuj Kumar</h3>
-                     <p className="text-lg font-medium text-orange-400 mb-6">Ex-Amazon, Urban Company</p>
-                     <p className="text-xl text-gray-400 leading-relaxed max-w-2xl mx-auto mb-8">
-                        "I don't teach syntax; I teach how to think like an engineer. My goal is to bridge the gap between college and industry expectations."
-                     </p>
+
+                     {/* 2. Mentor Stats/Bio (Right) */}
+                     <div className="md:col-span-8 space-y-8">
+                        <blockquote className="text-xl sm:text-2xl text-gray-300 font-medium leading-relaxed border-l-4 border-blue-500 pl-6 italic">
+                           "I focus on real interview problem-solving, not just theory. My goal is to bridge the gap between college and industry expectations."
+                        </blockquote>
+
+                        {/* Highlighted Credentials Grid */}
+                        <div className="grid sm:grid-cols-2 gap-4">
+                            {[
+                                { title: "Ex-CTO & Founder", subtitle: "NextGen CTO / EdTech", icon: "👑", color: "bg-yellow-500/10 text-yellow-500 border-yellow-500/20" },
+                                { title: "NIT Surathkal", subtitle: "B.Tech Alumni", icon: "🎓", color: "bg-blue-500/10 text-blue-500 border-blue-500/20" },
+                                { title: "Tech Experience", subtitle: "Adobe, Intuit, Monet", icon: "💼", color: "bg-purple-500/10 text-purple-500 border-purple-500/20" },
+                                { title: "Content Creator", subtitle: "YouTube Educator", icon: "🎥", color: "bg-red-500/10 text-red-500 border-red-500/20" },
+                            ].map((item, i) => (
+                                <div key={i} className={`flex items-center gap-4 p-4 rounded-xl border bg-opacity-5 ${item.color.replace('text-', 'border-').split(' ')[2]}`}>
+                                    <div className={`h-12 w-12 shrink-0 rounded-lg flex items-center justify-center text-2xl ${item.color.split(' ')[0]} ${item.color.split(' ')[1]}`}>
+                                        {item.icon}
+                                    </div>
+                                    <div>
+                                        <h4 className="font-bold text-white text-base">{item.title}</h4>
+                                        <p className="text-xs text-gray-400 uppercase tracking-wider">{item.subtitle}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                     </div>
+
                   </div>
                </div>
             </div>
@@ -218,9 +257,10 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                                 <div className={`h-12 w-12 rounded-xl flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform ${
                                     res.type === 'github' ? 'bg-gray-800 text-white' :
                                     res.type === 'notes' ? 'bg-yellow-500/10 text-yellow-500' :
+                                    res.type === 'coding' ? 'bg-green-500/10 text-green-500' :
                                     'bg-indigo-500/10 text-indigo-500'
                                 }`}>
-                                    {res.type === 'github' ? '💻' : res.type === 'notes' ? '📝' : '💬'}
+                                    {res.type === 'github' ? '💻' : res.type === 'notes' ? '📝' : res.type === 'coding' ? '⚔️' : '💬'}
                                 </div>
                                 <h4 className="text-lg font-bold text-white mb-2">{res.title}</h4>
                                 <p className="text-sm text-gray-500 mb-4">{res.desc}</p>
@@ -241,10 +281,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
 
         </div>
       </Container>
-      
-      {/* ✅ Footer Added Here */}
       <Footer />
-      
     </AppShell>
   );
 }
