@@ -3,14 +3,14 @@ import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
 import Footer from "@/components/layout/Footer";
-import Image from "next/image";
+import Link from "next/link"; 
 
 export const dynamic = "force-dynamic";
 
 export default function BPLPage() {
   return (
     <AppShell>
-      {/* 1. BACKGROUND GLOWS (Gold/Yellow for BPL) */}
+      {/* 1. BACKGROUND GLOWS */}
       <div className="fixed top-0 left-0 right-0 h-full bg-[#02040a] -z-50" />
       <div className="fixed top-[-20%] left-1/2 -translate-x-1/2 h-[600px] w-[800px] bg-yellow-600/10 blur-[150px] -z-40 pointer-events-none" />
       <div className="fixed bottom-0 left-0 h-[500px] w-[500px] bg-orange-600/5 blur-[150px] -z-40 pointer-events-none" />
@@ -41,13 +41,23 @@ export default function BPLPage() {
              The ultimate coding showdown. <span className="text-white font-bold">Draft your team, build real-world products, and win glory.</span> This isn't just a hackathon; it's a war for code supremacy.
           </p>
 
-          <div className="mt-4 flex gap-4">
-            <Button size="lg" className="bg-yellow-500 text-black hover:bg-yellow-400 font-bold h-14 px-8 text-lg shadow-[0_0_30px_-5px_rgba(234,179,8,0.4)] border-0">
+          <div className="mt-8 flex flex-col sm:flex-row gap-4 w-full sm:w-auto justify-center">
+            {/* 1. Register Button */}
+            {/* Added 'rounded-xl' and 'border border-yellow-500' to match the link's structure perfectly */}
+            <Button 
+                size="lg" 
+                className="w-full sm:w-auto h-14 px-8 text-lg font-bold bg-yellow-500 text-black hover:bg-yellow-400 shadow-[0_0_30px_-5px_rgba(234,179,8,0.4)] border border-yellow-500 rounded-xl"
+            >
                 Register Team
             </Button>
-            <Button variant="secondary" size="lg" className="h-14 px-8 text-lg border-white/10 text-white hover:bg-white/5">
+            
+            {/* 2. Leaderboard Link */}
+            <Link 
+                href="/bpl/leaderboard"
+                className="w-full sm:w-auto inline-flex items-center justify-center h-14 px-8 text-lg font-bold border border-white/10 text-white hover:bg-white/5 rounded-xl transition-all"
+            >
                 View Leaderboard
-            </Button>
+            </Link>
           </div>
         </div>
 

@@ -1,5 +1,6 @@
 import AppShell from "@/components/ui/AppShell";
 import Container from "@/components/ui/Container";
+import Footer from "@/components/layout/Footer"; // ✅ Import Footer
 import PracticeClient from "./PracticeClient";
 import { getQuestions } from "@/services/questions.service";
 
@@ -42,6 +43,9 @@ export default async function PracticePage() {
       <Container className="pt-24 sm:pt-32 pb-20">
         <PracticeClient initialProblems={problems} patterns={patterns} />
       </Container>
+      
+      {/* ✅ Footer Added Here */}
+      <Footer />
     </AppShell>
   );
 }

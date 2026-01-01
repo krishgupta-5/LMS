@@ -1,13 +1,21 @@
 import AppShell from "@/components/ui/AppShell";
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
 import Footer from "@/components/layout/Footer";
-import Image from "next/image";
+import { getGlobalLeaderboard } from "@/services/progress.service"; // ✅ Import this
+import { getUserStats } from "@/services/progress.service";
 
 export const dynamic = "force-dynamic";
 
-export default function CommunityPage() {
+export default async function CommunityPage() {
+  // 1. Fetch Real Data
+  const leaderboard = await getGlobalLeaderboard();
+  
+  // 2. (Optional) Fetch Current User Data to show "You" if not in top 10
+  // Note: You need a way to get the current userID on the server, 
+  // or you can handle the "Me" highlighting entirely on the client.
+  // For simplicity, we'll just render the top 10 here.
+
   return (
     <AppShell>
       {/* 1. BACKGROUND GLOWS */}
@@ -103,14 +111,6 @@ export default function CommunityPage() {
                                 </div>
                                 <div className="text-4xl">👑</div>
                             </div>
-                            
-                            <div className="mt-8 flex gap-4 overflow-x-auto pb-2">
-                                {[1,2,3,4].map((i) => (
-                                    <div key={i} className="h-12 w-12 rounded-full border-2 border-yellow-500/30 bg-black flex items-center justify-center text-xs font-bold text-gray-500">
-                                        U{i}
-                                    </div>
-                                ))}
-                            </div>
                         </div>
                     </div>
                 </section>
@@ -163,37 +163,38 @@ export default function CommunityPage() {
                     </ul>
                 </div>
 
-                {/* TOP CONTRIBUTORS */}
+                {/* ✅ REAL TOP CONTRIBUTORS SECTION */}
                 <div className="rounded-2xl border border-white/10 bg-[#0A0A0A] p-6">
                     <div className="flex items-center justify-between mb-6">
                         <h3 className="text-sm font-bold uppercase tracking-widest text-yellow-500">Top Contributors</h3>
-                        <span className="text-[10px] bg-white/5 px-2 py-1 rounded text-gray-400">This Week</span>
+                        <span className="text-[10px] bg-white/5 px-2 py-1 rounded text-gray-400">Global</span>
                     </div>
                     
                     <div className="space-y-4">
-                        {[
-                            { name: "Anuj Kumar", xp: "12,400 XP", rank: 1 },
-                            { name: "Sarah Smith", xp: "9,200 XP", rank: 2 },
-                            { name: "Dev Patel", xp: "8,800 XP", rank: 3 },
-                            { name: "You", xp: "1,200 XP", rank: 142, me: true },
-                        ].map((user, i) => (
-                            <div key={i} className={`flex items-center justify-between p-3 rounded-xl ${user.me ? 'bg-blue-500/10 border border-blue-500/20' : 'bg-transparent'}`}>
-                                <div className="flex items-center gap-3">
-                                    <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${
-                                        user.rank === 1 ? 'bg-yellow-500 text-black' : 
-                                        user.rank === 2 ? 'bg-gray-300 text-black' : 
-                                        user.rank === 3 ? 'bg-orange-600 text-white' : 
-                                        'bg-white/10 text-gray-400'
-                                    }`}>
-                                        {user.rank}
+                        {leaderboard.length === 0 ? (
+                            <div className="text-sm text-gray-500 text-center py-4">No data yet. Start learning to appear here!</div>
+                        ) : (
+                            leaderboard.map((user, i) => (
+                                <div key={i} className={`flex items-center justify-between p-3 rounded-xl bg-transparent hover:bg-white/5 transition-colors`}>
+                                    <div className="flex items-center gap-3">
+                                        <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${
+                                            user.rank === 1 ? 'bg-yellow-500 text-black' : 
+                                            user.rank === 2 ? 'bg-gray-300 text-black' : 
+                                            user.rank === 3 ? 'bg-orange-600 text-white' : 
+                                            'bg-white/10 text-gray-400'
+                                        }`}>
+                                            {user.rank}
+                                        </div>
+                                        <div className="flex flex-col">
+                                            <span className="text-sm font-medium text-gray-300">
+                                                {user.displayName}
+                                            </span>
+                                        </div>
                                     </div>
-                                    <span className={`text-sm font-medium ${user.me ? 'text-blue-400' : 'text-gray-300'}`}>
-                                        {user.name} {user.me && "(Me)"}
-                                    </span>
+                                    <span className="text-xs font-mono text-gray-500">{user.xp} XP</span>
                                 </div>
-                                <span className="text-xs font-mono text-gray-500">{user.xp}</span>
-                            </div>
-                        ))}
+                            ))
+                        )}
                     </div>
                 </div>
 

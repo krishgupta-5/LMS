@@ -3,11 +3,14 @@ import Container from "@/components/ui/Container";
 import CourseDetailActions from "@/components/course/CourseDetailActions";
 import CourseVideoPlayer from "@/components/course/CourseVideoPlayer"; 
 import CourseAccordion from "@/components/course/CourseAccordion";
-import FAQAccordion from "@/components/course/FAQAccordion"; // ✅ 1. IMPORT THIS
+import FAQAccordion from "@/components/course/FAQAccordion";
+import Footer from "@/components/layout/Footer"; // ✅ Imported Footer
 import { getCourseById } from "@/services/courses.service";
 import { listPublishedLessonsByCourseId } from "@/services/lessons.service";
 import { listPublishedModulesByCourseId } from "@/services/modules.service";
 import Image from "next/image";
+import Link from "next/link";
+
 export const dynamic = "force-dynamic";
 
 function parseDuration(durationStr?: string) {
@@ -17,6 +20,21 @@ function parseDuration(durationStr?: string) {
   if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
   return 0;
 }
+
+// ✅ HELPER: Sanitize Firestore Data
+const sanitizeData = (data: any) => {
+  if (!data) return null;
+  const { createdAt, updatedAt, ...rest } = data;
+  return {
+    ...rest,
+    createdAt: createdAt?.toDate ? createdAt.toDate().toISOString() 
+      : createdAt?.seconds ? new Date(createdAt.seconds * 1000).toISOString() 
+      : null,
+    updatedAt: updatedAt?.toDate ? updatedAt.toDate().toISOString()
+      : updatedAt?.seconds ? new Date(updatedAt.seconds * 1000).toISOString()
+      : null,
+  };
+};
 
 export default async function CourseDetailPage({ params }: { params: Promise<{ courseId: string }> }) {
   const { courseId } = await params;
@@ -31,9 +49,11 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
       listPublishedModulesByCourseId(courseId),
       listPublishedLessonsByCourseId(courseId),
     ]);
-    course = fetchedCourse;
-    modules = fetchedModules;
-    lessons = fetchedLessons;
+
+    course = sanitizeData(fetchedCourse);
+    modules = fetchedModules.map(sanitizeData);
+    lessons = fetchedLessons.map(sanitizeData);
+
   } catch (error) {
     console.error("Using Mock Data");
     course = {
@@ -41,8 +61,18 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
       description: "Master modern Full Stack Web Development with this complete, project-based YouTube series. From HTML to Backend scaling.",
       thumbnailUrl: "/course-placeholder.jpeg",
       language: "Hinglish",
-      // ✅ Added the Launch Video URL here
-      launchVideoUrl: "https://www.youtube.com/watch?v=bTnmMc7hHEQ" 
+      launchVideoUrl: "https://www.youtube.com/watch?v=bTnmMc7hHEQ",
+      prerequisites: [
+        "Basic understanding of how the internet works",
+        "A laptop/PC with 4GB+ RAM",
+        "Consistency and willingness to code daily",
+        "No prior coding experience required (we start from scratch)"
+      ],
+      resources: [
+        { title: "Source Code", type: "github", link: "https://github.com", desc: "Get all the project code." },
+        { title: "Handwritten Notes", type: "notes", link: "#", desc: "PDF notes for quick revision." },
+        { title: "Discord Server", type: "discord", link: "#", desc: "Join 5000+ other learners." }
+      ]
     };
     modules = [
         { id: '1', title: 'Web Fundamentals' },
@@ -66,8 +96,20 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
   const totalSeconds = lessons.reduce((acc, curr) => acc + parseDuration(curr.duration), 0);
   const totalHours = Math.floor(totalSeconds / 3600) || 40; 
   
-  // Use course.launchVideoUrl if available, otherwise fallback
   const launchVideoUrl = course.launchVideoUrl || "https://www.youtube.com/watch?v=bTnmMc7hHEQ";
+
+  // Fallbacks if data missing in real DB
+  const prerequisites = course.prerequisites || [
+    "No prior experience needed - just bring your brain.",
+    "A working laptop or computer.",
+    "Internet connection for downloading tools."
+  ];
+
+  const resources = course.resources || [
+    { title: "Source Code", type: "github", link: "#", desc: "Access project repositories." },
+    { title: "Lecture Slides", type: "notes", link: "#", desc: "Download PDF slides." },
+    { title: "Community", type: "discord", link: "#", desc: "Get help from peers." }
+  ];
 
   return (
     <AppShell>
@@ -80,7 +122,6 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
             
             {/* HERO SECTION */}
             <div className="flex flex-col items-center text-center gap-8">
-              
               <div className="inline-flex items-center gap-2 rounded-full border border-red-500/20 bg-red-500/10 px-4 py-1.5 text-xs font-bold text-red-400 uppercase tracking-widest">
                  <svg className="h-3 w-3 fill-current" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
                  Free YouTube Series
@@ -94,20 +135,13 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                 {course.description}
               </p>
 
-              {/* ACTION BUTTONS */}
               <div className="flex flex-col sm:flex-row items-center gap-4 mt-4 w-full justify-center">
                  <div className="min-w-[200px]">
-                    <CourseDetailActions 
-                        courseId={courseId} 
-                        firstLessonId={firstLessonId} 
-                    />
+                    <CourseDetailActions courseId={courseId} firstLessonId={firstLessonId} />
                  </div>
-                 
-                 {/* ✅ NEW: Watch Trailer Button */}
                  <CourseVideoPlayer videoUrl={launchVideoUrl} />
               </div>
 
-              {/* Stats Row */}
               <div className="flex flex-wrap items-center justify-center gap-12 pt-8 border-t border-white/5 w-full mt-4">
                  <div className="text-center">
                     <div className="text-4xl font-bold text-white">{totalHours}+</div>
@@ -126,8 +160,26 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
               </div>
             </div>
 
-            {/* ... (Instructor & Curriculum sections remain the same) ... */}
-            
+            {/* PREREQUISITES */}
+            <div className="max-w-4xl mx-auto w-full">
+                <div className="rounded-2xl border border-white/10 bg-[#0A0A0A] p-8">
+                    <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-3">
+                        <span className="h-8 w-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400">⚡</span>
+                        Prerequisites
+                    </h3>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                        {prerequisites.map((item: string, i: number) => (
+                            <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/5">
+                                <div className="mt-1 h-5 w-5 shrink-0 rounded-full bg-green-500/20 flex items-center justify-center">
+                                    <svg className="h-3 w-3 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
+                                </div>
+                                <span className="text-sm text-gray-300">{item}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+
             {/* INSTRUCTOR SECTION */}
             <div className="w-full">
                <div className="text-center mb-10">
@@ -156,19 +208,43 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
               <CourseAccordion modules={modules} lessons={lessons} />
             </div>
 
+            {/* RESOURCES */}
+            <div className="max-w-4xl mx-auto w-full">
+                <h3 className="text-2xl font-bold text-white mb-8 text-center">Course Resources</h3>
+                <div className="grid sm:grid-cols-3 gap-6">
+                    {resources.map((res: any, i: number) => (
+                        <Link href={res.link} key={i} target="_blank" className="group">
+                            <div className="h-full p-6 rounded-2xl border border-white/10 bg-[#0A0A0A] hover:bg-white/[0.02] hover:border-white/20 transition-all flex flex-col items-center text-center">
+                                <div className={`h-12 w-12 rounded-xl flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform ${
+                                    res.type === 'github' ? 'bg-gray-800 text-white' :
+                                    res.type === 'notes' ? 'bg-yellow-500/10 text-yellow-500' :
+                                    'bg-indigo-500/10 text-indigo-500'
+                                }`}>
+                                    {res.type === 'github' ? '💻' : res.type === 'notes' ? '📝' : '💬'}
+                                </div>
+                                <h4 className="text-lg font-bold text-white mb-2">{res.title}</h4>
+                                <p className="text-sm text-gray-500 mb-4">{res.desc}</p>
+                                <span className="text-xs font-bold text-blue-400 mt-auto group-hover:underline">Access Now →</span>
+                            </div>
+                        </Link>
+                    ))}
+                </div>
+            </div>
+
             {/* FAQ SECTION */}
             <div className="flex flex-col gap-10 max-w-3xl mx-auto w-full pb-20">
                <div className="text-center">
                   <h2 className="text-3xl font-bold text-white tracking-tight">Common <span className="text-gray-400">Questions</span></h2>
                </div>
-               
-               {/* ✅ 2. USE THE INTERACTIVE COMPONENT HERE */}
                <FAQAccordion />
-               
             </div>
 
         </div>
       </Container>
+      
+      {/* ✅ Footer Added Here */}
+      <Footer />
+      
     </AppShell>
   );
 }
