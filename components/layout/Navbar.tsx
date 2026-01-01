@@ -65,7 +65,8 @@ export default function Navbar() {
   }
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-[#02040a]/95 backdrop-blur-md border-b border-white/5">
+    // ✅ CHANGED: Decreased opacity to /30 and increased blur to xl for "Glass" effect
+    <header className="fixed top-0 left-0 right-0 z-50 bg-[#02040a]/30 backdrop-blur-xl border-b border-white/5 transition-all">
       <Container className="relative py-4">
         <div className="flex items-center justify-between">
           
@@ -75,7 +76,9 @@ export default function Navbar() {
             className="flex items-center gap-2 text-xl font-bold tracking-tight text-white hover:opacity-90 transition-opacity"
             onClick={() => setIsOpen(false)}
           >
-             <span className="text-2xl">⚡️</span> 
+             <div className="h-8 w-8 rounded-full bg-blue-600 flex items-center justify-center">
+                <svg className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+             </div>
              Babua LMS
           </Link>
 
@@ -102,7 +105,8 @@ export default function Navbar() {
         <div 
           ref={menuRef}
           className={`
-            absolute top-16 z-40 origin-top rounded-xl border border-white/10 bg-[#0A0A0A]/95 p-2 shadow-2xl shadow-black/50 backdrop-blur-xl transition-all duration-200 ease-in-out
+            /* ✅ CHANGED: Lowered opacity to /80 for glass effect on menu too */
+            absolute top-16 z-40 origin-top rounded-xl border border-white/10 bg-[#0A0A0A]/80 p-2 shadow-2xl shadow-black/50 backdrop-blur-2xl transition-all duration-200 ease-in-out
             
             /* MOBILE STYLES */
             left-1/2 w-[90vw] max-w-sm -translate-x-1/2
@@ -139,7 +143,7 @@ export default function Navbar() {
               Community
             </MenuItem>
 
-            {/* ✅ UPDATED: Star SVG Icon (No Emoji) */}
+            {/* Star SVG Icon */}
             <MenuItem 
                 href="/plus" 
                 onClick={() => setIsOpen(false)} 

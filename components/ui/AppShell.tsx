@@ -23,7 +23,7 @@ export default function AppShell({ children }: AppShellProps) {
         aria-hidden="true"
       />
       
-      <main className="relative z-10 pt-10 sm:pt-16">
+      <main className="relative z-10">
         {children}
       </main>
     </div>

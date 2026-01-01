@@ -3,12 +3,12 @@ import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
 import Footer from "@/components/layout/Footer";
-import Link from "next/link"; // ✅ Import Link
+import Link from "next/link"; 
 
 export const dynamic = "force-dynamic";
 
 export default function BabuaPlusPage() {
-  // Reusable Dark Button Style based on your image
+  // Reusable Dark Button Style
   const darkButtonStyle = "w-full bg-white/5 border border-white/10 text-white hover:bg-white/10 font-medium py-3 rounded-lg transition-all shadow-[0_0_20px_-10px_rgba(255,255,255,0.1)]";
 
   return (
@@ -29,12 +29,16 @@ export default function BabuaPlusPage() {
             Career Support Program
           </div>
 
-          <h1 className="text-5xl sm:text-7xl md:text-8xl font-black text-white leading-[0.9] tracking-tighter uppercase">
+          {/* --- FIXED SECTION STARTS HERE --- */}
+          {/* Changed leading-[0.9] to leading-none for better spacing */}
+          <h1 className="text-5xl sm:text-7xl md:text-8xl font-black text-white leading-none tracking-tighter uppercase">
             BABUA <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-600">
+            {/* Added 'inline-block', 'pr-4', 'pb-2' to prevent S cutting */}
+            <span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-500 pr-4 pb-2">
               PLUS
             </span>
           </h1>
+          {/* --- FIXED SECTION ENDS HERE --- */}
 
           <p className="text-xl text-gray-400 leading-relaxed max-w-2xl mx-auto">
             Practical guidance for students and early professionals.  
@@ -62,7 +66,7 @@ export default function BabuaPlusPage() {
                   ₹99
                   <span className="text-sm text-gray-500 font-normal"> / session</span>
                 </span>
-                {/* ✅ Linked to Booking Page */}
+                {/* Linked to Booking Page */}
                 <Link href="/plus/book/mock-interview" className="w-full">
                     <button className={darkButtonStyle}>
                     Book Now
@@ -88,7 +92,7 @@ export default function BabuaPlusPage() {
                   ₹99
                   <span className="text-sm text-gray-500 font-normal"> / review</span>
                 </span>
-                {/* ✅ Linked to Booking Page */}
+                {/* Linked to Booking Page */}
                 <Link href="/plus/book/resume-review" className="w-full">
                     <button className={darkButtonStyle}>
                     Book Now
@@ -130,7 +134,7 @@ export default function BabuaPlusPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-6">
-                  {/* ✅ Linked to Booking Page */}
+                  {/* Linked to Booking Page */}
                   <Link href="/plus/book/weekly-guidance">
                       <Button size="lg" className="bg-yellow-500 text-black hover:bg-yellow-400 border-0 font-bold h-12 px-8">
                         Subscribe Now
@@ -169,7 +173,7 @@ export default function BabuaPlusPage() {
                   ₹199
                   <span className="text-sm text-gray-500 font-normal"> / session</span>
                 </span>
-                {/* ✅ Linked to Booking Page */}
+                {/* Linked to Booking Page */}
                 <Link href="/plus/book/live-job-apply" className="w-full">
                     <button className={darkButtonStyle}>
                     Book Now
@@ -201,7 +205,7 @@ export default function BabuaPlusPage() {
                         <p className="text-2xl sm:text-3xl font-black text-white leading-none">₹1,00,000+</p>
                     </div>
                     <div className="w-32 sm:w-40">
-                        {/* ✅ Redirects to BPL page, NOT booking page */}
+                        {/* Redirects to BPL page, NOT booking page */}
                         <Link href="/bpl">
                             <button className={darkButtonStyle}>
                                 View BPL

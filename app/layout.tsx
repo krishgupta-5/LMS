@@ -6,6 +6,11 @@ import Navbar from "@/components/layout/Navbar";
 export const metadata = {
   title: "Babua LMS",
   description: "Free, practical tech education",
+  icons: {
+    icon: '/favicon.svg',
+    shortcut: '/favicon.svg',
+    apple: '/favicon.svg',
+  },
 };
 
 export default function RootLayout({

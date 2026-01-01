@@ -111,7 +111,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
 
   return (
     <AppShell>
-      <div className="fixed top-0 left-0 right-0 h-full bg-[#02040a] pointer-events-none" />
+      <div className="fixed top-0 left-0 right-0 h-[calc(100vh-300px)] bg-[#02040a] pointer-events-none" />
       <div className="fixed top-[-20%] left-1/2 -translate-x-1/2 h-[600px] w-[800px] bg-blue-600/10 blur-[150px] pointer-events-none" />
 
       <Container className="pt-2 sm:pt-4 pb-20 relative z-10">
@@ -178,7 +178,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                 </div>
             </div>
 
-            {/* ✅ INSTRUCTOR SECTION (UPDATED) */}
+            {/* ✅ INSTRUCTOR SECTION (SHORTENED & PUNCHY BIO) */}
             <div className="w-full">
                <div className="text-center mb-10">
                    <h2 className="text-4xl sm:text-5xl font-bold text-white tracking-tight">Meet the <span className="text-gray-400">Mentor</span></h2>
@@ -193,13 +193,12 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                      
                      {/* 1. Mentor Image (Left) */}
                      <div className="md:col-span-4 flex flex-col items-center">
-                        {/* Removed heavy border, added subtle drop shadow for transparent PNG look */}
-                        <div className="relative h-56 w-56 sm:h-64 sm:w-64 mb-6 filter drop-shadow-[0_20px_50px_rgba(59,130,246,0.15)]">
+                        <div className="relative h-56 w-56 sm:h-64 sm:w-64 mb-6 filter drop-shadow-[0_0_50px_rgba(59,130,246,0.3)]">
                            <Image 
-                              src="/anuj-clone.png" 
-                              alt="Anuj Kumar" 
+                              src="/mentor.png" 
+                              alt="CTO Bhaiya" 
                               fill 
-                              className="object-contain" // Changed to contain to respect cutout
+                              className="object-contain hover:scale-105 transition-transform duration-500" 
                            />
                         </div>
                         <div className="text-center">
@@ -208,11 +207,19 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                         </div>
                      </div>
 
-                     {/* 2. Mentor Stats/Bio (Right) */}
+                     {/* 2. Mentor Stats/Bio (Right) - ✅ UPDATED CONTENT */}
                      <div className="md:col-span-8 space-y-8">
-                        <blockquote className="text-xl sm:text-2xl text-gray-300 font-medium leading-relaxed border-l-4 border-blue-500 pl-6 italic">
-                           "I focus on real interview problem-solving, not just theory. My goal is to bridge the gap between college and industry expectations."
-                        </blockquote>
+                        <div className="space-y-6 text-gray-300 leading-relaxed">
+                            <p className="text-lg font-medium text-white border-l-4 border-blue-500 pl-4">
+                                "Great technology leaders are built through practical, hands-on learning combined with real-world industry experience."
+                            </p>
+                            <p className="text-sm sm:text-base">
+                                Former Engineering Leader at <strong className="text-white">Adobe & Intuit</strong>. I have 9+ years of experience building scalable systems for millions of users and mentoring <strong className="text-white">1000+ engineers</strong>.
+                            </p>
+                            <p className="text-sm sm:text-base">
+                                I founded <strong className="text-white">NextGen-CTO</strong> to bridge the gap between coding and leadership, helping engineers master Full Stack, AI/ML, and System Design.
+                            </p>
+                        </div>
 
                         {/* Highlighted Credentials Grid */}
                         <div className="grid sm:grid-cols-2 gap-4">
@@ -281,7 +288,9 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
 
         </div>
       </Container>
-      <Footer />
+      <div className="relative z-20">
+        <Footer />
+      </div>
     </AppShell>
   );
 }

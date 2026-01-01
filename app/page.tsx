@@ -48,7 +48,7 @@ export default function LandingPage() {
                 Explore Free Courses ↗
               </Button>
             </Link>
-            <a href="https://youtube.com" target="_blank" rel="noreferrer">
+            <a href="https://www.youtube.com/@CodingwithCTOBhaiya" target="_blank" rel="noreferrer">
               <Button variant="secondary" size="md" className="h-12 px-8 text-base font-bold border-white/10 bg-white/5 hover:bg-white/10 text-white backdrop-blur-md">
                 Watch on YouTube
               </Button>
