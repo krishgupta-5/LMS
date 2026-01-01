@@ -50,8 +50,12 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Login Error:", error);
+      // Ignore popup closed by user error
+      if (error.code !== 'auth/popup-closed-by-user') {
+        // Could add toast notification here if needed
+      }
     }
   };
 

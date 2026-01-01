@@ -68,11 +68,14 @@ export default function SignupPage() {
       // AuthProvider will detect user and redirect
     } catch (err: any) {
       console.error(err);
-      addToast({
-        message: "Google signup failed. Please try again.",
-        type: "error",
-        duration: 3000
-      });
+      // Ignore popup closed by user error
+      if (err.code !== 'auth/popup-closed-by-user') {
+        addToast({
+          message: "Google signup failed. Please try again.",
+          type: "error",
+          duration: 3000
+        });
+      }
     }
   }
 

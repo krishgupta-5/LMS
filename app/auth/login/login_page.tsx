@@ -82,11 +82,14 @@ export default function LoginPage() {
       // AuthProvider will detect user and redirect via useEffect
     } catch (err: any) {
       console.error(err);
-      addToast({
-        message: "Google login failed. Please try again.",
-        type: "error",
-        duration: 3000
-      });
+      // Ignore popup closed by user error
+      if (err.code !== 'auth/popup-closed-by-user') {
+        addToast({
+          message: "Google login failed. Please try again.",
+          type: "error",
+          duration: 3000
+        });
+      }
     }
   }
 
