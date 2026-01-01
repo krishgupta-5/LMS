@@ -39,7 +39,7 @@ export default function Footer() {
                <ul className="flex flex-col gap-3 text-sm text-gray-500">
                   <li><Link href="/courses" className="hover:text-white transition-colors">Courses</Link></li>
                   <li><Link href="/practice" className="hover:text-white transition-colors">Practice Arena</Link></li>
-                  <li><Link href="/community" className="hover:text-white transition-colors">Join Discord</Link></li>
+                  <li><Link href="/community" className="hover:text-white transition-colors">Join Community</Link></li>
                </ul>
             </div>
 
@@ -47,9 +47,9 @@ export default function Footer() {
             <div className="flex flex-col gap-4">
                <h4 className="text-white font-bold text-lg">Legals</h4>
                <ul className="flex flex-col gap-3 text-sm text-gray-500">
-                  <li><Link href="/terms" className="hover:text-white transition-colors">Terms & Conditions</Link></li>
-                  <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
-                  <li><Link href="/refund" className="hover:text-white transition-colors">Refund Policy</Link></li>
+                  <li><Link href="/policies/terms" className="hover:text-white transition-colors">Terms & Conditions</Link></li>
+                  <li><Link href="/policies/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+                  <li><Link href="/policies/refund" className="hover:text-white transition-colors">Refund Policy</Link></li>
                </ul>
             </div>
 

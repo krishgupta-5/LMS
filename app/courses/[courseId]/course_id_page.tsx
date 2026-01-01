@@ -111,7 +111,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
 
   return (
     <AppShell>
-      <div className="fixed top-0 left-0 right-0 h-[calc(100vh-300px)] bg-[#02040a] pointer-events-none" />
+      <div className="fixed top-0 left-0 right-0 h-full bg-[#02040a] pointer-events-none" />
       <div className="fixed top-[-20%] left-1/2 -translate-x-1/2 h-[600px] w-[800px] bg-blue-600/10 blur-[150px] pointer-events-none" />
 
       <Container className="pt-2 sm:pt-4 pb-20 relative z-10">
@@ -133,11 +133,14 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                 {course.description}
               </p>
 
-              <div className="flex flex-col sm:flex-row items-center gap-4 mt-4 w-full justify-center">
-                 <div className="min-w-[200px]">
+              {/* ✅ FIXED BUTTON LAYOUT */}
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-6 w-full max-w-lg mx-auto">
+                 <div className="w-full sm:w-auto flex-1">
                     <CourseDetailActions courseId={courseId} firstLessonId={firstLessonId} />
                  </div>
-                 <CourseVideoPlayer videoUrl={launchVideoUrl} />
+                 <div className="w-full sm:w-auto flex-1">
+                    <CourseVideoPlayer videoUrl={launchVideoUrl} />
+                 </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-12 pt-8 border-t border-white/5 w-full mt-4">
@@ -178,73 +181,54 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                 </div>
             </div>
 
-            {/* ✅ INSTRUCTOR SECTION (SHORTENED & PUNCHY BIO) */}
-            <div className="w-full">
-               <div className="text-center mb-10">
-                   <h2 className="text-4xl sm:text-5xl font-bold text-white tracking-tight">Meet the <span className="text-gray-400">Mentor</span></h2>
-               </div>
-               
-               <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A0A0A] to-[#111] border border-white/10 shadow-2xl max-w-5xl mx-auto">
-                  {/* Subtle Glows */}
-                  <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600/5 blur-[120px] pointer-events-none" />
-                  <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-600/5 blur-[120px] pointer-events-none" />
-
-                  <div className="grid md:grid-cols-12 gap-8 items-center p-8 sm:p-12 relative z-10">
-                     
-                     {/* 1. Mentor Image (Left) */}
-                     <div className="md:col-span-4 flex flex-col items-center">
-                        <div className="relative h-56 w-56 sm:h-64 sm:w-64 mb-6 filter drop-shadow-[0_0_50px_rgba(59,130,246,0.3)]">
-                           <Image 
-                              src="/mentor.png" 
-                              alt="CTO Bhaiya" 
-                              fill 
-                              className="object-contain hover:scale-105 transition-transform duration-500" 
-                           />
+            {/* MEET THE INSTRUCTOR */}
+            <div className="mb-24">
+           <div className="max-w-5xl mx-auto bg-[#0A0A0A] border border-white/10 rounded-3xl p-8 sm:p-12 relative overflow-hidden">
+              <div className="grid md:grid-cols-12 gap-10 items-center relative z-10">
+                  
+                  {/* Image */}
+                 <div className="md:col-span-4 flex flex-col items-center">
+                    <div className="relative h-48 w-48 sm:h-56 sm:w-56 mb-6 rounded-full border-4 border-white/5 overflow-hidden shadow-2xl">
+                        <Image src="/mentor.png" alt="CTO Bhaiya" fill className="object-cover" />
+                    </div>
+                    <div className="text-center">
+                        <h3 className="text-2xl font-black text-white uppercase">CTO Bhaiya</h3>
+                        <div className="bg-blue-500/10 text-blue-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest mt-2 inline-block border border-blue-500/20">
+                            Ex-CTO • Engineer • Mentor
                         </div>
-                        <div className="text-center">
-                            <h3 className="text-3xl font-black text-white uppercase tracking-tight">CTO Bhaiya</h3>
-                            <p className="text-sm text-blue-400 font-bold uppercase tracking-widest mt-1">Ex-CTO • Engineer • Mentor</p>
-                        </div>
-                     </div>
+                    </div>
+                 </div>
 
-                     {/* 2. Mentor Stats/Bio (Right) - ✅ UPDATED CONTENT */}
-                     <div className="md:col-span-8 space-y-8">
-                        <div className="space-y-6 text-gray-300 leading-relaxed">
-                            <p className="text-lg font-medium text-white border-l-4 border-blue-500 pl-4">
-                                "Great technology leaders are built through practical, hands-on learning combined with real-world industry experience."
-                            </p>
-                            <p className="text-sm sm:text-base">
-                                Former Engineering Leader at <strong className="text-white">Adobe & Intuit</strong>. I have 9+ years of experience building scalable systems for millions of users and mentoring <strong className="text-white">1000+ engineers</strong>.
-                            </p>
-                            <p className="text-sm sm:text-base">
-                                I founded <strong className="text-white">NextGen-CTO</strong> to bridge the gap between coding and leadership, helping engineers master Full Stack, AI/ML, and System Design.
-                            </p>
-                        </div>
+                 {/* Content */}
+                 <div className="md:col-span-8 space-y-8">
+                    <div className="space-y-4">
+                        <h2 className="text-3xl font-bold text-white">Meet the Instructor</h2>
+                        <p className="text-gray-400 text-lg leading-relaxed italic">
+                            "I focus on real interview problem-solving, not just theory. My goal is to bridge the gap between college and industry expectations."
+                        </p>
+                    </div>
 
-                        {/* Highlighted Credentials Grid */}
-                        <div className="grid sm:grid-cols-2 gap-4">
-                            {[
-                                { title: "Ex-CTO & Founder", subtitle: "NextGen CTO / EdTech", icon: "👑", color: "bg-yellow-500/10 text-yellow-500 border-yellow-500/20" },
-                                { title: "NIT Surathkal", subtitle: "B.Tech Alumni", icon: "🎓", color: "bg-blue-500/10 text-blue-500 border-blue-500/20" },
-                                { title: "Tech Experience", subtitle: "Adobe, Intuit, Monet", icon: "💼", color: "bg-purple-500/10 text-purple-500 border-purple-500/20" },
-                                { title: "Content Creator", subtitle: "YouTube Educator", icon: "🎥", color: "bg-red-500/10 text-red-500 border-red-500/20" },
-                            ].map((item, i) => (
-                                <div key={i} className={`flex items-center gap-4 p-4 rounded-xl border bg-opacity-5 ${item.color.replace('text-', 'border-').split(' ')[2]}`}>
-                                    <div className={`h-12 w-12 shrink-0 rounded-lg flex items-center justify-center text-2xl ${item.color.split(' ')[0]} ${item.color.split(' ')[1]}`}>
-                                        {item.icon}
-                                    </div>
-                                    <div>
-                                        <h4 className="font-bold text-white text-base">{item.title}</h4>
-                                        <p className="text-xs text-gray-400 uppercase tracking-wider">{item.subtitle}</p>
-                                    </div>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                        {[
+                            { title: "NIT Surathkal", sub: "B.Tech Alumni", icon: "🎓" },
+                            { title: "Ex-CTO", sub: "Engineering Leader", icon: "🧠" },
+                            { title: "CEO", sub: "NextGen CTO", icon: "🚀" },
+                            { title: "Experience", sub: "Adobe, Intuit, Monet", icon: "💼" },
+                            { title: "YouTube", sub: "CTO Bhaiya", icon: "📺" },
+                        ].map((stat, i) => (
+                            <div key={i} className="flex items-center gap-4 p-4 rounded-xl border border-white/5 bg-white/[0.02]">
+                                <div className="text-3xl">{stat.icon}</div>
+                                <div>
+                                    <div className="text-base font-bold text-white">{stat.title}</div>
+                                    <div className="text-xs text-gray-500 uppercase font-bold tracking-wider mt-0.5">{stat.sub}</div>
                                 </div>
-                            ))}
-                        </div>
-                     </div>
-
-                  </div>
-               </div>
-            </div>
+                            </div>
+                        ))}
+                    </div>
+                 </div>
+              </div>
+           </div>
+        </div>
 
             {/* CURRICULUM SECTION */}
             <div className="flex flex-col gap-10 max-w-4xl mx-auto w-full">
@@ -288,9 +272,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
 
         </div>
       </Container>
-      <div className="relative z-20">
-        <Footer />
-      </div>
+      <Footer />
     </AppShell>
   );
 }

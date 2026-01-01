@@ -30,4 +30,29 @@ html, body {
       radial-gradient(at 0% 0%, hsla(32, 95%, 53%, 0.15) 0, transparent 50%),
       radial-gradient(at 100% 0%, hsla(262, 83%, 58%, 0.1) 0, transparent 50%);
   }
+  
+  /* Hide scrollbar but keep functionality - LeetCode style */
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* Internet Explorer 10+ */
+    scrollbar-width: none;  /* Firefox */
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;  /* Safari and Chrome */
+  }
+  
+  /* Gradient mask for horizontal scroll indicators */
+  .mask-gradient-right {
+    mask-image: linear-gradient(to left, 
+      transparent 0%, 
+      black 5%, 
+      black 95%, 
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(to left, 
+      transparent 0%, 
+      black 5%, 
+      black 95%, 
+      transparent 100%
+    );
+  }
 }

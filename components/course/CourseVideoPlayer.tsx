@@ -21,7 +21,7 @@ export default function CourseVideoPlayer({ videoUrl }: { videoUrl: string }) {
       {/* 1. THE TRIGGER BUTTON */}
       <button 
         onClick={() => setIsOpen(true)}
-        className="group relative flex items-center justify-center gap-3 rounded-lg border border-white/10 bg-white/5 px-8 py-3 text-sm font-bold text-white hover:bg-white/10 transition-all active:scale-95"
+        className="group relative flex items-center justify-center gap-3 rounded-lg border border-white/10 bg-white/5 px-8 h-12 text-base font-bold text-white hover:bg-white/10 transition-all active:scale-95"
       >
         <div className="flex h-6 w-6 items-center justify-center rounded-full bg-red-600 group-hover:bg-red-500 transition-colors">
             <svg className="h-3 w-3 fill-white ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -52,7 +52,7 @@ export default function CourseVideoPlayer({ videoUrl }: { videoUrl: string }) {
 
                 {/* YouTube Iframe */}
                 <iframe
-                    src={`https://www.youtube.com/embed/zvK49innOZY?autoplay=1&rel=0&modestbranding=1`}
+                    src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`}
                     title="YouTube video player"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen

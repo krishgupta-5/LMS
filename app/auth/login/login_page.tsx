@@ -7,6 +7,7 @@ import { useAuth } from "@/components/layout/AuthProvider";
 import Button from "@/components/ui/Button";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
+import { useToast } from "@/components/ui/Toast";
 import { 
   GoogleAuthProvider, 
   signInWithPopup, 
@@ -27,6 +28,7 @@ export default function LoginPage() {
 
   const { user } = useAuth();
   const router = useRouter();
+  const { addToast } = useToast();
 
   // --- Email/Password Login ---
   async function handleLogin(e: React.FormEvent) {
@@ -36,13 +38,30 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
+      addToast({
+        message: "Successfully logged in! Welcome back! 🎉",
+        type: "success",
+        duration: 3000
+      });
     } catch (err: any) {
       if (err.code === "USER_NOT_FOUND") {
-        setError("NO_ACCOUNT");
+        addToast({
+          message: "No account found with this email. Please sign up first.",
+          type: "error",
+          duration: 4000
+        });
       } else if (err.code === "WRONG_PASSWORD") {
-        setError("WRONG_PASSWORD");
+        addToast({
+          message: "Incorrect password. Please try again.",
+          type: "error",
+          duration: 3000
+        });
       } else {
-        setError("GENERIC");
+        addToast({
+          message: "Login failed. Please try again.",
+          type: "error",
+          duration: 3000
+        });
       }
     } finally {
         setLoading(false);
@@ -55,10 +74,19 @@ export default function LoginPage() {
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
+      addToast({
+        message: "Successfully logged in with Google! Welcome! 🎉",
+        type: "success",
+        duration: 3000
+      });
       // AuthProvider will detect user and redirect via useEffect
     } catch (err: any) {
       console.error(err);
-      setError("GENERIC");
+      addToast({
+        message: "Google login failed. Please try again.",
+        type: "error",
+        duration: 3000
+      });
     }
   }
 
@@ -69,9 +97,19 @@ export default function LoginPage() {
     try {
       await sendPasswordResetEmail(auth, resetEmail);
       setResetStatus("success");
+      addToast({
+        message: "Password reset email sent! Check your inbox. 📧",
+        type: "success",
+        duration: 4000
+      });
     } catch (err: any) {
       console.error(err);
       setResetStatus("error");
+      addToast({
+        message: "Failed to send reset email. Please check the address.",
+        type: "error",
+        duration: 3000
+      });
     }
   }
 
@@ -106,28 +144,6 @@ export default function LoginPage() {
             <div className="mb-6">
                 <h1 className="text-xl font-bold text-white">Welcome back</h1>
                 <p className="text-sm text-gray-400 mt-1">Enter your credentials to access your account.</p>
-            </div>
-
-            {/* Error States */}
-            <div className="min-h-[20px] mb-4">
-              {error === "WRONG_PASSWORD" && (
-                <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-medium flex items-center gap-2">
-                   <span>🚫</span> Incorrect password. Please try again.
-                </div>
-              )}
-              {error === "NO_ACCOUNT" && (
-                <div className="p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 text-xs font-medium">
-                  <p>Account not found.</p>
-                  <Link href="/auth/signup" className="underline hover:text-yellow-400 mt-1 block">
-                    Create a free account →
-                  </Link>
-                </div>
-              )}
-              {error === "GENERIC" && (
-                <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-medium">
-                  Something went wrong. Please try again.
-                </div>
-              )}
             </div>
 
             <form onSubmit={handleLogin} className="space-y-5">

@@ -44,7 +44,7 @@ export default function LandingPage() {
 
           {/* CTAs */}
           <div className="flex flex-wrap items-center justify-center gap-4 mt-4 relative z-20">
-            <Link href="/auth/signup">
+            <Link href="/courses">
               <Button size="md" className="h-12 px-8 text-base font-bold shadow-[0_0_30px_-5px_rgba(59,130,246,0.4)] hover:shadow-[0_0_30px_-5px_rgba(59,130,246,0.6)] bg-white text-black hover:bg-gray-200 border-0">
                 Join Free Cohort ↗
               </Button>
@@ -81,10 +81,10 @@ export default function LandingPage() {
             </div>
         </div>
 
-        {/* --- 3. PLATFORM HIGHLIGHTS (Formerly Features) --- */}
+        {/* --- 3. FREE BENEFITS (Everything You Get) --- */}
         <div className="mb-24">
           <div className="text-center mb-16">
-            <h2 className="text-4xl sm:text-5xl font-bold text-white tracking-tight uppercase">Everything You <span className="text-gray-500">Get</span></h2>
+            <h2 className="text-4xl sm:text-5xl font-bold text-white tracking-tight uppercase">Everything You Get <span className="text-green-400 text-2xl block font-medium mt-2">(For Free)</span></h2>
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto">
@@ -108,22 +108,22 @@ export default function LandingPage() {
                 icon: "🎯"
               },
               { 
-                title: "Mock Interviews", 
-                desc: "Practice with seniors from top product companies.", 
+                title: "Doubt Support", 
+                desc: "Community-driven doubt solving on Discord.", 
                 color: "text-purple-400",
-                icon: "🎤"
+                icon: "💬"
               },
               { 
-                title: "Resume Reviews", 
-                desc: "Get your profile reviewed before applying.", 
+                title: "Project Ideas", 
+                desc: "Curated list of projects to build for your portfolio.", 
                 color: "text-pink-400",
-                icon: "📄"
+                icon: "💡"
               },
               { 
-                title: "Hackathons", 
-                desc: "Compete in the Babua Premier League (BPL).", 
+                title: "Real Roadmaps", 
+                desc: "Step-by-step guides from industry experts.", 
                 color: "text-red-400",
-                icon: "🏆"
+                icon: "🗺️"
               },
             ].map((feature, i) => (
               <Card key={i} className="group p-6 border-white/5 bg-[#0A0A0A] hover:bg-white/[0.02] hover:border-white/10 transition-all cursor-default flex flex-col gap-4">
@@ -141,69 +141,94 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* --- 4. INSTRUCTOR SECTION --- */}
+        {/* --- 4. PREMIUM SERVICES OVERVIEW --- */}
         <div className="mb-24">
-           <div className="max-w-5xl mx-auto bg-gradient-to-br from-[#0A0A0A] to-[#111] border border-white/10 rounded-3xl p-8 sm:p-12 relative overflow-hidden">
-              {/* Glow */}
-              <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600/10 blur-[100px] pointer-events-none" />
-              
-              <div className="flex flex-col md:flex-row items-center gap-10 relative z-10">
+            <div className="text-center mb-16">
+                <h2 className="text-4xl sm:text-5xl font-bold text-white tracking-tight uppercase">Optional <span className="text-yellow-500">Upgrades</span></h2>
+                <p className="mt-4 text-gray-400">Need personalized attention? We offer premium support when you're ready.</p>
+            </div>
+
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 max-w-6xl mx-auto">
+                {/* 1. Guidance */}
+                <div className="p-6 rounded-2xl border border-yellow-500/20 bg-yellow-500/5 hover:bg-yellow-500/10 transition-all text-center">
+                    <div className="text-4xl mb-4">👑</div>
+                    <h3 className="text-lg font-bold text-white">Babua Guidance</h3>
+                    <p className="text-sm text-gray-400 mt-2">Weekly live mentorship & accountability.</p>
+                </div>
+
+                {/* 2. Mock Interviews */}
+                <div className="p-6 rounded-2xl border border-white/10 bg-[#0A0A0A] hover:border-white/20 transition-all text-center">
+                    <div className="text-4xl mb-4">🎯</div>
+                    <h3 className="text-lg font-bold text-white">Mock Interviews</h3>
+                    <p className="text-sm text-gray-400 mt-2">1:1 practice with industry seniors.</p>
+                </div>
+
+                {/* 3. Resume Review */}
+                <div className="p-6 rounded-2xl border border-white/10 bg-[#0A0A0A] hover:border-white/20 transition-all text-center">
+                    <div className="text-4xl mb-4">📝</div>
+                    <h3 className="text-lg font-bold text-white">Resume Reviews</h3>
+                    <p className="text-sm text-gray-400 mt-2">Expert feedback on your CV & projects.</p>
+                </div>
+
+                {/* 4. Hackathons */}
+                <div className="p-6 rounded-2xl border border-white/10 bg-[#0A0A0A] hover:border-white/20 transition-all text-center">
+                    <div className="text-4xl mb-4">🏆</div>
+                    <h3 className="text-lg font-bold text-white">Sponsored Hackathons</h3>
+                    <p className="text-sm text-gray-400 mt-2">Compete for prizes and referrals.</p>
+                </div>
+            </div>
+        </div>
+
+        {/* --- 5. INSTRUCTOR SECTION --- */}
+        <div className="mb-24">
+           <div className="max-w-5xl mx-auto bg-[#0A0A0A] border border-white/10 rounded-3xl p-8 sm:p-12 relative overflow-hidden">
+              <div className="grid md:grid-cols-12 gap-10 items-center relative z-10">
                  
                  {/* Image */}
-                 <div className="shrink-0 relative">
-                    <div className="h-48 w-48 sm:h-56 sm:w-56 rounded-full border-4 border-white/5 overflow-hidden shadow-2xl">
-                        {/* Replace with your instructor image in public folder */}
-                        <Image src="/mentor.png" alt="CTO Bhaiya" width={300} height={300} className="object-cover h-full w-full" />
+                 <div className="md:col-span-4 flex flex-col items-center">
+                    <div className="relative h-48 w-48 sm:h-56 sm:w-56 mb-6 rounded-full border-4 border-white/5 overflow-hidden shadow-2xl">
+                        <Image src="/mentor.png" alt="CTO Bhaiya" fill className="object-cover" />
                     </div>
-                    <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-[#0A0A0A] border border-white/10 px-4 py-1 rounded-full text-xs font-bold text-white whitespace-nowrap shadow-lg">
-                        CTO Bhaiya
+                    <div className="text-center">
+                        <h3 className="text-2xl font-black text-white uppercase">CTO Bhaiya</h3>
+                        <div className="bg-blue-500/10 text-blue-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest mt-2 inline-block border border-blue-500/20">
+                            Ex-CTO • Engineer • Mentor
+                        </div>
                     </div>
                  </div>
 
-                 {/* Bio */}
-                 <div className="flex-1 text-center md:text-left space-y-6">
-                    <div>
-                        <h2 className="text-3xl font-bold text-white mb-2">Meet the Instructor</h2>
-                        <p className="text-gray-400 text-lg">"I focus on real interview problem-solving, not just theory. My goal is to bridge the gap between college and industry expectations."</p>
+                 {/* Content */}
+                 <div className="md:col-span-8 space-y-8">
+                    <div className="space-y-4">
+                        <h2 className="text-3xl font-bold text-white">Meet the Instructor</h2>
+                        <p className="text-gray-400 text-lg leading-relaxed italic">
+                            "I focus on real interview problem-solving, not just theory. My goal is to bridge the gap between college and industry expectations."
+                        </p>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    {/* ✅ UPDATED: Font Sizes Increased for Readability */}
+                    <div className="grid sm:grid-cols-2 gap-4">
                         {[
-                            { label: "NIT Surathkal", sub: "B.Tech Alumni", icon: "🎓" },
-                            { label: "Ex-CTO", sub: "Engineering Leader", icon: "🧠" },
-                            { label: "CEO", sub: "NextGen CTO", icon: "🚀" },
-                            { label: "Experience", sub: "Adobe, Intuit, Monet", icon: "💼" },
-                            { label: "YouTube", sub: "CTO Bhaiya", icon: "📺" },
+                            { title: "NIT Surathkal", sub: "B.Tech Alumni", icon: "🎓" },
+                            { title: "Ex-CTO", sub: "Engineering Leader", icon: "🧠" },
+                            { title: "CEO", sub: "NextGen CTO", icon: "🚀" },
+                            { title: "Experience", sub: "Adobe, Intuit, Monet", icon: "💼" },
+                            { title: "YouTube", sub: "CTO Bhaiya", icon: "📺" },
                         ].map((stat, i) => (
-                            <div key={i} className="p-3 rounded-xl bg-white/5 border border-white/5 text-left">
-                                <div className="text-xl mb-1">{stat.icon}</div>
-                                <div className="text-sm font-bold text-white">{stat.label}</div>
-                                <div className="text-[10px] text-gray-500 uppercase">{stat.sub}</div>
+                            <div key={i} className="flex items-center gap-4 p-4 rounded-xl border border-white/5 bg-white/[0.02]">
+                                <div className="text-3xl">{stat.icon}</div>
+                                <div>
+                                    {/* Increased Title to text-base (16px) */}
+                                    <div className="text-base font-bold text-white">{stat.title}</div>
+                                    {/* Increased Subtitle to text-xs (12px) from text-[10px] */}
+                                    <div className="text-xs text-gray-500 uppercase font-bold tracking-wider mt-0.5">{stat.sub}</div>
+                                </div>
                             </div>
                         ))}
                     </div>
                  </div>
               </div>
            </div>
-        </div>
-
-        {/* --- 5. REVENUE MODEL (Transparent) --- */}
-        <div className="mb-24 text-center max-w-2xl mx-auto">
-             <h2 className="text-2xl font-bold text-white mb-6">Transparent Pricing Model</h2>
-             <div className="p-1 rounded-2xl bg-gradient-to-r from-blue-500/20 to-purple-500/20">
-                 <div className="bg-[#0A0A0A] rounded-xl p-8 border border-white/10">
-                     <h3 className="text-3xl font-black text-white mb-2">FREE</h3>
-                     <p className="text-gray-400 mb-6">For Learning & Community</p>
-                     <ul className="space-y-3 text-sm text-gray-300 text-left mx-auto max-w-xs mb-8">
-                        <li className="flex gap-2"><span>✅</span> Access to all courses</li>
-                        <li className="flex gap-2"><span>✅</span> Join cohort discussions</li>
-                        <li className="flex gap-2"><span>✅</span> Participate in BPL Hackathons</li>
-                     </ul>
-                     <p className="text-xs text-gray-500 italic border-t border-white/10 pt-4">
-                        * Optional paid services available only for 1:1 mentorship & career support.
-                     </p>
-                 </div>
-             </div>
         </div>
 
         {/* --- 6. FAQ --- */}
@@ -231,7 +256,7 @@ export default function LandingPage() {
         {/* --- 7. FINAL CTA --- */}
         <div className="text-center py-12 border-t border-white/5">
              <h2 className="text-3xl font-bold text-white mb-6">Ready to stop learning alone?</h2>
-             <Link href="/auth/signup">
+             <Link href="/courses">
                 <Button size="lg" className="px-10 h-14 text-lg bg-white text-black hover:bg-gray-200 font-bold border-0 shadow-2xl shadow-blue-500/20">
                     Join the Cohort Now
                 </Button>

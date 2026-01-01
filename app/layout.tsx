@@ -2,6 +2,7 @@ import "./globals.css";
 import AuthProvider from "@/components/layout/AuthProvider";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import Navbar from "@/components/layout/Navbar";
+import { ToastProvider, ToastContainer } from "@/components/ui/Toast";
 
 export const metadata = {
   title: "Babua LMS",
@@ -28,10 +29,13 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <AuthProvider>
-            <Navbar />
-            <main className="pt-20">
-              {children}
-            </main>
+            <ToastProvider>
+              <Navbar />
+              <main className="pt-20">
+                {children}
+              </main>
+              <ToastContainer />
+            </ToastProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

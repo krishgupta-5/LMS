@@ -7,6 +7,7 @@ import { useAuth } from "@/components/layout/AuthProvider";
 import Button from "@/components/ui/Button";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
+import { useToast } from "@/components/ui/Toast";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
@@ -19,6 +20,7 @@ export default function SignupPage() {
   
   const { user } = useAuth();
   const router = useRouter();
+  const { addToast } = useToast();
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
@@ -27,12 +29,25 @@ export default function SignupPage() {
     try {
         await signup(email, password);
         setSuccess(true);
+        addToast({
+          message: "Account created successfully! Welcome to Babua LMS! 🎉",
+          type: "success",
+          duration: 4000
+        });
     } catch (e: any) {
         console.error(e);
         if(e.code === "auth/email-already-in-use") {
-            setError("Email is already registered. Please login.");
+            addToast({
+              message: "Email already exists. Please login instead.",
+              type: "error",
+              duration: 4000
+            });
         } else {
-            setError("Failed to create account.");
+            addToast({
+              message: "Failed to create account. Please try again.",
+              type: "error",
+              duration: 3000
+            });
         }
     } finally {
         setLoading(false);
@@ -45,10 +60,19 @@ export default function SignupPage() {
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
+      addToast({
+        message: "Account created with Google! Welcome to Babua LMS! 🎉",
+        type: "success",
+        duration: 4000
+      });
       // AuthProvider will detect user and redirect
     } catch (err: any) {
       console.error(err);
-      setError("Google signup failed.");
+      addToast({
+        message: "Google signup failed. Please try again.",
+        type: "error",
+        duration: 3000
+      });
     }
   }
 
@@ -83,19 +107,6 @@ export default function SignupPage() {
             <div className="mb-6">
                 <h1 className="text-xl font-bold text-white">Create an account</h1>
                 <p className="text-sm text-gray-400 mt-1">Join the community and start learning today.</p>
-            </div>
-
-            <div className="min-h-[20px] mb-4">
-              {success && (
-                <div className="p-3 rounded-lg bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-medium flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-                  <span>🎉</span> Account created! Redirecting...
-                </div>
-              )}
-              {error && (
-                <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-medium flex items-center gap-2">
-                  {error}
-                </div>
-              )}
             </div>
 
             <form onSubmit={handleSignup} className="space-y-5">
