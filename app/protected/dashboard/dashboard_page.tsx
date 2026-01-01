@@ -1,11 +1,11 @@
 "use client";
 
 import { useAuthGuard } from "@/lib/useAuthGuard";
-import { logout } from "@/lib/auth";
+import { useAuth } from "@/components/layout/AuthProvider";
 import Button from "@/components/ui/Button";
 import AppShell from "@/components/ui/AppShell";
 import Footer from "@/components/layout/Footer";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { getCourseProgress, getUserStats } from "@/services/progress.service";
 import { getCourseById } from "@/services/courses.service";
 import Link from "next/link";
@@ -20,16 +20,19 @@ const DUMMY_SESSIONS = [
 
 export default function DashboardPage() {
   const user = useAuthGuard();
+  const { logout } = useAuth();
   
   const [stats, setStats] = useState({ xp: 0, streak: 0, rank: 0 });
   const [activeCourse, setActiveCourse] = useState<any>(null);
   const [activityLog, setActivityLog] = useState<Record<string, any>>({}); 
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   // --- DEVELOPER TOOL: GENERATE FAKE DATA ---
   const seedActivityData = async () => {
-    if (!user) return;
+    if (!user) return null;
     const batchPromises = [];
     const today = new Date();
     
@@ -106,30 +109,22 @@ export default function DashboardPage() {
 
     const weeksData = [];
 
-    // Track the current month to detect changes
-    let currentMonth = startDate.getMonth();
-
     for (let w = 0; w < 53; w++) {
         const weekDays = [];
         let isMonthStart = false;
         let monthName = null;
-
-        // Check the *first day* of the week to decide if this week starts a new visual block
-        const weekStart = new Date(startDate);
-        weekStart.setDate(startDate.getDate() + (w * 7));
-
-        // If the month of this week's start day is different from previous, mark as new section
-        if (weekStart.getMonth() !== currentMonth) {
-            isMonthStart = true;
-            monthName = weekStart.toLocaleString('default', { month: 'short' });
-            currentMonth = weekStart.getMonth();
-        }
 
         for (let d = 0; d < 7; d++) {
             const date = new Date(startDate);
             date.setDate(startDate.getDate() + (w * 7) + d);
             const dateStr = date.toISOString().split('T')[0];
             
+            // Check if this day is the 1st of the month
+            if (date.getDate() === 1) {
+                isMonthStart = true;
+                monthName = date.toLocaleString('default', { month: 'short' });
+            }
+
             const log = activityLog[dateStr];
             const count = log?.count || 0;
             
@@ -152,6 +147,13 @@ export default function DashboardPage() {
     }
     return weeksData;
   }, [activityLog]);
+
+  // Scroll to end on load
+  useEffect(() => {
+    if (scrollRef.current) {
+        scrollRef.current.scrollLeft = scrollRef.current.scrollWidth;
+    }
+  }, [weeks]);
 
   if (!user) return null;
 
@@ -187,7 +189,7 @@ export default function DashboardPage() {
 
              {/* ✅ ACTIVITY LOG */}
              <section className="rounded-2xl border border-white/10 bg-[#0d1117] p-6 overflow-hidden">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between mb-2">
                     <h3 className="text-sm font-bold text-gray-200">
                         {Object.values(activityLog).reduce((acc: number, curr: any) => acc + (curr.count || 0), 0)} contributions in the last year
                     </h3>
@@ -203,14 +205,22 @@ export default function DashboardPage() {
                     </div>
                 </div>
 
-                <div className="overflow-x-auto pt-8 pb-4 scrollbar-hide">
-                    <div className="min-w-[800px] flex pl-1"> 
+                <div ref={scrollRef} className="overflow-x-auto pb-2 scrollbar-hide scroll-smooth max-w-full">
+                    <div className="min-w-[600px] flex pl-1"> 
                         
-                        {/* Day Labels */}
-                        <div className="flex flex-col justify-between pb-1 mr-3 h-[88px] text-[9px] text-gray-600 select-none pt-1"> 
-                            <span>Mon</span>
-                            <span>Wed</span>
-                            <span>Fri</span>
+                        {/* Day Labels (Left Axis) - Adjusted to match grid height */}
+                        <div className="flex flex-col gap-[3px] mr-3 text-[9px] text-gray-600 text-right"> 
+                            {/* Spacer to match Month Label Row */}
+                            <div className="h-4"></div> 
+                            
+                            {/* Days matching grid squares (h-3 + gap) */}
+                            <div className="h-3"></div> {/* Sun */}
+                            <div className="h-3 leading-[12px]">Mon</div>
+                            <div className="h-3"></div> {/* Tue */}
+                            <div className="h-3 leading-[12px]">Wed</div>
+                            <div className="h-3"></div> {/* Thu */}
+                            <div className="h-3 leading-[12px]">Fri</div>
+                            <div className="h-3"></div> {/* Sat */}
                         </div>
 
                         {/* The Grid */}
@@ -218,15 +228,14 @@ export default function DashboardPage() {
                             {weeks.map((week, wIndex) => (
                                 <div 
                                     key={wIndex} 
-                                    // ✅ GAP FIX: Added 'ml-8' here. This creates the physical space between months
-                                    className={`relative flex flex-col gap-[3px] ${week.isMonthStart ? 'ml-8' : ''}`} 
+                                    className={`flex flex-col gap-[3px] ${week.isMonthStart ? 'ml-6' : ''}`} 
                                 >
-                                    {/* Month Label */}
-                                    {week.isMonthStart && (
-                                        <span className="absolute -top-6 left-0 text-[10px] font-bold text-gray-400 whitespace-nowrap z-10">
-                                            {week.monthName}
+                                    {/* Month Label Row (Reserved Space) */}
+                                    <div className="h-4 relative">
+                                        <span className="text-[10px] font-bold text-gray-400 whitespace-nowrap block">
+                                            {week.isMonthStart ? week.monthName : ""}
                                         </span>
-                                    )}
+                                    </div>
 
                                     {/* Days */}
                                     {week.days.map((day) => (
@@ -286,7 +295,33 @@ export default function DashboardPage() {
                 )}
              </section>
 
-             {/* 2. ACTIVE COURSE */}
+             {/* 2. UPCOMING SESSIONS */}
+             <section>
+                <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                        <span className="text-yellow-500">⚡</span> Upcoming Mentorship
+                    </h3>
+                </div>
+                <div className="grid md:grid-cols-2 gap-4">
+                    {DUMMY_SESSIONS.map((session) => (
+                        <div key={session.id} className="bg-[#0F111A] border border-white/10 hover:border-yellow-500/30 rounded-2xl p-5 transition-all">
+                             <div className="flex justify-between items-start mb-2">
+                                <h4 className="text-white font-bold text-lg">{session.title}</h4>
+                                <span className="text-[10px] font-bold uppercase bg-yellow-500/10 text-yellow-500 px-2 py-1 rounded">
+                                    {session.status}
+                                </span>
+                             </div>
+                             <p className="text-gray-400 text-sm mb-4">with {session.mentor}</p>
+                             <div className="flex items-center gap-2 text-xs text-gray-500 mb-4 bg-white/5 p-2 rounded w-fit">
+                                <span>🗓 {session.date}</span>
+                             </div>
+                             <Button size="sm" className="w-full bg-white/5 border-white/10 text-white hover:bg-white/10">Join Session</Button>
+                        </div>
+                    ))}
+                </div>
+             </section>
+
+             {/* 3. ACTIVE COURSE */}
              <section>
                 <h3 className="text-lg font-bold text-white mb-4">Active Course</h3>
                 {activeCourse ? (
@@ -320,33 +355,6 @@ export default function DashboardPage() {
                     </div>
                 )}
              </section>
-
-             {/* 3. UPCOMING SESSIONS */}
-             <section>
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                        <span className="text-yellow-500">⚡</span> Upcoming Mentorship
-                    </h3>
-                </div>
-                <div className="grid md:grid-cols-2 gap-4">
-                    {DUMMY_SESSIONS.map((session) => (
-                        <div key={session.id} className="bg-[#0F111A] border border-white/10 hover:border-yellow-500/30 rounded-2xl p-5 transition-all">
-                             <div className="flex justify-between items-start mb-2">
-                                <h4 className="text-white font-bold text-lg">{session.title}</h4>
-                                <span className="text-[10px] font-bold uppercase bg-yellow-500/10 text-yellow-500 px-2 py-1 rounded">
-                                    {session.status}
-                                </span>
-                             </div>
-                             <p className="text-gray-400 text-sm mb-4">with {session.mentor}</p>
-                             <div className="flex items-center gap-2 text-xs text-gray-500 mb-4 bg-white/5 p-2 rounded w-fit">
-                                <span>🗓 {session.date}</span>
-                             </div>
-                             <Button size="sm" className="w-full bg-white/5 border-white/10 text-white hover:bg-white/10">Join Session</Button>
-                        </div>
-                    ))}
-                </div>
-             </section>
-
           </div>
 
           {/* RIGHT SIDEBAR */}
@@ -381,7 +389,16 @@ export default function DashboardPage() {
                 <h3 className="text-sm font-bold uppercase tracking-widest text-gray-400 mb-4">Account</h3>
                 <div className="space-y-1">
                     <Link href="/profile" className="block p-3 hover:bg-white/5 rounded-lg text-sm text-gray-300 transition-colors">👤 Profile</Link>
-                    <button onClick={logout} className="w-full text-left p-3 hover:bg-red-500/10 text-red-400 rounded-lg text-sm transition-colors">🚪 Logout</button>
+                    <Link href="/settings" className="block p-3 hover:bg-white/5 rounded-lg text-sm text-gray-300 transition-colors">⚙️ Settings</Link>
+                    <button 
+                      onClick={() => {
+                        logout();
+                        window.location.href = '/auth/login';
+                      }} 
+                      className="w-full text-left p-3 hover:bg-red-500/10 text-red-400 rounded-lg text-sm transition-colors"
+                    >
+                      🚪 Logout
+                    </button>
                 </div>
             </div>
           </aside>

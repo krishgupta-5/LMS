@@ -18,6 +18,11 @@
   --radius: 0.75rem;
 }
 
+/* Prevent horizontal scrolling globally */
+html, body {
+  overflow-x: hidden;
+}
+
 /* Add custom animations for that "glow" look */
 @layer utilities {
   .bg-mesh {

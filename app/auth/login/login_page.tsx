@@ -46,8 +46,8 @@ export default function LoginPage() {
   return (
     <main className="min-h-screen relative flex items-center justify-center overflow-hidden bg-[#02040a]">
       {/* --- Background Ambience --- */}
-      <div className="fixed top-[-20%] left-[-10%] h-[600px] w-[600px] bg-blue-600/10 blur-[120px] rounded-full pointer-events-none" />
-      <div className="fixed bottom-[-20%] right-[-10%] h-[600px] w-[600px] bg-purple-600/10 blur-[120px] rounded-full pointer-events-none" />
+      <div className="fixed top-[-20%] left-[-10%] h-[600px] w-[600px] bg-blue-600/10 blur-[120px] rounded-full pointer-events-none -z-10" />
+      <div className="fixed bottom-[-20%] right-[-10%] h-[600px] w-[600px] bg-purple-600/10 blur-[120px] rounded-full pointer-events-none -z-10" />
 
       <div className="w-full max-w-md px-4 relative z-10">
         

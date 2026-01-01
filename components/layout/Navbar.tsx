@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/components/layout/AuthProvider";
-import { logout } from "@/lib/auth";
 import Container from "@/components/ui/Container";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import Link from "next/link";
@@ -35,7 +34,7 @@ function MenuItem({
 }
 
 export default function Navbar() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const authLoading = user === undefined;
   const [isOpen, setIsOpen] = useState(false);
   
@@ -61,6 +60,8 @@ export default function Navbar() {
   async function handleLogout() {
     await logout();
     setIsOpen(false);
+    // Redirect to login page after logout
+    window.location.href = '/auth/login';
   }
 
   return (
