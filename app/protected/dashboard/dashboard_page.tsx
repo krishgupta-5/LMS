@@ -9,10 +9,10 @@ import { useEffect, useState, useMemo } from "react";
 import { getCourseProgress, getUserStats } from "@/services/progress.service";
 import { getCourseById } from "@/services/courses.service";
 import Link from "next/link";
-import { collection, getDocs, query, orderBy, limit } from "firebase/firestore";
+import { collection, getDocs, query, orderBy, limit, doc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
-// --- DUMMY DATA ---
+// --- DUMMY SESSIONS ---
 const DUMMY_SESSIONS = [
   { id: "s1", title: "1:1 Career Guidance", mentor: "Subhasmita Sahoo", date: "Tomorrow, 5:00 PM", status: "Upcoming" },
   { id: "s2", title: "Mock Interview (DSA)", mentor: "CTO Bhaiya", date: "Jan 12, 2:00 PM", status: "Scheduled" }
@@ -26,6 +26,32 @@ export default function DashboardPage() {
   const [activityLog, setActivityLog] = useState<Record<string, any>>({}); 
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // --- DEVELOPER TOOL: GENERATE FAKE DATA ---
+  const seedActivityData = async () => {
+    if (!user) return;
+    const batchPromises = [];
+    const today = new Date();
+    
+    // Create 50 random activities over the last year
+    for (let i = 0; i < 50; i++) {
+        const pastDate = new Date(today);
+        pastDate.setDate(today.getDate() - Math.floor(Math.random() * 365));
+        const dateKey = pastDate.toISOString().split('T')[0];
+        const count = Math.floor(Math.random() * 5) + 1; 
+
+        const ref = doc(db, "users", user.uid, "activity_log", dateKey);
+        batchPromises.push(setDoc(ref, {
+            count: count,
+            events: [{ type: "lesson", title: "Practice Problem", time: pastDate.toISOString() }],
+            timestamp: pastDate
+        }, { merge: true }));
+    }
+    
+    await Promise.all(batchPromises);
+    alert("Data Seeded! Refresh the page.");
+    window.location.reload();
+  };
 
   // --- FETCH DATA ---
   useEffect(() => {
@@ -79,22 +105,24 @@ export default function DashboardPage() {
     startDate.setDate(startDate.getDate() - dayOfWeek);
 
     const weeksData = [];
-    let currentMonthLabel = -1;
+
+    // Track the current month to detect changes
+    let currentMonth = startDate.getMonth();
 
     for (let w = 0; w < 53; w++) {
         const weekDays = [];
         let isMonthStart = false;
         let monthName = null;
 
-        // Determine if this week starts a new month
-        const weekDate = new Date(startDate);
-        weekDate.setDate(startDate.getDate() + (w * 7));
-        
-        // We look at the first day of the week to decide the label
-        if (weekDate.getMonth() !== currentMonthLabel) {
+        // Check the *first day* of the week to decide if this week starts a new visual block
+        const weekStart = new Date(startDate);
+        weekStart.setDate(startDate.getDate() + (w * 7));
+
+        // If the month of this week's start day is different from previous, mark as new section
+        if (weekStart.getMonth() !== currentMonth) {
             isMonthStart = true;
-            monthName = weekDate.toLocaleString('default', { month: 'short' });
-            currentMonthLabel = weekDate.getMonth();
+            monthName = weekStart.toLocaleString('default', { month: 'short' });
+            currentMonth = weekStart.getMonth();
         }
 
         for (let d = 0; d < 7; d++) {
@@ -105,7 +133,7 @@ export default function DashboardPage() {
             const log = activityLog[dateStr];
             const count = log?.count || 0;
             
-            // Color Logic (Neon Green)
+            // Color Logic
             let colorClass = "bg-white/5 border border-white/5"; 
             if (count > 0) colorClass = "bg-green-900/80 border border-green-800";
             if (count >= 2) colorClass = "bg-green-700 border border-green-600";
@@ -147,6 +175,9 @@ export default function DashboardPage() {
                 </h1>
              </div>
           </div>
+          <button onClick={seedActivityData} className="text-[10px] text-gray-600 bg-white/5 px-2 py-1 rounded hover:bg-white/10 opacity-0 hover:opacity-100 transition-opacity">
+              Seed Data
+          </button>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
@@ -156,12 +187,11 @@ export default function DashboardPage() {
 
              {/* ✅ ACTIVITY LOG */}
              <section className="rounded-2xl border border-white/10 bg-[#0d1117] p-6 overflow-hidden">
-                <div className="flex items-center justify-between mb-8">
+                <div className="flex items-center justify-between mb-4">
                     <h3 className="text-sm font-bold text-gray-200">
                         {Object.values(activityLog).reduce((acc: number, curr: any) => acc + (curr.count || 0), 0)} contributions in the last year
                     </h3>
                     
-                    {/* Legend */}
                     <div className="flex items-center gap-1.5 text-[10px] text-gray-500 hidden sm:flex">
                         <span>Less</span>
                         <div className="w-2.5 h-2.5 rounded-[2px] bg-white/5 border border-white/5"></div>
@@ -173,15 +203,14 @@ export default function DashboardPage() {
                     </div>
                 </div>
 
-                {/* Heatmap Container */}
-                <div className="overflow-x-auto pb-4 scrollbar-hide">
-                    <div className="min-w-[800px] flex">
+                <div className="overflow-x-auto pt-8 pb-4 scrollbar-hide">
+                    <div className="min-w-[800px] flex pl-1"> 
                         
-                        {/* Day Labels (Left Axis) */}
-                        <div className="flex flex-col justify-between pt-6 pb-1 mr-3 h-[100px]"> 
-                            <span className="text-[9px] text-gray-600">Mon</span>
-                            <span className="text-[9px] text-gray-600">Wed</span>
-                            <span className="text-[9px] text-gray-600">Fri</span>
+                        {/* Day Labels */}
+                        <div className="flex flex-col justify-between pb-1 mr-3 h-[88px] text-[9px] text-gray-600 select-none pt-1"> 
+                            <span>Mon</span>
+                            <span>Wed</span>
+                            <span>Fri</span>
                         </div>
 
                         {/* The Grid */}
@@ -189,16 +218,15 @@ export default function DashboardPage() {
                             {weeks.map((week, wIndex) => (
                                 <div 
                                     key={wIndex} 
-                                    className={`flex flex-col gap-[3px] ${week.isMonthStart ? 'ml-6' : ''}`} // ✅ Adds Gap for new month
+                                    // ✅ GAP FIX: Added 'ml-8' here. This creates the physical space between months
+                                    className={`relative flex flex-col gap-[3px] ${week.isMonthStart ? 'ml-8' : ''}`} 
                                 >
-                                    {/* Month Label (Top of Column) */}
-                                    <div className="h-4 relative">
-                                        {week.isMonthStart && (
-                                            <span className="absolute bottom-0 left-0 text-[10px] font-bold text-gray-400 whitespace-nowrap">
-                                                {week.monthName}
-                                            </span>
-                                        )}
-                                    </div>
+                                    {/* Month Label */}
+                                    {week.isMonthStart && (
+                                        <span className="absolute -top-6 left-0 text-[10px] font-bold text-gray-400 whitespace-nowrap z-10">
+                                            {week.monthName}
+                                        </span>
+                                    )}
 
                                     {/* Days */}
                                     {week.days.map((day) => (
@@ -206,7 +234,7 @@ export default function DashboardPage() {
                                             key={day.date}
                                             onClick={() => setSelectedDay(day.date)}
                                             title={`${day.count} activities on ${new Date(day.date).toDateString()}`}
-                                            className={`w-3 h-3 rounded-[2px] ${day.colorClass} cursor-pointer transition-all hover:ring-1 hover:ring-gray-400 hover:scale-125 hover:z-10 ${selectedDay === day.date ? 'ring-2 ring-white z-20 scale-125' : ''}`}
+                                            className={`w-3 h-3 rounded-[2px] ${day.colorClass} cursor-pointer transition-all hover:ring-1 hover:ring-gray-400 hover:scale-125 hover:z-20 ${selectedDay === day.date ? 'ring-2 ring-white z-30 scale-125' : ''}`}
                                         ></div>
                                     ))}
                                 </div>
@@ -236,21 +264,19 @@ export default function DashboardPage() {
                                             <div className="flex flex-col">
                                                 <span className="text-white font-bold text-sm">{event.title}</span>
                                                 <span className="text-[10px] text-gray-400 uppercase tracking-wider">
-                                                    {event.type === 'lesson' ? 'Completed Lesson' : 'Activity'} • {new Date(event.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                                                    {event.type === 'lesson' ? 'Completed Lesson' : 'Solved Problem'} • {new Date(event.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
                                                 </span>
                                             </div>
                                         </div>
                                     ))
                                 ) : (
-                                    activityLog[selectedDay].count > 0 && (
-                                        <div className="flex items-center gap-4 bg-white/5 p-3 rounded-xl border border-white/5">
-                                            <div className="h-8 w-8 shrink-0 rounded-full bg-blue-500/10 text-blue-500 border border-blue-500/20 flex items-center justify-center text-sm">📈</div>
-                                            <div className="flex flex-col">
-                                                <span className="text-white font-bold text-sm">{activityLog[selectedDay].count} Contributions</span>
-                                                <span className="text-[10px] text-gray-400 uppercase tracking-wider">Summary</span>
-                                            </div>
+                                    <div className="flex items-center gap-4 bg-white/5 p-3 rounded-xl border border-white/5">
+                                        <div className="h-8 w-8 shrink-0 rounded-full bg-blue-500/10 text-blue-500 border border-blue-500/20 flex items-center justify-center text-sm">📈</div>
+                                        <div className="flex flex-col">
+                                            <span className="text-white font-bold text-sm">{activityLog[selectedDay].count} Contributions</span>
+                                            <span className="text-[10px] text-gray-400 uppercase tracking-wider">Summary</span>
                                         </div>
-                                    )
+                                    </div>
                                 )}
                             </div>
                         ) : (
@@ -260,33 +286,7 @@ export default function DashboardPage() {
                 )}
              </section>
 
-             {/* 2. UPCOMING SESSIONS */}
-             <section>
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                        <span className="text-yellow-500">⚡</span> Upcoming Mentorship
-                    </h3>
-                </div>
-                <div className="grid md:grid-cols-2 gap-4">
-                    {DUMMY_SESSIONS.map((session) => (
-                        <div key={session.id} className="bg-[#0F111A] border border-white/10 hover:border-yellow-500/30 rounded-2xl p-5 transition-all">
-                             <div className="flex justify-between items-start mb-2">
-                                <h4 className="text-white font-bold text-lg">{session.title}</h4>
-                                <span className="text-[10px] font-bold uppercase bg-yellow-500/10 text-yellow-500 px-2 py-1 rounded">
-                                    {session.status}
-                                </span>
-                             </div>
-                             <p className="text-gray-400 text-sm mb-4">with {session.mentor}</p>
-                             <div className="flex items-center gap-2 text-xs text-gray-500 mb-4 bg-white/5 p-2 rounded w-fit">
-                                <span>🗓 {session.date}</span>
-                             </div>
-                             <Button size="sm" className="w-full bg-white/5 border-white/10 text-white hover:bg-white/10">Join Session</Button>
-                        </div>
-                    ))}
-                </div>
-             </section>
-
-             {/* 3. ACTIVE COURSE */}
+             {/* 2. ACTIVE COURSE */}
              <section>
                 <h3 className="text-lg font-bold text-white mb-4">Active Course</h3>
                 {activeCourse ? (
@@ -320,6 +320,33 @@ export default function DashboardPage() {
                     </div>
                 )}
              </section>
+
+             {/* 3. UPCOMING SESSIONS */}
+             <section>
+                <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                        <span className="text-yellow-500">⚡</span> Upcoming Mentorship
+                    </h3>
+                </div>
+                <div className="grid md:grid-cols-2 gap-4">
+                    {DUMMY_SESSIONS.map((session) => (
+                        <div key={session.id} className="bg-[#0F111A] border border-white/10 hover:border-yellow-500/30 rounded-2xl p-5 transition-all">
+                             <div className="flex justify-between items-start mb-2">
+                                <h4 className="text-white font-bold text-lg">{session.title}</h4>
+                                <span className="text-[10px] font-bold uppercase bg-yellow-500/10 text-yellow-500 px-2 py-1 rounded">
+                                    {session.status}
+                                </span>
+                             </div>
+                             <p className="text-gray-400 text-sm mb-4">with {session.mentor}</p>
+                             <div className="flex items-center gap-2 text-xs text-gray-500 mb-4 bg-white/5 p-2 rounded w-fit">
+                                <span>🗓 {session.date}</span>
+                             </div>
+                             <Button size="sm" className="w-full bg-white/5 border-white/10 text-white hover:bg-white/10">Join Session</Button>
+                        </div>
+                    ))}
+                </div>
+             </section>
+
           </div>
 
           {/* RIGHT SIDEBAR */}
@@ -354,7 +381,6 @@ export default function DashboardPage() {
                 <h3 className="text-sm font-bold uppercase tracking-widest text-gray-400 mb-4">Account</h3>
                 <div className="space-y-1">
                     <Link href="/profile" className="block p-3 hover:bg-white/5 rounded-lg text-sm text-gray-300 transition-colors">👤 Profile</Link>
-                    <Link href="/settings" className="block p-3 hover:bg-white/5 rounded-lg text-sm text-gray-300 transition-colors">⚙️ Settings</Link>
                     <button onClick={logout} className="w-full text-left p-3 hover:bg-red-500/10 text-red-400 rounded-lg text-sm transition-colors">🚪 Logout</button>
                 </div>
             </div>

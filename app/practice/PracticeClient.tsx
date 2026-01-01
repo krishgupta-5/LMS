@@ -41,12 +41,12 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
     const now = new Date();
     return Object.keys(progress).filter(id => {
        const record = progress[id];
-       // Check if date is passed (Next Review < Now)
        return new Date(record.nextReviewAt) <= now;
     });
   }, [progress]);
 
-  const handleToggleStatus = async (problemId: string) => {
+  // ✅ UPDATED HANDLER: Accepts Title
+  const handleToggleStatus = async (problemId: string, problemTitle: string) => {
     if (!user) { alert("Please login first."); return; }
     const existing = progress[problemId];
 
@@ -55,15 +55,17 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
           await removeProblemProgress(user.uid, problemId); 
       }
     } else {
-      await updateProblemProgress(user.uid, problemId); 
+      // ✅ Pass Title here
+      await updateProblemProgress(user.uid, problemId, problemTitle); 
     }
   };
 
-  const handleMarkRevision = async (problemId: string) => {
+  const handleMarkRevision = async (problemId: string, problemTitle: string) => {
     if (!user) return;
     const existing = progress[problemId];
     if (existing) {
-       await updateProblemProgress(user.uid, problemId, existing); 
+       // Also log activity when reviewing
+       await updateProblemProgress(user.uid, problemId, problemTitle); 
     }
   };
 
@@ -81,7 +83,6 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
     const filtered = initialProblems.filter((problem) => {
       const userP = progress[problem.id];
       const isSolved = !!userP;
-      const isDue = userP && dueProblemIds.includes(problem.id);
       
       const matchesSearch = problem.title.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesPattern = selectedPattern ? problem.pattern === selectedPattern : true;
@@ -89,18 +90,16 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
       let matchesTab = true;
       if (activeTab === "Solved") matchesTab = isSolved;
       if (activeTab === "Unsolved") matchesTab = !isSolved;
-      // ✅ Logic: Revision tab shows Solved items, but prioritizes 'Due' items
       if (activeTab === "Revision") matchesTab = isSolved; 
 
       return matchesSearch && matchesTab && matchesPattern;
     });
 
-    // Special Sort for Revision Tab: Due items first
     if (activeTab === "Revision") {
         filtered.sort((a, b) => {
             const isDueA = dueProblemIds.includes(a.id) ? 1 : 0;
             const isDueB = dueProblemIds.includes(b.id) ? 1 : 0;
-            return isDueB - isDueA; // Due items come first
+            return isDueB - isDueA;
         });
     }
 
@@ -111,7 +110,6 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
       groups[p].push(problem);
     });
 
-    // Default Sort (Difficulty) for other tabs
     if (activeTab !== "Revision") {
         Object.keys(groups).forEach(key => {
             groups[key].sort((a, b) => DIFFICULTY_ORDER[a.difficulty as keyof typeof DIFFICULTY_ORDER] - DIFFICULTY_ORDER[b.difficulty as keyof typeof DIFFICULTY_ORDER]);
@@ -126,7 +124,7 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
 
   return (
     <div>
-        {/* --- HEADER --- */}
+        {/* HEADER */}
         <div className="flex flex-col items-center text-center gap-6 mb-12">
           <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-900/10 px-4 py-1.5 text-xs font-bold text-orange-400 uppercase tracking-widest">
               Stats: {totalSolved} / {initialProblems.length} Solved
@@ -143,7 +141,6 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
              Master common patterns. Consistency is the key.
           </p>
 
-          {/* ✅ NOTIFICATION BANNER */}
           {dueProblemIds.length > 0 && (
              <div onClick={() => setActiveTab("Revision")} className="cursor-pointer animate-pulse mt-4 bg-red-500/10 border border-red-500/20 px-6 py-3 rounded-xl flex items-center gap-3 hover:bg-red-500/20 transition-colors">
                 <span className="relative flex h-3 w-3">
@@ -158,10 +155,7 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
           )}
         </div>
 
-        {/* --- PATTERNS GRID --- */}
-        {/* ... (Pattern grid code remains same, omitted for brevity if unchanged) ... */}
-        {/* If you want to keep the pattern grid exactly as before, paste it here. 
-            I'll assume it's the same as your provided code. */}
+        {/* PATTERNS GRID */}
         <div className="mb-24">
             <div className="flex items-center justify-between mb-8">
                <h3 className="text-2xl font-bold text-white tracking-tight">Browse by <span className="text-gray-500">Pattern</span></h3>
@@ -203,20 +197,16 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
             )}
         </div>
 
-
-        {/* --- PROBLEM LIST --- */}
+        {/* PROBLEM LIST */}
         <div className="max-w-5xl mx-auto">
             
             {/* Controls Bar */}
             <div className="sticky top-4 z-20 mb-8 rounded-2xl border border-white/10 bg-[#0A0A0A]/80 backdrop-blur-xl p-2 shadow-2xl">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    {/* Tabs */}
                     <div className="flex p-1 gap-1">
                         {["All", "Solved", "Unsolved", "Revision"].map((tab) => {
-                            // ✅ Add Badge Count to Revision Tab
                             const isRevision = tab === "Revision";
                             const hasDue = isRevision && dueProblemIds.length > 0;
-                            
                             return (
                                 <button 
                                     key={tab} 
@@ -238,7 +228,6 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
                         })}
                     </div>
 
-                    {/* Search */}
                     <div className="flex items-center gap-2 px-2">
                          <div className="relative">
                             <input 
@@ -270,12 +259,10 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
                                 {problems.map((problem) => {
                                     const userP = progress[problem.id];
                                     const isSolved = !!userP;
-                                    // ✅ Check Is Due
                                     const isDue = isSolved && dueProblemIds.includes(problem.id);
 
                                     return (
                                         <div key={problem.id} className={`group relative flex items-center justify-between rounded-xl border p-5 transition-all duration-300 ${
-                                            // ✅ Highlight Due Problems
                                             isDue 
                                                 ? 'border-red-500/30 bg-red-500/[0.05]'
                                                 : isSolved 
@@ -283,9 +270,9 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
                                                     : 'border-white/5 bg-[#0A0A0A] hover:border-white/10 hover:bg-white/[0.02]'
                                         }`}>
                                             <div className="flex items-center gap-5">
-                                                {/* Checkbox */}
+                                                {/* ✅ Checkbox: Passes Title Now */}
                                                 <button 
-                                                    onClick={() => handleToggleStatus(problem.id)} 
+                                                    onClick={() => handleToggleStatus(problem.id, problem.title)} 
                                                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border transition-all ${
                                                         isSolved 
                                                             ? 'bg-green-500 border-green-500 text-black shadow-[0_0_15px_-3px_rgba(34,197,94,0.6)]' 
@@ -303,12 +290,11 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
                                                         
                                                         {isSolved && !isDue && getRevisionBadge(userP)}
                                                         
-                                                        {/* ✅ "Review Now" Button */}
                                                         {isSolved && isDue && (
                                                             <div className="flex items-center gap-2">
                                                                 <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest animate-pulse">DUE NOW</span>
                                                                 <button 
-                                                                    onClick={() => handleMarkRevision(problem.id)}
+                                                                    onClick={() => handleMarkRevision(problem.id, problem.title)}
                                                                     className="inline-flex items-center gap-1 rounded bg-red-500 text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest hover:bg-red-600 transition-all shadow-[0_0_10px_rgba(239,68,68,0.5)]"
                                                                 >
                                                                     ✓ Mark Reviewed
@@ -317,7 +303,6 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
                                                         )}
                                                     </div>
                                                     
-                                                    {/* Meta Row */}
                                                     <div className="flex items-center gap-3 mt-2">
                                                         <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
                                                             problem.difficulty === 'Easy' ? 'border-green-500/20 text-green-500' : 

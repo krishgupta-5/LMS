@@ -1,71 +1,75 @@
-import { db } from "@/lib/firebase"; // Importing from your existing file
-import { doc, setDoc, deleteDoc, onSnapshot, collection } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { 
+  doc, 
+  setDoc, 
+  deleteDoc, 
+  serverTimestamp, 
+  onSnapshot, 
+  collection,
+  increment, // ✅ Import increment
+  arrayUnion // ✅ Import arrayUnion
+} from "firebase/firestore";
 
-export type ProgressRecord = {
-  problemId: string;
-  solvedAt: string;       // ISO Date
-  nextReviewAt: string;   // ISO Date
-  revisionStage: number;  // 0 = Just Solved, 1 = Rev 1 Done, etc.
+export interface ProgressRecord {
+  solvedAt: string;
+  nextReviewAt: string;
+  revisionStage: number;
+}
+
+// ✅ Updated to accept 'problemTitle'
+export const updateProblemProgress = async (
+  userId: string, 
+  problemId: string, 
+  problemTitle: string = "Practice Problem" 
+) => {
+  // 1. Mark Problem as Solved (Standard Progress)
+  const userRef = doc(db, "users", userId, "solved_problems", problemId);
+  
+  const now = new Date();
+  const nextReview = new Date();
+  nextReview.setDate(now.getDate() + 3); // Review in 3 days
+
+  await setDoc(userRef, {
+    solvedAt: now.toISOString(),
+    nextReviewAt: nextReview.toISOString(),
+    revisionStage: 1
+  }, { merge: true });
+
+  // 2. ✅ LOG ACTIVITY (This makes it show on Dashboard)
+  const dateKey = now.toISOString().split('T')[0];
+  const activityRef = doc(db, "users", userId, "activity_log", dateKey);
+  
+  await setDoc(activityRef, { 
+      count: increment(1),
+      events: arrayUnion({
+          type: "question", // Different icon logic in dashboard
+          title: problemTitle,
+          time: now.toISOString()
+      }),
+      timestamp: serverTimestamp() 
+  }, { merge: true });
+
+  // 3. ✅ UPDATE GLOBAL XP (+20 XP for questions)
+  const globalStatsRef = doc(db, "user_stats", userId);
+  await setDoc(globalStatsRef, { 
+    xp: increment(20),
+    lastActive: serverTimestamp()
+  }, { merge: true });
 };
 
-// --- SPACED REPETITION LOGIC ---
-export function calculateNextReview(stage: number): Date {
-  const now = new Date();
-  
-  // Logic based on your request:
-  // Stage 0 (Initial Solve) -> Revision 1 is +1 Day later
-  // Stage 1 (Rev 1 Complete) -> Revision 2 is +3 Days later
-  // Stage 2+ (Mastered) -> Push +7 days (or consider done)
-  
-  let daysToAdd = 1; // Default +1 day
-  if (stage === 1) daysToAdd = 3;
-  if (stage >= 2) daysToAdd = 7; 
-  
-  now.setDate(now.getDate() + daysToAdd);
-  return now;
-}
+export const removeProblemProgress = async (userId: string, problemId: string) => {
+  const userRef = doc(db, "users", userId, "solved_problems", problemId);
+  await deleteDoc(userRef);
+  // Note: We typically don't remove XP/Activity log on uncheck to prevent abuse/confusion
+};
 
-// 1. Mark as Solved OR Complete a Revision
-export async function updateProblemProgress(userId: string, problemId: string, currentRecord?: ProgressRecord) {
-const userProgressRef = doc(db, "users", userId, "progress", problemId);
-  const now = new Date().toISOString();
-  
-  let newStage = 0;
-  
-  if (currentRecord) {
-    // If it's already solved, we are "Reviewing" it, so we increase the stage
-    newStage = currentRecord.revisionStage + 1;
-  }
-
-  const nextDate = calculateNextReview(newStage);
-
-  const data: ProgressRecord = {
-    problemId,
-    solvedAt: currentRecord ? currentRecord.solvedAt : now, // Keep original solved date
-    nextReviewAt: nextDate.toISOString(),
-    revisionStage: newStage
-  };
-
-  // Merge: true ensures we don't overwrite other fields if you add them later
-  await setDoc(userProgressRef, data, { merge: true });
-}
-
-// 2. Unmark (Delete progress)
-export async function removeProblemProgress(userId: string, problemId: string) {
-  const userProgressRef = doc(db, "users", userId, "progress", problemId);
-  await deleteDoc(userProgressRef);
-}
-
-// 3. Real-time Sync Hook
-export function subscribeToProgress(userId: string, onUpdate: (data: Record<string, ProgressRecord>) => void) {
-const colRef = collection(db, "users", userId, "progress");
-  
-  // onSnapshot gives us real-time updates automatically
+export const subscribeToProgress = (userId: string, callback: (data: Record<string, ProgressRecord>) => void) => {
+  const colRef = collection(db, "users", userId, "solved_problems");
   return onSnapshot(colRef, (snapshot) => {
-    const progressMap: Record<string, ProgressRecord> = {};
-    snapshot.forEach((doc) => {
-      progressMap[doc.id] = doc.data() as ProgressRecord;
+    const data: Record<string, ProgressRecord> = {};
+    snapshot.docs.forEach(doc => {
+      data[doc.id] = doc.data() as ProgressRecord;
     });
-    onUpdate(progressMap);
+    callback(data);
   });
-}
+};
