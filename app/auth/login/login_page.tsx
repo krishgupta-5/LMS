@@ -115,7 +115,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (user) {
-      router.replace("/protected/dashboard");
+      router.replace("/");
     }
   }, [user, router]);
 

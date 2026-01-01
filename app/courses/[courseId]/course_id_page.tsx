@@ -111,7 +111,6 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
 
   return (
     <AppShell>
-      <div className="fixed top-0 left-0 right-0 h-full bg-[#02040a] pointer-events-none" />
       <div className="fixed top-[-20%] left-1/2 -translate-x-1/2 h-[600px] w-[800px] bg-blue-600/10 blur-[150px] pointer-events-none" />
 
       <Container className="pt-2 sm:pt-4 pb-20 relative z-10">

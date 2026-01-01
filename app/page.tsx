@@ -3,17 +3,44 @@ import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
 import Footer from "@/components/layout/Footer";
+import CourseVideoPlayer from "@/components/course/CourseVideoPlayer";
 import Link from "next/link";
 import Image from "next/image";
 
 export default function LandingPage() {
   return (
     <AppShell>
-      {/* 1. BACKGROUND GLOWS */}
+      {/* 1. BACKGROUND & ANIMATION (UPDATED) */}
       <div className="fixed top-0 left-0 right-0 h-full bg-[#02040a] -z-50" />
-      <div className="fixed top-[-20%] left-1/2 -translate-x-1/2 h-[600px] w-[800px] bg-blue-600/10 blur-[150px] -z-40 pointer-events-none" />
+      
+      {/* --- NEW: ANIMATED "MYSTIC BLUE FIRE" BACKGROUND --- */}
+      {/* This replaces the previous static blur with animated blue energy */}
+      <div className="fixed inset-0 -z-40 pointer-events-none overflow-hidden flex justify-center items-center">
+          {/* CSS Styles for the animation */}
+          <style>{`
+          @keyframes mystic-fire-rise {
+              0% { transform: translateY(0) scale(1); opacity: 0.4; }
+              50% { transform: translateY(-40px) scale(1.15); opacity: 0.7; }
+              100% { transform: translateY(0) scale(1); opacity: 0.4; }
+          }
+          @keyframes mystic-pulse {
+              0%, 100% { opacity: 0.3; transform: scale(1) translateY(0); }
+              50% { opacity: 0.6; transform: scale(1.1) translateY(-10px); }
+          }
+          .animate-mystic-rise { animation: mystic-fire-rise 9s ease-in-out infinite; }
+          .animate-mystic-pulse { animation: mystic-pulse 6s ease-in-out infinite; }
+          `}</style>
 
-      <Container className="pt-8 pb-20">
+          {/* Core Blue Energy (The main "fire" body) - Positioned near the top center */}
+          <div className="absolute top-[-10%] w-[70vw] h-[70vh] bg-blue-700/20 blur-[130px] rounded-full animate-mystic-rise" />
+
+          {/* Secondary Indigo/Purple Accents (Flickering edges) */}
+          <div className="absolute top-[5%] w-[50vw] h-[50vh] bg-indigo-600/20 blur-[100px] rounded-full animate-mystic-pulse" style={{ animationDelay: '1.5s' }} />
+          <div className="absolute top-[0%] w-[40vw] h-[40vh] bg-blue-500/10 blur-[80px] rounded-full animate-mystic-pulse" style={{ animationDelay: '3s' }} />
+      </div>
+
+
+      <Container className="pt-8 pb-20 relative z-10">
         
         {/* --- 1. HERO SECTION --- */}
         <div className="flex flex-col items-center text-center gap-8 mb-24">
@@ -49,11 +76,7 @@ export default function LandingPage() {
                 Join Free Cohort ↗
               </Button>
             </Link>
-            <Link href="/courses">
-              <Button variant="secondary" size="md" className="h-12 px-8 text-base font-bold border-white/10 bg-white/5 hover:bg-white/10 text-white backdrop-blur-md">
-                Explore Curriculum
-              </Button>
-            </Link>
+            <CourseVideoPlayer videoUrl="https://www.youtube.com/watch?v=bTnmMc7hHEQ" />
           </div>
         </div>
 

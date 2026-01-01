@@ -74,8 +74,8 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
     const dateObj = new Date(record.nextReviewAt);
     const dateText = dateObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
-    if (stage === 0) return <Badge text={`R1: ${dateText}`} color="blue" />;
-    if (stage === 1) return <Badge text={`R2: ${dateText}`} color="purple" />;
+    if (stage === 0) return <Badge text={`R0: ${dateText}`} color="blue" />;
+    if (stage === 1) return <Badge text={`R1: ${dateText}`} color="purple" />;
     if (stage >= 2) return <Badge text="Mastered" color="yellow" />;
   };
 

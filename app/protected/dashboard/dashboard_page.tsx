@@ -132,6 +132,36 @@ export default function DashboardPage() {
     }
   }, [weeks]);
 
+  // Developer Seed Data (Hidden in Production)
+  const seedActivityData = async () => {
+    if (!user) return null;
+    const batchPromises = [];
+    const today = new Date();
+    for (let i = 0; i < 50; i++) {
+        const pastDate = new Date(today);
+        pastDate.setDate(today.getDate() - Math.floor(Math.random() * 365));
+        const dateKey = pastDate.toISOString().split('T')[0];
+        const count = Math.floor(Math.random() * 5) + 1; 
+
+        // Generate multiple fake events for this day
+        const events = Array.from({ length: count }).map((_, idx) => ({
+            type: idx % 2 === 0 ? "lesson" : "question",
+            title: idx % 2 === 0 ? `Lesson ${Math.floor(Math.random() * 100)}` : `Problem: Two Sum`,
+            time: pastDate.toISOString()
+        }));
+
+        const ref = doc(db, "users", user.uid, "activity_log", dateKey);
+        batchPromises.push(setDoc(ref, {
+            count: count,
+            events: events,
+            timestamp: pastDate
+        }, { merge: true }));
+    }
+    await Promise.all(batchPromises);
+    alert("Data Seeded! Refresh the page.");
+    window.location.reload();
+  };
+
   if (!user) return null;
 
   return (
@@ -141,29 +171,29 @@ export default function DashboardPage() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-4 pb-24">
         
-        {/* HEADER - Compact on Mobile */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6 sm:mb-8 border-b border-white/5 pb-4 sm:pb-6">
-          <div className="flex items-center gap-3 sm:gap-4">
-             <div className="h-10 w-10 sm:h-14 sm:w-14 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-lg sm:text-2xl shadow-lg ring-2 sm:ring-4 ring-[#02040a]">
+        {/* HEADER */}
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8 border-b border-white/5 pb-6">
+          <div className="flex items-center gap-4">
+             <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xl sm:text-2xl shadow-lg ring-4 ring-[#02040a]">
                 {user.email?.[0].toUpperCase()}
              </div>
              <div>
                 <h2 className="text-gray-400 text-[10px] sm:text-xs font-bold uppercase tracking-widest">Welcome Back</h2>
-                <h1 className="text-lg sm:text-3xl font-bold text-white tracking-tight break-all line-clamp-1">
+                <h1 className="text-xl sm:text-3xl font-bold text-white tracking-tight break-all line-clamp-1">
                     {user.displayName || user.email?.split('@')[0]}
                 </h1>
              </div>
           </div>
-        </div>
+          </div>
 
-        <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-start">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
           
           {/* LEFT COLUMN (Main Content) */}
-          <div className="lg:col-span-8 space-y-6 sm:space-y-8">
+          <div className="lg:col-span-8 space-y-8">
 
-             {/* 1. ACTIVITY LOG - Compact Padding */}
-             <section className="rounded-xl border border-white/10 bg-[#0d1117] p-3 sm:p-6 overflow-hidden">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 sm:mb-4 gap-2">
+             {/* 1. ACTIVITY LOG */}
+             <section className="rounded-2xl border border-white/10 bg-[#0d1117] p-4 sm:p-6 overflow-hidden">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
                     <h3 className="text-xs sm:text-sm font-bold text-gray-200">
                         {Object.values(activityLog).reduce((acc: number, curr: any) => acc + (curr.count || 0), 0)} contributions in the last year
                     </h3>
@@ -183,22 +213,22 @@ export default function DashboardPage() {
                     <div ref={scrollRef} className="overflow-x-auto pb-2 scrollbar-hide scroll-smooth w-full mask-gradient-right">
                         <div className="min-w-[700px] flex pl-1"> 
                             {/* Day Labels */}
-                            <div className="flex flex-col gap-[2px] mr-2 text-[8px] text-gray-600 text-right pt-3"> 
-                                <div className="h-2.5"></div> 
-                                <div className="h-2.5 leading-[10px]">Mon</div>
-                                <div className="h-2.5"></div> 
-                                <div className="h-2.5 leading-[10px]">Wed</div>
-                                <div className="h-2.5"></div> 
-                                <div className="h-2.5 leading-[10px]">Fri</div>
-                                <div className="h-2.5"></div> 
+                            <div className="flex flex-col gap-[3px] mr-3 text-[9px] text-gray-600 text-right pt-4"> 
+                                <div className="h-3"></div> 
+                                <div className="h-3 leading-[12px]">Mon</div>
+                                <div className="h-3"></div> 
+                                <div className="h-3 leading-[12px]">Wed</div>
+                                <div className="h-3"></div> 
+                                <div className="h-3 leading-[12px]">Fri</div>
+                                <div className="h-3"></div> 
                             </div>
 
                             {/* The Grid */}
-                            <div className="flex gap-[2px]">
+                            <div className="flex gap-[3px]">
                                 {weeks.map((week, wIndex) => (
-                                    <div key={wIndex} className={`flex flex-col gap-[2px] ${week.isMonthStart ? 'ml-3' : ''}`}>
-                                        <div className="h-3 relative">
-                                            <span className="text-[8px] font-bold text-gray-400 whitespace-nowrap block absolute -top-0.5">
+                                    <div key={wIndex} className={`flex flex-col gap-[3px] ${week.isMonthStart ? 'ml-6' : ''}`}>
+                                        <div className="h-4 relative">
+                                            <span className="text-[10px] font-bold text-gray-400 whitespace-nowrap block absolute -top-1">
                                                 {week.isMonthStart ? week.monthName : ""}
                                             </span>
                                         </div>
@@ -206,7 +236,7 @@ export default function DashboardPage() {
                                             <div 
                                                 key={day.date}
                                                 onClick={() => setSelectedDay(day.date)}
-                                                className={`w-2.5 h-2.5 rounded-[1px] ${day.colorClass} cursor-pointer hover:ring-1 hover:ring-white`}
+                                                className={`w-3 h-3 rounded-[2px] ${day.colorClass} cursor-pointer hover:ring-1 hover:ring-white`}
                                             ></div>
                                         ))}
                                     </div>
@@ -218,74 +248,105 @@ export default function DashboardPage() {
                     <div className="absolute top-0 right-0 h-full w-12 bg-gradient-to-l from-[#0d1117] via-[#0d1117]/80 to-transparent pointer-events-none sm:hidden"></div>
                 </div>
                 
+                {/* ✅ DAY DETAIL VIEW (Shows List of Activities) */}
                 {selectedDay && (
-                    <div className="mt-3 pt-3 border-t border-white/10">
-                        <div className="flex justify-between items-center text-xs">
-                            <span className="text-gray-400">{new Date(selectedDay).toDateString()}</span>
-                            <span className="text-white font-bold">{activityLog[selectedDay]?.count || 0} activities</span>
+                    <div className="mt-4 pt-4 border-t border-white/10 animate-in slide-in-from-top-2 fade-in duration-300">
+                        <div className="flex justify-between items-center mb-3">
+                            <h4 className="text-sm font-bold text-white">
+                                Activity on <span className="text-green-400">{new Date(selectedDay).toDateString()}</span>
+                            </h4>
+                            <button onClick={() => setSelectedDay(null)} className="text-xs text-gray-500 hover:text-white px-2 py-1 rounded hover:bg-white/10">Close</button>
+                        </div>
+                        
+                        {/* Scrollable List Container */}
+                        <div className="space-y-2 max-h-[300px] overflow-y-auto custom-scrollbar pr-1">
+                            {activityLog[selectedDay] && activityLog[selectedDay].events && activityLog[selectedDay].events.length > 0 ? (
+                                activityLog[selectedDay].events.map((event: any, idx: number) => (
+                                    <div key={idx} className="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/5 hover:border-white/20 transition-colors">
+                                        <div className={`h-8 w-8 shrink-0 rounded-full flex items-center justify-center text-sm border ${
+                                            event.type === 'lesson' 
+                                                ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' 
+                                                : 'bg-green-500/10 text-green-500 border-green-500/20'
+                                        }`}>
+                                            {event.type === 'lesson' ? '📚' : '⚡'}
+                                        </div>
+                                        <div className="flex flex-col min-w-0">
+                                            <span className="text-white font-medium text-sm truncate">{event.title}</span>
+                                            <span className="text-[10px] text-gray-500 uppercase tracking-wider">
+                                                {event.type === 'lesson' ? 'Completed Lesson' : 'Solved Problem'} • {new Date(event.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                                            </span>
+                                        </div>
+                                    </div>
+                                ))
+                            ) : (
+                                // Fallback for old data or empty days
+                                activityLog[selectedDay]?.count > 0 ? (
+                                    <div className="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/5">
+                                        <div className="h-8 w-8 shrink-0 rounded-full bg-gray-500/10 text-gray-500 border border-gray-500/20 flex items-center justify-center text-sm">📈</div>
+                                        <div className="flex flex-col">
+                                            <span className="text-white font-bold text-sm">{activityLog[selectedDay].count} Contributions</span>
+                                            <span className="text-[10px] text-gray-500 uppercase tracking-wider">Summary</span>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <p className="text-xs text-gray-500 italic p-3 text-center border border-dashed border-white/10 rounded-xl">No activity recorded for this day.</p>
+                                )
+                            )}
                         </div>
                     </div>
                 )}
              </section>
 
-             {/* 2. ACTIVE COURSE - Compact Card */}
-              <section>
-                 <h3 className="text-lg sm:text-2xl font-bold text-white mb-3 sm:mb-6">Active Course</h3>
-                 {activeCourse ? (
-                    <div className="rounded-xl border border-white/10 bg-[#0A0A0A] p-4 sm:p-6 relative overflow-hidden group">
+             {/* 2. ACTIVE COURSE (Mobile Optimized) */}
+             <section>
+                <h3 className="text-lg sm:text-2xl font-bold text-white mb-4">Active Course</h3>
+                {activeCourse ? (
+                    <div className="rounded-3xl border border-white/10 bg-[#0A0A0A] p-5 sm:p-6 flex flex-col md:flex-row gap-6 items-center relative overflow-hidden group">
                         <div className="absolute inset-0 bg-blue-600/5 group-hover:bg-blue-600/10 transition-colors pointer-events-none" />
                         
-                        <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center relative z-10">
-                            {/* Icon */}
-                            <div className="h-14 w-14 sm:h-20 sm:w-20 rounded-xl bg-gradient-to-br from-blue-900 to-black border border-white/10 flex items-center justify-center text-2xl sm:text-3xl shrink-0 shadow-lg">
-                                🚀
+                        <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-gradient-to-br from-blue-900 to-black border border-white/10 flex items-center justify-center text-3xl z-10 shrink-0 shadow-xl">
+                            🚀
+                        </div>
+
+                        <div className="flex-1 w-full flex flex-col gap-3 text-center md:text-left z-10">
+                            <div>
+                                <h4 className="text-lg sm:text-xl font-bold text-white leading-tight">{activeCourse.title}</h4>
+                                <div className="flex items-center justify-center md:justify-start gap-2 mt-2 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                    <span>{activeCourse.completedCount} / {activeCourse.totalLessons} Lessons</span>
+                                    <span className="text-gray-700">•</span>
+                                    <span>Self Paced</span>
+                                </div>
                             </div>
                             
-                            {/* Content Container */}
-                            <div className="flex-1 w-full flex flex-col gap-3">
-                                <div>
-                                    <h4 className="text-base sm:text-xl font-bold text-white leading-tight mb-1">{activeCourse.title}</h4>
-                                    <div className="flex flex-wrap items-center gap-2 text-[10px] sm:text-sm font-bold text-gray-500 uppercase tracking-wider">
-                                        <span className="bg-white/5 px-2 py-0.5 rounded">{activeCourse.completedCount} / {activeCourse.totalLessons} Lessons</span>
-                                        <span className="text-gray-700 hidden sm:inline">•</span>
-                                        <span className="bg-white/5 px-2 py-0.5 rounded">Self Paced</span>
-                                    </div>
+                            <div className="flex items-center gap-3 w-full">
+                                <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+                                    <div 
+                                      className="h-full bg-blue-500 rounded-full transition-all duration-1000 ease-out" 
+                                      style={{ width: `${activeCourse.percentage}%` }}
+                                    />
                                 </div>
-                                
-                                {/* Progress Section */}
-                                <div className="space-y-1.5">
-                                    <div className="flex items-center justify-between text-xs sm:text-sm">
-                                        <span className="text-gray-400">Progress</span>
-                                        <span className="text-blue-400 font-bold">{activeCourse.percentage}%</span>
-                                    </div>
-                                    <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
-                                        <div 
-                                            className="h-full bg-gradient-to-r from-blue-600 to-blue-400 rounded-full transition-all duration-1000 ease-out" 
-                                            style={{ width: `${activeCourse.percentage}%` }}
-                                        />
-                                    </div>
-                                </div>
-
-                                <Link href={`/courses/${activeCourse.id}`} className="block w-full sm:w-auto mt-1">
-                                    <Button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white py-2.5 px-4 rounded-lg font-medium text-xs sm:text-base shadow-lg shadow-blue-500/20">
-                                        Resume Learning
-                                    </Button>
-                                </Link>
+                                <span className="text-xs font-bold text-blue-400 min-w-[30px] text-right">{activeCourse.percentage}%</span>
                             </div>
                         </div>
+
+                        <div className="w-full md:w-auto z-10">
+                            <Link href={`/courses/${activeCourse.id}`} className="block w-full">
+                                <Button className="w-full md:w-auto shadow-lg shadow-blue-500/20 py-3">Resume Learning</Button>
+                            </Link>
+                        </div>
                     </div>
-                 ) : (
-                    <div className="p-6 border border-dashed border-white/10 rounded-xl text-center">
-                        <p className="text-gray-500 text-xs sm:text-sm">No active cohorts found.</p>
-                        <Link href="/courses" className="text-blue-400 text-xs sm:text-sm font-bold mt-2 inline-block">Explore Courses →</Link>
+                ) : (
+                    <div className="p-8 border border-dashed border-white/10 rounded-2xl text-center">
+                        <p className="text-gray-500 text-sm">No active cohorts found.</p>
+                        <Link href="/courses" className="text-blue-400 text-sm font-bold mt-2 inline-block">Explore Courses →</Link>
                     </div>
-                 )}
+                )}
              </section>
 
              {/* 3. UPCOMING SESSIONS (CONDITIONAL) */}
              {showMentorship && (
                  <section className="animate-in fade-in slide-in-from-bottom-4">
-                    <div className="flex items-center justify-between mb-3 sm:mb-4">
+                    <div className="flex items-center justify-between mb-4">
                         <h3 className="text-lg sm:text-2xl font-bold text-white flex items-center gap-2">
                             <span className="text-yellow-500">⚡</span> 
                             <span>Upcoming Mentorship</span>

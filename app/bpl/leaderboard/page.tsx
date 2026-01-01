@@ -33,16 +33,6 @@ export default function LeaderboardPage() {
       
       <Container className="pt-2 sm:pt-4 pb-20 relative">
         
-        {/* --- DEV TOGGLE (For Demo/Hackathon Judges) --- */}
-        <div className="absolute top-4 right-4 z-50">
-            <button 
-                onClick={() => setResultsLive(!resultsLive)}
-                className="text-[10px] uppercase tracking-widest font-bold text-white/20 hover:text-white border border-white/5 px-3 py-1 rounded-full hover:bg-white/10 transition-all"
-            >
-                {resultsLive ? "Hide Results" : "Simulate Results"}
-            </button>
-        </div>
-
         {/* --- HEADER --- */}
         <div className="text-center mb-16 relative z-10">
              <div className="inline-flex items-center gap-2 rounded-full border border-yellow-500/20 bg-yellow-900/10 px-4 py-1.5 text-xs font-bold text-yellow-400 uppercase tracking-widest mb-6">

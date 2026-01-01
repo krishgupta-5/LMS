@@ -138,6 +138,8 @@ export default function BookingPage() {
     setIsProcessing(true);
 
     try {
+        console.log("Starting payment for service:", serviceId);
+        
         // 1. Create Order on Server
         const res = await fetch("/api/payment/create-order", {
             method: "POST",
@@ -145,22 +147,35 @@ export default function BookingPage() {
             body: JSON.stringify({ serviceId }),
         });
         
+        if (!res.ok) {
+            const errorData = await res.json();
+            console.error("Order creation failed:", errorData);
+            throw new Error(errorData.error || "Failed to create order");
+        }
+        
         const order = await res.json();
+        console.log("Order created:", order);
 
         if (!order.id) {
-            throw new Error("Failed to create order");
+            throw new Error("Invalid order response");
         }
 
-        // 2. Razorpay Options
+        // 2. Check if Razorpay key is available
+        const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+        if (!razorpayKey) {
+            throw new Error("Razorpay key not configured");
+        }
+
+        // 3. Razorpay Options
         const options = {
-            key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID, 
+            key: razorpayKey, 
             amount: order.amount,
             currency: order.currency,
             name: "Babua LMS",
             description: `Booking: ${service.title}`,
             order_id: order.id, 
             handler: function (response: any) {
-                // Success Callback
+                console.log("Payment successful:", response);
                 alert(`Payment Successful! Payment ID: ${response.razorpay_payment_id}`);
                 router.push("/dashboard");
             },
@@ -172,15 +187,26 @@ export default function BookingPage() {
             theme: {
                 color: "#EAB308", // Matches the Gold/Yellow theme
             },
+            modal: {
+                ondismiss: function() {
+                    console.log("Payment modal dismissed");
+                    setIsProcessing(false);
+                }
+            }
         };
 
-        // 3. Open Razorpay
+        // 4. Check if Razorpay is loaded
+        if (typeof (window as any).Razorpay === 'undefined') {
+            throw new Error("Razorpay SDK not loaded");
+        }
+
+        // 5. Open Razorpay
         const paymentObject = new (window as any).Razorpay(options);
         paymentObject.open();
 
     } catch (error) {
         console.error("Payment Error:", error);
-        alert("Something went wrong while initializing payment. Please try again.");
+        alert(error instanceof Error ? error.message : "Something went wrong while initializing payment. Please try again.");
     } finally {
         setIsProcessing(false);
     }
