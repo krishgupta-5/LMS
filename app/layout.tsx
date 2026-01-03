@@ -3,6 +3,7 @@ import AuthProvider from "@/components/layout/AuthProvider";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import Navbar from "@/components/layout/Navbar";
 import { ToastProvider, ToastContainer } from "@/components/ui/Toast";
+import { Analytics } from "@vercel/analytics/next";
 
 export const metadata = {
   title: "Babua LMS",
@@ -35,6 +36,7 @@ export default function RootLayout({
                 {children}
               </main>
               <ToastContainer />
+              <Analytics />
             </ToastProvider>
           </AuthProvider>
         </ThemeProvider>
