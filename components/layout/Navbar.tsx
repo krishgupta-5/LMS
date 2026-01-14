@@ -80,7 +80,7 @@ export default function Navbar() {
              <div className="h-12 w-12 rounded-full bg-zinc-800 flex items-center justify-center">
                <GraduationCap className="h-8 w-8 text-red-500" />
              </div>
-             Babua LMS
+             Babua <span className="text-red-500">LMS</span>
           </Link>
 
           {/* --- RIGHT: ACTIONS --- */}
