@@ -5,8 +5,17 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/layout/AuthProvider";
 import Link from "next/link";
 import { useToast } from "@/components/ui/Toast";
-import { GoogleAuthProvider, GithubAuthProvider, signInWithPopup } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { 
+  GoogleAuthProvider, 
+  GithubAuthProvider, 
+  signInWithPopup, 
+  UserCredential, 
+  fetchSignInMethodsForEmail, 
+  linkWithCredential, 
+  OAuthProvider 
+} from "firebase/auth";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
 import { Chrome, Github, GraduationCap } from "lucide-react";
 
 export default function SignupPage() {
@@ -16,17 +25,62 @@ export default function SignupPage() {
   const router = useRouter();
   const { addToast } = useToast();
 
+  // --- Helper to save user to Firestore ---
+  async function saveUserToFirestore(user: any, providerId: string) {
+    const userRef = doc(db, "users", user.uid);
+    const userSnap = await getDoc(userRef);
+
+    if (!userSnap.exists()) {
+      await setDoc(userRef, {
+        uid: user.uid,
+        name: user.displayName || "Anonymous",
+        email: user.email,
+        photoURL: user.photoURL,
+        provider: providerId,
+        createdAt: serverTimestamp(),
+      });
+    }
+  }
+
+  // --- Handle Account Linking Logic ---
+  async function handleAccountLinking(err: any) {
+    if (err.code === 'auth/account-exists-with-different-credential') {
+      const pendingCred = OAuthProvider.credentialFromError(err);
+      const email = err.customData?.email as string;
+      
+      if (!email || !pendingCred) return;
+
+      const methods = await fetchSignInMethodsForEmail(auth, email);
+      
+      if (methods.includes("google.com")) {
+          addToast({ message: "Email already used with Google. Verifying...", type: "success" });
+          try {
+              const googleProvider = new GoogleAuthProvider();
+              const result = await signInWithPopup(auth, googleProvider);
+              await linkWithCredential(result.user, pendingCred);
+              await saveUserToFirestore(result.user, "google.com");
+              addToast({ message: "Accounts linked! You can now use both.", type: "success" });
+          } catch (linkErr) {
+              addToast({ message: "Failed to link accounts.", type: "error" });
+          }
+      } else {
+          addToast({ message: "Account exists. Please use your original login method.", type: "error" });
+      }
+    } else if (err.code !== 'auth/popup-closed-by-user') {
+      addToast({ message: "Signup failed.", type: "error" });
+    }
+  }
+
   // --- Google Signup ---
   async function handleGoogleSignup() {
     setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      await saveUserToFirestore(result.user, "google.com");
       addToast({ message: "Account created with Google! 🎉", type: "success" });
     } catch (err: any) {
-      if (err.code !== 'auth/popup-closed-by-user') {
-        addToast({ message: "Google signup failed.", type: "error" });
-      }
+      await handleAccountLinking(err);
     } finally {
       setLoading(false);
     }
@@ -37,12 +91,12 @@ export default function SignupPage() {
     setLoading(true);
     try {
       const provider = new GithubAuthProvider();
-      await signInWithPopup(auth, provider);
+      provider.addScope('user:email');
+      const result = await signInWithPopup(auth, provider);
+      await saveUserToFirestore(result.user, "github.com");
       addToast({ message: "Account created with GitHub! 🎉", type: "success" });
     } catch (err: any) {
-      if (err.code !== 'auth/popup-closed-by-user') {
-        addToast({ message: "GitHub signup failed.", type: "error" });
-      }
+      await handleAccountLinking(err);
     } finally {
       setLoading(false);
     }
