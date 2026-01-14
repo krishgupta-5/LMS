@@ -1,28 +1,66 @@
 import AppShell from "@/components/ui/AppShell";
 import Container from "@/components/ui/Container";
 import CourseDetailActions from "@/components/course/CourseDetailActions";
-import CourseVideoPlayer from "@/components/course/CourseVideoPlayer"; 
 import CourseAccordion from "@/components/course/CourseAccordion";
+import CertificateCard from "@/components/course/CertificateCard"; // ✅ Import the new component
 import FAQAccordion from "@/components/course/FAQAccordion";
 import Footer from "@/components/layout/Footer";
 import { getCourseById } from "@/services/courses.service";
 import { listPublishedLessonsByCourseId } from "@/services/lessons.service";
 import { listPublishedModulesByCourseId } from "@/services/modules.service";
-// import { getCurrentUser } from "@/lib/auth"; // TODO: Uncomment when Auth is ready
-// import { getUserProgress } from "@/services/progress.service"; // TODO: Uncomment when DB is ready
 import Image from "next/image";
 import Link from "next/link";
-import { Clock, BookOpen, Globe, CheckCircle, Github, FileText, MessageSquare, Terminal, Play, BarChart } from "lucide-react";
+import { 
+  Terminal, CheckCircle2, Trophy, Award, Linkedin, Twitter, 
+  FileText, Github, MessageCircle, Zap, Code2, BrainCircuit,
+  ArrowRight, Laptop, Swords
+} from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-// --- HELPERS ---
+// --- CONSTANTS ---
+const DSA_PREREQUISITES = [
+  "One programming language (Java, C++, or Python)",
+  "Time and space complexity knowledge",
+  "Onboarding sheet completion"
+];
+
+const DSA_RESOURCES = [
+  { 
+    title: "Git Repo", 
+    type: "github", 
+    link: "https://github.com/team-codebug/babua-dsa-patterns-course", 
+    desc: "Access project repositories." 
+  },
+  { 
+    title: "Onboarding Sheet", 
+    type: "notes", 
+    link: "https://github.com/team-codebug/babua-dsa-patterns-course/blob/main/ONBOARDING.md", 
+    desc: "Solve the Questions." 
+  },
+  { 
+    title: "DSA Sheet", 
+    type: "coding", 
+    link: "/practice", 
+    desc: "Practice DSA problems and patterns." 
+  }
+];
+
+// --- Helpers ---
 function parseDuration(durationStr?: string) {
   if (!durationStr) return 0;
   const parts = durationStr.split(":").map(Number);
   if (parts.length === 2) return parts[0] * 60 + parts[1];
   if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
   return 0;
+}
+
+function getYouTubeEmbedUrl(url: string) {
+  if (!url) return "";
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+  const match = url.match(regExp);
+  const videoId = (match && match[2].length === 11) ? match[2] : null;
+  return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=0&rel=0` : url;
 }
 
 const sanitizeData = (data: any) => {
@@ -64,191 +102,244 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
     lessons = fetchedLessons.map(sanitizeData);
 
   } catch (error) {
-    return <div className="min-h-screen bg-black flex items-center justify-center text-red-600 font-mono tracking-widest uppercase">Critical Data Error</div>;
+    console.error("Using Mock Data");
+    course = {
+      title: "Mastering DSA Patterns",
+      description: "Crack top-tier tech interviews by mastering the 15+ underlying patterns behind 99% of DSA problems.",
+      thumbnailUrl: "/course-placeholder.jpeg",
+      language: "Hinglish",
+      launchVideoUrl: "https://www.youtube.com/watch?v=zvK49innOZY",
+    };
+    modules = [{ id: '1', title: 'Arrays & Hashing' }]; 
+    lessons = Array(45).fill({}); 
   }
 
-  if (!course) return <div className="min-h-screen bg-black flex items-center justify-center text-zinc-500 font-mono">Course Not Found</div>;
+  if (!course) return <div className="p-20 text-center text-zinc-400">Course not found.</div>;
 
-  // ---------------------------------------------------------
-  // ✅ LOGIC: RESUME VS START FRESH
-  // ---------------------------------------------------------
-  
-  // 1. Sort lessons to ensure we know what the "First" lesson is
-  const sortedLessons = [...lessons].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const displayPrerequisites = (course.prerequisites && course.prerequisites.length > 0) 
+    ? course.prerequisites 
+    : DSA_PREREQUISITES;
 
-  // 2. Determine the target lesson ID
-  const targetLessonId = lastWatchedLessonId 
-    ? lastWatchedLessonId             // Case A: Resume (User has history)
-    : sortedLessons[0]?.id || null;   // Case B: Start Fresh (First lesson)
+  const displayResources = (course.resources && course.resources.length > 0) 
+    ? course.resources 
+    : DSA_RESOURCES;
 
-  // ---------------------------------------------------------
-
-  // Calculate Stats
+  let firstLessonId: string | null = null;
+  if (lessons.length > 0) {
+    const sorted = [...lessons].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    firstLessonId = sorted[0].id;
+  }
   const totalSeconds = lessons.reduce((acc, curr) => acc + parseDuration(curr.duration), 0);
-  const totalHours = Math.floor(totalSeconds / 3600) || 10;
-  const launchVideoUrl = course.launchVideoUrl || "https://www.youtube.com/watch?v=zvK49innOZY";
-
-  const prerequisites = course.prerequisites || [
-    "Basic computer literacy",
-    "No prior coding experience required",
-    "Consistency and dedication"
-  ];
-
-  const resources = course.resources || [
-    { title: "Source Code", type: "github", link: "#", desc: "Access the full repo" },
-    { title: "Notes", type: "notes", link: "#", desc: "PDF slides & references" },
-    { title: "Community", type: "discord", link: "#", desc: "Join the discussion" }
-  ];
+  const totalHours = Math.floor(totalSeconds / 3600) || 40; 
+  const embedUrl = getYouTubeEmbedUrl(course.launchVideoUrl || "https://www.youtube.com/watch?v=zvK49innOZY");
 
   return (
     <AppShell>
       {/* --- BACKGROUND: PURE BLACK (No Gradients) --- */}
       <div className="fixed inset-0 bg-[#000000] -z-50" />
       
-      {/* Subtle Grid (Optional: adds depth without color) */}
-      <div className="fixed inset-0 bg-[linear-gradient(to_right,#1a1a1a_1px,transparent_1px),linear-gradient(to_bottom,#1a1a1a_1px,transparent_1px)] bg-[size:40px_40px] opacity-20 pointer-events-none -z-40" />
-
-      <Container className="pt-8 pb-20 relative z-10">
+      <Container className="pt-24 sm:pt-28 pb-20 relative z-10">
         
-        <div className="max-w-[1400px] mx-auto flex flex-col gap-24">
+        <div className="max-w-7xl mx-auto flex flex-col gap-20">
             
             {/* --- HERO SECTION --- */}
-            <div className="flex flex-col items-center text-center gap-8 pt-10">
-              
-              {/* Badge */}
-              <div className="inline-flex items-center gap-2 border border-red-500/20 bg-red-500/5 px-4 py-1.5 text-[10px] font-black text-red-500 uppercase tracking-[0.2em] rounded-sm">
-                 <span className="w-1.5 h-1.5 bg-red-600 rounded-full animate-pulse shadow-[0_0_10px_red]" />
-                 Free YouTube Series
+            <div className="grid lg:grid-cols-2 gap-12 items-center">
+              <div className="flex flex-col gap-6 order-2 lg:order-1">
+                {/* Badge */}
+                <div className="inline-flex items-center gap-2 w-fit px-4 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-bold uppercase tracking-widest shadow-lg">
+                   <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span> 
+                   Cohort Enrolling
+                </div>
+
+                {/* Title */}
+                <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white uppercase leading-[0.9]">
+                  {course.title} <span className="text-red-600">COHORT</span>
+                </h1>
+
+                <p className="text-lg text-zinc-400 font-medium leading-relaxed max-w-xl">
+                  {course.description}
+                </p>
+
+                {/* Buttons */}
+                <div className="flex flex-col sm:flex-row gap-4 mt-4">
+                   <div className="flex-1 max-w-xs">
+                     <CourseDetailActions courseId={courseId} firstLessonId={firstLessonId} />
+                   </div>
+                   <Link href="#syllabus" className="flex-1 max-w-xs h-12 flex items-center justify-center rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-white font-semibold uppercase tracking-wide text-sm transition-all shadow-lg hover:shadow-red-900/10">
+                      View Syllabus
+                   </Link>
+                </div>
+
+                {/* Stats */}
+                <div className="flex flex-wrap gap-8 pt-6 border-t border-zinc-800 mt-4">
+                  <div>
+                    <div className="text-3xl font-black text-white italic">{totalHours}+</div>
+                    <div className="text-xs text-zinc-500 font-bold uppercase tracking-wider">Hours Content</div>
+                  </div>
+                  <div>
+                    <div className="text-3xl font-black text-white italic">{modules.length}</div>
+                    <div className="text-xs text-zinc-500 font-bold uppercase tracking-wider">Modules</div>
+                  </div>
+                  <div>
+                    <div className="text-3xl font-black text-white italic">{lessons.length}</div>
+                    <div className="text-xs text-zinc-500 font-bold uppercase tracking-wider">Lessons</div>
+                  </div>
+                </div>
               </div>
 
-              {/* Title */}
-              <h1 className="text-5xl sm:text-7xl lg:text-8xl font-black text-white tracking-tighter uppercase leading-[0.9]">
-                {course.title}
-              </h1>
+              {/* Video Area */}
+              <div className="order-1 lg:order-2 relative rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-900 shadow-2xl aspect-video group">
+                 <iframe 
+                   className="w-full h-full absolute inset-0"
+                   src={embedUrl}
+                   title="Course Trailer"
+                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                   allowFullScreen
+                 />
+                 <div className="absolute inset-0 border-2 border-white/5 rounded-2xl pointer-events-none group-hover:border-red-600/20 transition-colors duration-500"></div>
+              </div>
+            </div>
 
-              {/* Description */}
-              <p className="text-lg sm:text-xl text-zinc-400 leading-relaxed max-w-2xl mx-auto font-light">
-                {course.description}
-              </p>
-
-              {/* Layout: Action Card + Video */}
-              <div className="flex flex-col lg:flex-row items-stretch justify-center gap-6 mt-10 w-full max-w-6xl mx-auto">
-                 
-                 {/* Left: Action Card */}
-                 <div className="w-full lg:w-[400px] shrink-0 flex flex-col gap-6">
-                    <div className="bg-[#09090b] border border-zinc-800 p-8 h-full flex flex-col justify-between">
-                        <div>
-                            <h3 className="text-white font-bold text-xl mb-2">Ready to master this?</h3>
-                            <p className="text-zinc-500 text-sm mb-6 leading-relaxed">
-                                Join the cohort. Track your progress. Build real projects. 100% Free.
-                            </p>
-                            
-                            {/* Pass the calculated targetLessonId */}
-                            <CourseDetailActions 
-                                courseId={courseId} 
-                                firstLessonId={targetLessonId} 
-                            />
-                        </div>
-
-                        {/* Stats */}
-                        <div className="grid grid-cols-2 gap-4 mt-8 pt-8 border-t border-zinc-800">
-                            <div>
-                                <div className="text-2xl font-mono font-bold text-white">{totalHours}+</div>
-                                <div className="text-[10px] text-zinc-600 font-bold uppercase tracking-widest">Hours</div>
-                            </div>
-                            <div>
-                                <div className="text-2xl font-mono font-bold text-white">{modules.length}</div>
-                                <div className="text-[10px] text-zinc-600 font-bold uppercase tracking-widest">Modules</div>
-                            </div>
-                            <div>
-                                <div className="text-2xl font-mono font-bold text-white">{course.language || "Hinglish"}</div>
-                                <div className="text-[10px] text-zinc-600 font-bold uppercase tracking-widest">Language</div>
-                            </div>
-                            <div>
-                                <div className="text-2xl font-mono font-bold text-white">4.9</div>
-                                <div className="text-[10px] text-zinc-600 font-bold uppercase tracking-widest">Rating</div>
-                            </div>
-                        </div>
-                    </div>
-                 </div>
-
-                 {/* Right: Video Player */}
-                 <div className="w-full flex-1 min-h-[300px] sm:min-h-[400px]">
-                    <div className="h-full w-full bg-[#09090b] border border-zinc-800 p-2">
-                        <CourseVideoPlayer videoUrl={launchVideoUrl} />
-                    </div>
-                 </div>
+            {/* --- WHAT YOU'LL MASTER --- */}
+            <div className="border-t border-zinc-800 pt-16">
+              <h2 className="text-3xl md:text-4xl font-black text-white mb-10 tracking-tight uppercase">
+                What you'll <span className="text-red-600">Master</span>
+              </h2>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                 {[
+                   "Sliding Window & Two Pointers",
+                   "Fast & Slow Pointers (Cycle Detection)",
+                   "Merge Intervals & Cyclic Sort",
+                   "Tree BFS & DFS Patterns",
+                   "Two Heaps & Top 'K' Elements",
+                   "Dynamic Programming (0/1 Knapsack)"
+                 ].map((item, i) => (
+                   <div key={i} className="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-red-900/30 hover:bg-zinc-800 transition-all duration-300 flex flex-col items-center text-center group-hover:-translate-y-2 shadow-lg">
+                      <div className="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center mb-4">
+                        <BrainCircuit className="w-6 h-6 text-red-600" />
+                      </div>
+                      <h3 className="text-lg font-bold text-zinc-200 leading-tight">{item}</h3>
+                   </div>
+                 ))}
               </div>
             </div>
 
             {/* --- PREREQUISITES --- */}
-            <div className="max-w-4xl mx-auto w-full">
-                <div className="border border-zinc-800 bg-[#09090b] p-8">
-                    <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-3 uppercase tracking-wider">
-                        <Terminal className="w-5 h-5 text-red-500" />
-                        Prerequisites
-                    </h3>
-                    <div className="grid sm:grid-cols-2 gap-4">
-                        {prerequisites.map((item: string, i: number) => (
-                            <div key={i} className="flex items-start gap-3 p-4 bg-black border border-zinc-900">
-                                <CheckCircle className="w-5 h-5 text-zinc-600 shrink-0" />
-                                <span className="text-sm text-zinc-300 font-medium">{item}</span>
-                            </div>
-                        ))}
+            <div className="border-t border-zinc-800 pt-16">
+                <div className="flex items-center gap-3 mb-8">
+                    <div className="p-2 bg-zinc-800 rounded-lg">
+                        <Zap className="w-6 h-6 text-yellow-500 fill-current" />
                     </div>
+                    <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight uppercase">
+                        Prerequisites
+                    </h2>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                    {displayPrerequisites.map((item: string, i: number) => (
+                        <div key={i} className="flex items-center gap-4 p-5 rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition-colors group">
+                            <div className="w-6 h-6 rounded-full bg-green-500/20 flex items-center justify-center shrink-0">
+                                <CheckCircle2 className="w-4 h-4 text-green-500" />
+                            </div>
+                            <span className="text-sm text-zinc-300 font-medium leading-relaxed group-hover:text-white transition-colors">{item}</span>
+                        </div>
+                    ))}
                 </div>
             </div>
 
-            {/* --- INSTRUCTOR --- */}
-            <div className="max-w-4xl mx-auto w-full">
-                <div className="border border-zinc-800 bg-[#09090b] p-8 sm:p-12 relative overflow-hidden">
-                    <div className="flex flex-col md:flex-row gap-10 items-center relative z-10">
-                        <div className="shrink-0 text-center md:text-left">
-                            <div className="relative h-40 w-40 mb-4 mx-auto md:mx-0 border border-zinc-700 bg-zinc-900 grayscale hover:grayscale-0 transition-all duration-500">
-                                <Image src="/mentor.png" alt="CTO Bhaiya" fill className="object-cover" />
+            {/* --- INSTRUCTORS --- */}
+            <div className="border-t border-zinc-800 pt-16">
+               <h2 className="text-3xl md:text-4xl font-black text-white mb-8 tracking-tight uppercase">
+                  Meet your <span className="text-red-600">Instructors</span>
+               </h2>
+               <div className="grid md:grid-cols-2 gap-8">
+                  <div className="group relative rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-900 hover:bg-zinc-900/80 transition-colors">
+                      <div className="flex flex-col sm:flex-row h-full">
+                         <div className="w-full sm:w-48 h-64 sm:h-auto relative shrink-0 bg-zinc-800">
+                            <Image src="/mentor.png" alt="Instructor" fill className="object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
+                         </div>
+                         <div className="p-8 flex flex-col justify-between flex-1">
+                            <div>
+                               <div className="inline-block px-3 py-1 rounded-full bg-red-600/10 border border-red-900/30 text-[10px] font-bold text-red-500 uppercase tracking-widest mb-3">Lead Instructor</div>
+                               <h3 className="text-2xl font-black text-white uppercase mb-2 italic">CTO Bhaiya</h3>
+                               <p className="text-sm text-zinc-400 leading-relaxed mb-6">
+                                  Making DSA intuitive by visualizing patterns rather than memorizing code.
+                               </p>
                             </div>
-                            <h3 className="text-xl font-black text-white uppercase tracking-wider">CTO Bhaiya</h3>
-                            <div className="text-red-500 text-xs font-bold uppercase tracking-widest mt-1">Instructor</div>
-                        </div>
-                        <div className="space-y-6 text-center md:text-left">
-                             <p className="text-zinc-400 text-lg leading-relaxed font-light italic">
-                                "I don't teach syntax. I teach how to think like an engineer. This course is designed to break the gap between college theory and production-grade code."
-                            </p>
-                            <div className="flex flex-wrap justify-center md:justify-start gap-3">
-                                {["Ex-CTO", "Engineering Leader", "10+ Years Exp"].map((tag, i) => (
-                                    <span key={i} className="px-3 py-1 bg-zinc-900 border border-zinc-800 text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
-                                        {tag}
-                                    </span>
-                                ))}
+                            <div className="flex gap-4 mt-auto">
+                               <a href="#" className="p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white transition-colors"><Linkedin className="w-5 h-5"/></a>
+                               <a href="#" className="p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white transition-colors"><Twitter className="w-5 h-5"/></a>
                             </div>
+                         </div>
+                      </div>
+                  </div>
+               </div>
+            </div>
+
+            {/* --- CERTIFICATE --- */}
+            <div className="border-t border-zinc-800 pt-16">
+               <div className="grid lg:grid-cols-2 gap-12 items-center">
+                  <div>
+                     <h2 className="text-3xl md:text-4xl font-black text-white mb-6 tracking-tight uppercase">
+                        Get <span className="text-red-600">Certified</span>
+                     </h2>
+                     <p className="text-zinc-300 text-lg mb-8 leading-relaxed">
+                        Certification awarded upon successful Course Completion and Final Evaluation. Add value to your resume with verified skills.
+                     </p>
+                      
+                     <div className="flex gap-6">
+                        <div className="flex items-center gap-3 text-sm text-white font-bold">
+                           <div className="p-2 rounded-lg bg-red-600/10"><Award className="w-5 h-5 text-red-500" /></div>
+                           Official Certificate
                         </div>
-                    </div>
-                </div>
+                        <div className="flex items-center gap-3 text-sm text-white font-bold">
+                           <div className="p-2 rounded-lg bg-red-600/10"><CheckCircle2 className="w-5 h-5 text-red-500" /></div>
+                           Verifiable ID
+                        </div>
+                     </div>
+                  </div>
+                  
+                  {/* ✅ NEW COMPONENT FOR DYNAMIC NAME */}
+                  <CertificateCard />
+               </div>
             </div>
 
             {/* --- CURRICULUM --- */}
-            <div className="flex flex-col gap-10 max-w-4xl mx-auto w-full">
-              <div className="text-center">
-                <h2 className="text-3xl font-bold text-white tracking-tight uppercase">Syllabus</h2>
-                <div className="w-12 h-1 bg-red-600 mx-auto mt-4" />
+            <div id="syllabus" className="border-t border-zinc-800 pt-16 flex flex-col gap-10">
+              <div className="flex items-end justify-between">
+                <div>
+                    <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight uppercase">
+                    Course <span className="text-red-500">Phases</span>
+                    </h2>
+                    <p className="text-zinc-400 mt-2 font-medium">Breakdown of every module and lesson</p>
+                </div>
               </div>
-              <CourseAccordion modules={modules} lessons={lessons} />
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-900 overflow-hidden">
+                 <CourseAccordion modules={modules} lessons={lessons} />
+              </div>
             </div>
 
             {/* --- RESOURCES --- */}
-            <div className="max-w-4xl mx-auto w-full">
-                <h3 className="text-2xl font-bold text-white mb-8 text-center uppercase tracking-tight">Resources</h3>
+            <div className="border-t border-zinc-800 pt-16">
+                <h2 className="text-3xl md:text-4xl font-black text-white mb-4 tracking-tight uppercase">
+                  Course <span className="text-red-600">Resources</span>
+                </h2>
+                <p className="text-zinc-400 max-w-2xl mb-10 text-lg">Everything you need to succeed in this cohort.</p>
+                
                 <div className="grid sm:grid-cols-3 gap-6">
-                    {resources.map((res: any, i: number) => (
-                        <Link href={res.link} key={i} target="_blank" className="group block h-full">
-                            <div className="h-full p-6 border border-zinc-800 bg-[#09090b] hover:border-red-600/50 hover:bg-zinc-900 transition-all duration-300 flex flex-col items-center text-center group-hover:-translate-y-1">
-                                <div className="h-10 w-10 bg-zinc-900 border border-zinc-800 flex items-center justify-center mb-4 group-hover:text-red-500 transition-colors">
-                                    {res.type === 'github' ? <Github className="w-5 h-5" /> : 
-                                     res.type === 'notes' ? <FileText className="w-5 h-5" /> : 
-                                     <MessageSquare className="w-5 h-5" />}
+                    {displayResources.map((res: any, i: number) => (
+                        <Link href={res.link || "#"} key={i} target="_blank" className="group h-full">
+                            <div className="h-full p-8 rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-red-900/30 hover:bg-zinc-800 transition-all duration-300 flex flex-col items-center text-center group-hover:-translate-y-2 shadow-lg">
+                                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-6 bg-zinc-800 group-hover:scale-110 transition-transform duration-300 border border-zinc-700`}>
+                                    {res.type === 'github' ? <Github className="w-8 h-8 text-white" /> : 
+                                     res.type === 'notes' ? <FileText className="w-8 h-8 text-red-400" /> : 
+                                     res.type === 'coding' ? <Code2 className="w-8 h-8 text-red-600" /> : 
+                                     <MessageCircle className="w-8 h-8 text-[#5865F2]" />}
                                 </div>
-                                <h4 className="text-sm font-bold text-white mb-2 uppercase tracking-wide">{res.title}</h4>
-                                <p className="text-xs text-zinc-500">{res.desc}</p>
+                                <h4 className="text-xl font-bold text-white mb-2 uppercase tracking-tight">{res.title}</h4>
+                                <p className="text-sm text-zinc-400 mb-6 font-medium">{res.desc}</p>
+                                <span className="text-xs font-bold text-red-600 mt-auto uppercase tracking-widest flex items-center gap-2 group-hover:gap-3 transition-all">
+                                    Access Now <ArrowRight className="w-4 h-4" />
+                                </span>
                             </div>
                         </Link>
                     ))}
@@ -256,11 +347,15 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
             </div>
 
             {/* --- FAQ --- */}
-            <div className="flex flex-col gap-10 max-w-3xl mx-auto w-full pb-10">
-               <div className="text-center">
-                  <h2 className="text-3xl font-bold text-white tracking-tight uppercase">FAQ</h2>
+            <div className="border-t border-zinc-800 pt-16 pb-10">
+               <div className="text-center mb-10">
+                  <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight uppercase">
+                    Frequently Asked <span className="text-red-500">Questions</span>
+                  </h2>
                </div>
-               <FAQAccordion />
+               <div className="max-w-3xl mx-auto">
+                 <FAQAccordion />
+               </div>
             </div>
 
         </div>
