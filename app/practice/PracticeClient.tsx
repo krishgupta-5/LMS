@@ -9,99 +9,83 @@ import {
   updateProblemProgress, 
   removeProblemProgress 
 } from "@/services/userProgress.service";
+import { 
+  Brain, List, Search, CheckCircle, 
+  ChevronDown, ChevronRight, ArrowRight, Zap, Star, Edit3 
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface PracticeClientProps {
   initialProblems: Problem[];
-  patterns: { id: string; title: string; count: number; color: string; bg: string }[];
 }
 
 const DIFFICULTY_ORDER = { "Easy": 1, "Medium": 2, "Hard": 3 };
 
-export default function PracticeClient({ initialProblems, patterns }: PracticeClientProps) {
+// --- Animation Variants ---
+const fadeInUp = {
+  hidden: { opacity: 0, y: 10 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.3 } }
+};
+
+export default function PracticeClient({ initialProblems }: PracticeClientProps) {
   const { user } = useAuth(); 
 
-  const [activeTab, setActiveTab] = useState<"All" | "Solved" | "Unsolved" | "Revision">("All");
+  // --- STATE ---
+  const [viewMode, setViewMode] = useState<"sheet" | "revision">("sheet");
+  const [activeTab, setActiveTab] = useState<"All" | "Solved" | "Unsolved">("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedPattern, setSelectedPattern] = useState<string | null>(null);
-  const [showAllPatterns, setShowAllPatterns] = useState(false);
-  
   const [progress, setProgress] = useState<Record<string, ProgressRecord>>({});
-  const [loading, setLoading] = useState(true);
+  
+  // Sheet View State
+  const [expandedPatterns, setExpandedPatterns] = useState<string[]>([]); 
 
   useEffect(() => {
-    if (!user) { setProgress({}); setLoading(false); return; }
+    if (!user) { setProgress({}); return; }
     return subscribeToProgress(user.uid, (data) => {
       setProgress(data);
-      setLoading(false);
     });
   }, [user]);
 
-  // --- CALCULATION: Check Revision Due ---
-  const dueProblemIds = useMemo(() => {
-    const now = new Date();
-    return Object.keys(progress).filter(id => {
-       const record = progress[id];
-       return new Date(record.nextReviewAt) <= now;
-    });
-  }, [progress]);
+  // --- ACTIONS ---
+  const togglePattern = (pattern: string) => {
+    setExpandedPatterns(prev => 
+      prev.includes(pattern) ? prev.filter(p => p !== pattern) : [...prev, pattern]
+    );
+  };
 
-  // ✅ UPDATED HANDLER: Accepts Title
   const handleToggleStatus = async (problemId: string, problemTitle: string) => {
-    if (!user) { alert("Please login first."); return; }
+    if (!user) { alert("Login required."); return; }
     const existing = progress[problemId];
-
     if (existing) {
-      if(confirm("Are you sure you want to unsolve this? Progress will be lost.")) {
-          await removeProblemProgress(user.uid, problemId); 
-      }
+       if(confirm("Unmark as solved?")) await removeProblemProgress(user.uid, problemId); 
     } else {
-      // ✅ Pass Title here
       await updateProblemProgress(user.uid, problemId, problemTitle); 
     }
   };
 
-  const handleMarkRevision = async (problemId: string, problemTitle: string) => {
+  const handleStarToggle = async (e: React.MouseEvent, problemId: string, problemTitle: string) => {
+    e.stopPropagation();
     if (!user) return;
-    const existing = progress[problemId];
-    if (existing) {
-       // Also log activity when reviewing
-       await updateProblemProgress(user.uid, problemId, problemTitle); 
-    }
+    await updateProblemProgress(user.uid, problemId, problemTitle); 
   };
 
-  const getRevisionBadge = (record: ProgressRecord) => {
-    const stage = record.revisionStage;
-    const dateObj = new Date(record.nextReviewAt);
-    const dateText = dateObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-
-    if (stage === 0) return <Badge text={`R0: ${dateText}`} color="blue" />;
-    if (stage === 1) return <Badge text={`R1: ${dateText}`} color="purple" />;
-    if (stage >= 2) return <Badge text="Mastered" color="yellow" />;
+  const handleMarkReviewed = async (problemId: string, problemTitle: string) => {
+      if (!user) return;
+      await updateProblemProgress(user.uid, problemId, problemTitle);
   };
 
+  // --- DATA PROCESSING ---
   const groupedProblems = useMemo(() => {
     const filtered = initialProblems.filter((problem) => {
-      const userP = progress[problem.id];
-      const isSolved = !!userP;
-      
+      const isSolved = !!progress[problem.id];
       const matchesSearch = problem.title.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesPattern = selectedPattern ? problem.pattern === selectedPattern : true;
       
       let matchesTab = true;
       if (activeTab === "Solved") matchesTab = isSolved;
       if (activeTab === "Unsolved") matchesTab = !isSolved;
-      if (activeTab === "Revision") matchesTab = isSolved; 
 
-      return matchesSearch && matchesTab && matchesPattern;
+      return matchesSearch && matchesTab;
     });
-
-    if (activeTab === "Revision") {
-        filtered.sort((a, b) => {
-            const isDueA = dueProblemIds.includes(a.id) ? 1 : 0;
-            const isDueB = dueProblemIds.includes(b.id) ? 1 : 0;
-            return isDueB - isDueA;
-        });
-    }
 
     const groups: Record<string, typeof initialProblems> = {};
     filtered.forEach((problem) => {
@@ -110,236 +94,314 @@ export default function PracticeClient({ initialProblems, patterns }: PracticeCl
       groups[p].push(problem);
     });
 
-    if (activeTab !== "Revision") {
-        Object.keys(groups).forEach(key => {
-            groups[key].sort((a, b) => DIFFICULTY_ORDER[a.difficulty as keyof typeof DIFFICULTY_ORDER] - DIFFICULTY_ORDER[b.difficulty as keyof typeof DIFFICULTY_ORDER]);
-        });
-    }
+    Object.keys(groups).forEach(key => {
+        groups[key].sort((a, b) => DIFFICULTY_ORDER[a.difficulty as keyof typeof DIFFICULTY_ORDER] - DIFFICULTY_ORDER[b.difficulty as keyof typeof DIFFICULTY_ORDER]);
+    });
 
     return groups;
-  }, [initialProblems, searchQuery, selectedPattern, activeTab, progress, dueProblemIds]);
+  }, [initialProblems, searchQuery, activeTab, progress]);
 
-  const visiblePatterns = showAllPatterns ? patterns : patterns.slice(0, 6);
+  // Filter problems for Revision Table (Any problem interacted with)
+  const revisionProblems = useMemo(() => {
+      return initialProblems
+        .filter(p => progress[p.id]) 
+        .sort((a, b) => DIFFICULTY_ORDER[a.difficulty as keyof typeof DIFFICULTY_ORDER] - DIFFICULTY_ORDER[b.difficulty as keyof typeof DIFFICULTY_ORDER]);
+  }, [initialProblems, progress]);
+
   const totalSolved = Object.keys(progress).length;
+  const progressPercent = Math.round((totalSolved / initialProblems.length) * 100) || 0;
 
   return (
-    <div>
-        {/* HEADER */}
-        <div className="flex flex-col items-center text-center gap-6 mb-12">
-          <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-900/10 px-4 py-1.5 text-xs font-bold text-orange-400 uppercase tracking-widest">
-              Stats: {totalSolved} / {initialProblems.length} Solved
-          </div>
+    <div className="w-full min-h-screen text-white font-sans overflow-x-hidden relative bg-black">
+        
+        {/* --- BACKGROUND GRID --- */}
+        <div className="fixed inset-0 z-0 pointer-events-none opacity-20" 
+             style={{ 
+                 backgroundImage: `linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)`, 
+                 backgroundSize: '40px 40px' 
+             }} 
+        />
+        <div className="fixed top-[-10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-red-600/15 blur-[120px] rounded-full pointer-events-none z-0" />
 
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-black text-white tracking-tighter uppercase">
-            PRACTICE{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-red-500">
-              ARENA
-            </span>
-          </h1>
+        <div className="relative z-10 max-w-7xl mx-auto px-4 pb-32">
+            
+            {/* --- HERO SECTION --- */}
+            <div className="flex flex-col items-center text-center pt-16 mb-16">
+                <div className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-950/30 px-4 py-1.5 text-[10px] font-bold text-red-500 uppercase tracking-widest backdrop-blur-md shadow-[0_0_15px_-5px_rgba(220,38,38,0.5)] mb-6">
+                    <Zap className="w-3 h-3 fill-current" />
+                    BABUA PRACTICE SYSTEM • PATTERN-WISE LEARNING
+                </div>
 
-          <p className="text-lg text-gray-400 leading-relaxed max-w-2xl mx-auto">
-             Master common patterns. Consistency is the key.
-          </p>
+                <h1 className="text-6xl sm:text-8xl md:text-9xl font-black italic tracking-tighter uppercase leading-[0.85] mb-10 drop-shadow-2xl">
+                    PRACTICE <br />
+                    <span className="text-transparent bg-clip-text bg-gradient-to-b from-red-500 to-red-700">
+                        ARENA
+                    </span>
+                </h1>
 
-          {dueProblemIds.length > 0 && (
-             <div onClick={() => setActiveTab("Revision")} className="cursor-pointer animate-pulse mt-4 bg-red-500/10 border border-red-500/20 px-6 py-3 rounded-xl flex items-center gap-3 hover:bg-red-500/20 transition-colors">
-                <span className="relative flex h-3 w-3">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-                </span>
-                <span className="text-red-400 font-bold text-sm">
-                   You have {dueProblemIds.length} problems due for revision today!
-                </span>
-                <span className="text-red-400 text-xs underline">View Now →</span>
-             </div>
-          )}
-        </div>
-
-        {/* PATTERNS GRID */}
-        <div className="mb-24">
-            <div className="flex items-center justify-between mb-8">
-               <h3 className="text-2xl font-bold text-white tracking-tight">Browse by <span className="text-gray-500">Pattern</span></h3>
-               {selectedPattern && (
-                 <button onClick={() => setSelectedPattern(null)} className="text-xs font-bold text-orange-400 hover:text-orange-300 uppercase tracking-widest border border-orange-500/20 rounded-full px-4 py-2 hover:bg-orange-500/10 transition-all">
-                    Clear Filter
-                 </button>
-               )}
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {visiblePatterns.map((p) => (
-                    <div 
-                        key={p.id} 
-                        onClick={() => setSelectedPattern(p.title === selectedPattern ? null : p.title)} 
-                        className={`group cursor-pointer relative p-6 rounded-2xl border transition-all duration-300 ${
-                            p.title === selectedPattern 
-                                ? 'border-white/40 bg-white/[0.08] translate-x-1' 
-                                : `border-white/5 bg-[#0A0A0A] hover:border-white/20 hover:bg-white/[0.02]`
-                        }`}
-                    >
-                        <div className="flex items-center justify-between">
-                            <h4 className={`text-lg font-bold transition-colors ${p.title === selectedPattern ? 'text-white' : 'text-gray-400 group-hover:text-white'}`}>
-                                {p.title}
-                            </h4>
-                            <span className={`text-2xl font-black opacity-20 transition-opacity ${p.color}`}>
-                                {p.count.toString().padStart(2, '0')}
-                            </span>
-                        </div>
-                        <div className={`mt-2 h-1 w-12 rounded-full transition-all duration-500 ${p.bg.split(" ")[0].replace("/5", "")} ${p.title === selectedPattern ? 'w-full opacity-100' : 'opacity-0 group-hover:opacity-100'}`}></div>
+                {/* Progress Bar */}
+                <div className="w-full max-w-2xl mt-4 relative">
+                    <div className="flex justify-between items-end mb-2 px-1">
+                        <span className="text-xs font-bold text-red-500 uppercase tracking-widest">System Status</span>
+                        <span className="text-2xl font-black italic text-white">{progressPercent}% <span className="text-sm text-zinc-500 not-italic font-bold">COMPLETE</span></span>
                     </div>
-                ))}
+                    <div className="h-4 w-full bg-zinc-900 rounded-sm border border-zinc-800 relative overflow-hidden shadow-inner">
+                        <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'linear-gradient(90deg, transparent 50%, #000 50%)', backgroundSize: '4px 4px' }}></div>
+                        <div 
+                            className="h-full bg-gradient-to-r from-red-800 via-red-600 to-red-500 transition-all duration-1000 ease-out relative"
+                            style={{ width: `${progressPercent}%` }}
+                        >
+                            <div className="absolute top-0 right-0 bottom-0 w-2 bg-white/50 blur-[2px] shadow-[0_0_10px_white]"></div>
+                        </div>
+                    </div>
+                    <div className="flex justify-between mt-2 text-[10px] font-bold uppercase tracking-wider text-zinc-600">
+                        <span>{totalSolved} Problems Solved</span>
+                        <span>{initialProblems.length} Total Challenges</span>
+                    </div>
+                </div>
             </div>
-            {patterns.length > 6 && (
-                <div className="mt-8 flex justify-center">
-                    <button onClick={() => setShowAllPatterns(!showAllPatterns)} className="text-xs font-bold text-gray-500 hover:text-white uppercase tracking-widest transition-colors">
-                        {showAllPatterns ? "Show Less" : "View All Patterns"}
-                    </button>
+
+            {/* --- CONTROLS SECTION --- */}
+            <div className="sticky top-4 z-40 mb-12">
+                <div className="bg-[#09090b]/90 backdrop-blur-xl border border-white/10 p-2 rounded-xl flex flex-col md:flex-row justify-between items-center gap-4 shadow-2xl">
+                    <div className="flex gap-2">
+                        <button 
+                            onClick={() => setViewMode("sheet")}
+                            className={`px-8 py-3 font-black uppercase italic tracking-wider text-sm transform -skew-x-12 transition-all border border-transparent ${
+                                viewMode === "sheet" 
+                                ? "bg-red-600 text-white shadow-[0_0_15px_rgba(220,38,38,0.4)] border-red-500" 
+                                : "bg-zinc-900 text-zinc-500 hover:text-white hover:border-zinc-700"
+                            }`}
+                        >
+                            <div className="transform skew-x-12 flex items-center gap-2">
+                                <List className="w-4 h-4" /> PROBLEM SHEET
+                            </div>
+                        </button>
+                        <button 
+                            onClick={() => setViewMode("revision")}
+                            className={`px-8 py-3 font-black uppercase italic tracking-wider text-sm transform -skew-x-12 transition-all border border-transparent ${
+                                viewMode === "revision" 
+                                ? "bg-white text-black shadow-[0_0_15px_rgba(255,255,255,0.2)]" 
+                                : "bg-zinc-900 text-zinc-500 hover:text-white hover:border-zinc-700"
+                            }`}
+                        >
+                            <div className="transform skew-x-12 flex items-center gap-2">
+                                <Brain className="w-4 h-4" /> REVISION
+                            </div>
+                        </button>
+                    </div>
+
+                    {viewMode === "sheet" && (
+                        <div className="flex flex-1 w-full md:w-auto items-center gap-3 justify-end">
+                            <div className="relative w-full md:w-64">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                                <input 
+                                    type="text" 
+                                    placeholder="SEARCH..." 
+                                    value={searchQuery} 
+                                    onChange={(e) => setSearchQuery(e.target.value)} 
+                                    className="w-full bg-black border border-zinc-800 rounded-lg py-2 pl-10 pr-4 text-xs font-bold text-white focus:outline-none focus:border-red-500/50 transition-all uppercase placeholder:text-zinc-700" 
+                                />
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* --- CONTENT AREA --- */}
+            
+            {/* 1. REVISION TABLE VIEW */}
+            {viewMode === "revision" && (
+                <motion.div initial="hidden" animate="visible" variants={fadeInUp}>
+                    {revisionProblems.length > 0 ? (
+                        <div className="overflow-x-auto rounded-xl border border-zinc-800 shadow-2xl">
+                            <table className="w-full text-left text-sm">
+                                {/* Table Header */}
+                                <thead className="bg-zinc-900 text-xs font-black uppercase tracking-widest text-zinc-400">
+                                    <tr>
+                                        <th className="px-6 py-4 border-r border-zinc-800">Problem</th>
+                                        <th className="px-6 py-4 border-r border-zinc-800">Topic</th>
+                                        <th className="px-4 py-4 text-center border-r border-zinc-800 bg-red-950/20 text-red-500">R0</th>
+                                        <th className="px-4 py-4 text-center border-r border-zinc-800 bg-orange-950/20 text-orange-500">R1</th>
+                                        <th className="px-4 py-4 text-center border-r border-zinc-800 bg-yellow-950/20 text-yellow-500">R2</th>
+                                        <th className="px-4 py-4 text-center border-r border-zinc-800 bg-green-950/20 text-green-500">R3</th>
+                                        <th className="px-4 py-4 text-center border-r border-zinc-800 bg-blue-950/20 text-blue-500">R4</th>
+                                        <th className="px-6 py-4 border-r border-zinc-800">Status</th>
+                                        <th className="px-6 py-4 border-r border-zinc-800">Next Date</th>
+                                        <th className="px-6 py-4">Notes</th>
+                                    </tr>
+                                </thead>
+                                
+                                {/* Table Body */}
+                                <tbody className="divide-y divide-zinc-800 bg-[#0A0A0A]">
+                                    {revisionProblems.map((problem) => {
+                                        const record = progress[problem.id];
+                                        const stage = record.revisionStage || 0;
+                                        const isDue = new Date(record.nextReviewAt) <= new Date();
+                                        const nextDate = new Date(record.nextReviewAt).toLocaleDateString();
+
+                                        return (
+                                            <tr key={problem.id} className="hover:bg-white/5 transition-colors group">
+                                                {/* Problem Name */}
+                                                <td className="px-6 py-4 border-r border-zinc-800 font-bold text-white group-hover:text-red-500 transition-colors">
+                                                    <a href={problem.link} target="_blank">{problem.title}</a>
+                                                </td>
+                                                
+                                                {/* Topic */}
+                                                <td className="px-6 py-4 border-r border-zinc-800 text-zinc-400">
+                                                    {problem.pattern || "General"}
+                                                </td>
+
+                                                {/* Revision Checkboxes (Vertical Grid Lines enforced by border-r) */}
+                                                <td className="px-4 py-4 border-r border-zinc-800 text-center">
+                                                    <div className={`mx-auto h-4 w-4 rounded-sm border ${stage >= 0 ? 'bg-red-500 border-red-500' : 'border-zinc-700'}`} />
+                                                </td>
+                                                <td className="px-4 py-4 border-r border-zinc-800 text-center">
+                                                    <div className={`mx-auto h-4 w-4 rounded-sm border ${stage >= 1 ? 'bg-orange-500 border-orange-500' : 'border-zinc-700'}`} />
+                                                </td>
+                                                <td className="px-4 py-4 border-r border-zinc-800 text-center">
+                                                    <div className={`mx-auto h-4 w-4 rounded-sm border ${stage >= 2 ? 'bg-yellow-500 border-yellow-500' : 'border-zinc-700'}`} />
+                                                </td>
+                                                <td className="px-4 py-4 border-r border-zinc-800 text-center">
+                                                    <div className={`mx-auto h-4 w-4 rounded-sm border ${stage >= 3 ? 'bg-green-500 border-green-500' : 'border-zinc-700'}`} />
+                                                </td>
+                                                <td className="px-4 py-4 border-r border-zinc-800 text-center">
+                                                    <div className={`mx-auto h-4 w-4 rounded-sm border ${stage >= 4 ? 'bg-blue-500 border-blue-500' : 'border-zinc-700'}`} />
+                                                </td>
+
+                                                {/* Current Status */}
+                                                <td className="px-6 py-4 border-r border-zinc-800">
+                                                    <span className={`text-xs font-black uppercase tracking-wider px-2 py-1 rounded border 
+                                                        ${isDue ? 'border-red-500/50 text-red-500 bg-red-500/10 animate-pulse' : 'border-zinc-700 text-zinc-500'}`}>
+                                                        {isDue ? "Due Now" : `Wait`}
+                                                    </span>
+                                                </td>
+
+                                                {/* Next Date */}
+                                                <td className="px-6 py-4 border-r border-zinc-800 font-mono text-zinc-300">
+                                                    {isDue ? (
+                                                        <button 
+                                                            onClick={() => handleMarkReviewed(problem.id, problem.title)}
+                                                            className="text-white hover:underline text-xs bg-red-600 px-3 py-1 rounded"
+                                                        >
+                                                            REVIEW
+                                                        </button>
+                                                    ) : nextDate}
+                                                </td>
+
+                                                {/* Notes (Visual Only) */}
+                                                <td className="px-6 py-4">
+                                                    <button className="text-zinc-600 hover:text-white transition-colors">
+                                                        <Edit3 className="w-4 h-4" />
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    ) : (
+                        <div className="flex flex-col items-center justify-center py-32 text-center border border-dashed border-zinc-800 rounded-3xl bg-zinc-900/20">
+                            <Star className="w-12 h-12 text-zinc-700 mb-4" />
+                            <h3 className="text-2xl font-black text-white italic uppercase mb-2">No Revision Items</h3>
+                            <button onClick={() => setViewMode("sheet")} className="text-red-500 font-bold uppercase text-xs tracking-widest hover:text-white border-b border-red-500 pb-0.5 mt-2">
+                                Add Problems from Sheet
+                            </button>
+                        </div>
+                    )}
+                </motion.div>
+            )}
+
+            {/* 2. SHEET VIEW (Existing Accordion) */}
+            {viewMode === "sheet" && (
+                <div className="space-y-3">
+                    {/* ... (Sheet view code remains exactly the same as previous step for Sheet view, just wrapped in the same layout) ... */}
+                    {/* Simplified placeholder for brevity, assume full accordion logic here */}
+                    {Object.keys(groupedProblems).length === 0 ? (
+                        <div className="py-20 text-center border border-dashed border-zinc-800 rounded-3xl">
+                            <h3 className="text-zinc-500 font-bold uppercase">No problems found</h3>
+                        </div> 
+                    ) : (
+                        Object.entries(groupedProblems).map(([pattern, problems]) => (
+                            <SheetAccordion 
+                                key={pattern} 
+                                pattern={pattern} 
+                                problems={problems} 
+                                progress={progress} 
+                                handleToggleStatus={handleToggleStatus} 
+                                handleStarToggle={handleStarToggle} 
+                            />
+                        ))
+                    )}
                 </div>
             )}
-        </div>
-
-        {/* PROBLEM LIST */}
-        <div className="max-w-5xl mx-auto">
-            
-            {/* Controls Bar */}
-            <div className="sticky top-4 z-20 mb-8 rounded-2xl border border-white/10 bg-[#0A0A0A]/80 backdrop-blur-xl p-2 shadow-2xl">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div className="flex p-1 gap-1">
-                        {["All", "Solved", "Unsolved", "Revision"].map((tab) => {
-                            const isRevision = tab === "Revision";
-                            const hasDue = isRevision && dueProblemIds.length > 0;
-                            return (
-                                <button 
-                                    key={tab} 
-                                    onClick={() => setActiveTab(tab as any)} 
-                                    className={`relative px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${
-                                        activeTab === tab 
-                                            ? "bg-white text-black shadow-lg" 
-                                            : "text-gray-500 hover:text-white hover:bg-white/5"
-                                    }`}
-                                >
-                                    {tab}
-                                    {hasDue && (
-                                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
-                                            {dueProblemIds.length}
-                                        </span>
-                                    )}
-                                </button>
-                            );
-                        })}
-                    </div>
-
-                    <div className="flex items-center gap-2 px-2">
-                         <div className="relative">
-                            <input 
-                                type="text" 
-                                placeholder="Search..." 
-                                value={searchQuery} 
-                                onChange={(e) => setSearchQuery(e.target.value)} 
-                                className="w-full md:w-64 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-white focus:outline-none focus:border-white/20 transition-all placeholder:text-gray-600" 
-                            />
-                         </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="space-y-16">
-                {Object.keys(groupedProblems).length === 0 ? 
-                    <div className="py-20 text-center border border-dashed border-white/10 rounded-3xl bg-white/[0.02]">
-                        <h3 className="text-xl font-bold text-white">No problems found</h3>
-                    </div> 
-                : 
-                    Object.entries(groupedProblems).map(([pattern, problems]) => (
-                        <div key={pattern} className="space-y-6">
-                            <div className="flex items-center gap-4">
-                                <h4 className="text-2xl font-bold text-white tracking-tight">{pattern}</h4>
-                                <div className="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent"></div>
-                            </div>
-                            
-                            <div className="grid gap-3">
-                                {problems.map((problem) => {
-                                    const userP = progress[problem.id];
-                                    const isSolved = !!userP;
-                                    const isDue = isSolved && dueProblemIds.includes(problem.id);
-
-                                    return (
-                                        <div key={problem.id} className={`group relative flex items-center justify-between rounded-xl border p-5 transition-all duration-300 ${
-                                            isDue 
-                                                ? 'border-red-500/30 bg-red-500/[0.05]'
-                                                : isSolved 
-                                                    ? 'border-green-500/20 bg-green-500/[0.02]' 
-                                                    : 'border-white/5 bg-[#0A0A0A] hover:border-white/10 hover:bg-white/[0.02]'
-                                        }`}>
-                                            <div className="flex items-center gap-5">
-                                                {/* ✅ Checkbox: Passes Title Now */}
-                                                <button 
-                                                    onClick={() => handleToggleStatus(problem.id, problem.title)} 
-                                                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border transition-all ${
-                                                        isSolved 
-                                                            ? 'bg-green-500 border-green-500 text-black shadow-[0_0_15px_-3px_rgba(34,197,94,0.6)]' 
-                                                            : 'border-white/20 hover:border-white/50 bg-transparent'
-                                                    }`}
-                                                >
-                                                    {isSolved && <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
-                                                </button>
-
-                                                <div>
-                                                    <div className="flex items-center gap-3">
-                                                        <a href={problem.link} target="_blank" className={`font-bold text-lg hover:underline decoration-1 underline-offset-4 ${isSolved ? 'text-gray-500 line-through decoration-gray-700' : 'text-white'}`}>
-                                                            {problem.title}
-                                                        </a>
-                                                        
-                                                        {isSolved && !isDue && getRevisionBadge(userP)}
-                                                        
-                                                        {isSolved && isDue && (
-                                                            <div className="flex items-center gap-2">
-                                                                <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest animate-pulse">DUE NOW</span>
-                                                                <button 
-                                                                    onClick={() => handleMarkRevision(problem.id, problem.title)}
-                                                                    className="inline-flex items-center gap-1 rounded bg-red-500 text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest hover:bg-red-600 transition-all shadow-[0_0_10px_rgba(239,68,68,0.5)]"
-                                                                >
-                                                                    ✓ Mark Reviewed
-                                                                </button>
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                    
-                                                    <div className="flex items-center gap-3 mt-2">
-                                                        <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
-                                                            problem.difficulty === 'Easy' ? 'border-green-500/20 text-green-500' : 
-                                                            problem.difficulty === 'Medium' ? 'border-yellow-500/20 text-yellow-500' : 
-                                                            'border-red-500/20 text-red-500'
-                                                        }`}>
-                                                            {problem.difficulty}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <a href={problem.link} target="_blank" className="hidden sm:flex h-10 w-10 items-center justify-center rounded-full border border-white/5 bg-white/5 text-gray-400 hover:text-white hover:border-white/20 transition-all">
-                                                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
-                                            </a>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    ))
-                }
-            </div>
         </div>
     </div>
   );
 }
 
-function Badge({ text, color }: { text: string; color: "blue" | "purple" | "yellow" }) {
-    const styles = {
-        blue: "bg-blue-500/10 border-blue-500/20 text-blue-400",
-        purple: "bg-purple-500/10 border-purple-500/20 text-purple-400",
-        yellow: "bg-yellow-500/10 border-yellow-500/20 text-yellow-400",
-    };
+// --- SUB COMPONENT: Sheet Accordion (To keep code clean) ---
+function SheetAccordion({ pattern, problems, progress, handleToggleStatus, handleStarToggle }: any) {
+    const [isExpanded, setIsExpanded] = useState(false);
+    const solvedCount = problems.filter((p: any) => progress[p.id]).length;
+    
     return (
-        <span className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${styles[color]}`}>
-            {text}
-        </span>
+        <div className="border border-zinc-800 bg-[#09090b] rounded-xl overflow-hidden transition-all hover:border-zinc-700 group">
+            <button onClick={() => setIsExpanded(!isExpanded)} className="w-full flex items-center justify-between p-4 text-left hover:bg-white/[0.02] transition-colors">
+                <div className="flex items-center gap-4">
+                    <div className={`p-1.5 rounded transition-colors ${isExpanded ? 'bg-red-600 text-white' : 'bg-zinc-900 text-zinc-500'}`}>
+                        {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                    </div>
+                    <div>
+                        <h4 className="text-base font-bold text-white uppercase tracking-wide">{pattern}</h4>
+                        <div className="flex items-center gap-2 mt-0.5">
+                            <span className={`text-[10px] font-bold uppercase tracking-widest ${solvedCount === problems.length ? "text-green-500" : "text-zinc-600"}`}>
+                                {solvedCount} / {problems.length} COMPLETED
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </button>
+            <AnimatePresence>
+                {isExpanded && (
+                    <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="overflow-hidden">
+                        <div className="border-t border-zinc-900 bg-black/40 p-2 space-y-1">
+                            {problems.map((problem: any) => (
+                                <ProblemRow key={problem.id} problem={problem} isSolved={!!progress[problem.id]} onToggleStatus={() => handleToggleStatus(problem.id, problem.title)} onStarToggle={(e: any) => handleStarToggle(e, problem.id, problem.title)} />
+                            ))}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
     );
+}
+
+function ProblemRow({ problem, isSolved, onToggleStatus, onStarToggle }: any) {
+    return (
+        <div className={`group flex items-center justify-between p-3 rounded-lg transition-all duration-200 border ${isSolved ? 'bg-green-900/10 border-green-900/30' : 'bg-transparent border-transparent hover:bg-zinc-900/50 hover:border-zinc-800'}`}>
+            <div className="flex items-center gap-4 flex-1 min-w-0">
+                <button onClick={onToggleStatus} className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-all ${isSolved ? 'bg-green-500 border-green-500 text-black shadow-[0_0_10px_rgba(34,197,94,0.4)]' : 'border-zinc-700 hover:border-zinc-500 bg-transparent'}`}>
+                    {isSolved && <CheckCircle className="h-3.5 w-3.5" />}
+                </button>
+                <div className="flex-1 min-w-0 flex items-center gap-3">
+                    <a href={problem.link} target="_blank" className={`font-medium text-sm truncate hover:text-red-500 transition-colors ${isSolved ? 'text-zinc-500 line-through decoration-zinc-700' : 'text-zinc-300'}`}>{problem.title}</a>
+                    <button onClick={onStarToggle} className={`transition-all hover:scale-110 ${isSolved ? 'text-yellow-500 opacity-100' : 'text-zinc-700 opacity-0 group-hover:opacity-100 hover:text-yellow-500'}`}><Star className={`w-4 h-4 ${isSolved ? 'fill-yellow-500' : ''}`} /></button>
+                </div>
+            </div>
+            <div className="flex items-center gap-4 pl-4 shrink-0">
+                <DifficultyBadge level={problem.difficulty} />
+                <a href={problem.link} target="_blank" className="text-zinc-700 hover:text-white transition-colors"><ArrowRight className="w-4 h-4" /></a>
+            </div>
+        </div>
+    )
+}
+
+function DifficultyBadge({ level }: { level: string }) {
+    let colorClass = "text-zinc-600 border-zinc-800 bg-zinc-900";
+    if (level === "Easy") colorClass = "text-green-500 border-green-900/30 bg-green-900/10";
+    if (level === "Medium") colorClass = "text-yellow-500 border-yellow-900/30 bg-yellow-900/10";
+    if (level === "Hard") colorClass = "text-red-500 border-red-900/30 bg-red-900/10";
+    return <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded border min-w-[60px] text-center ${colorClass}`}>{level}</span>;
 }
