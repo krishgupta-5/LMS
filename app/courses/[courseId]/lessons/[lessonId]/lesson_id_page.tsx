@@ -2,11 +2,13 @@ import AppShell from "@/components/ui/AppShell";
 import { getCourseById } from "@/services/courses.service";
 import { getLessonById, listPublishedLessonsByCourseId } from "@/services/lessons.service";
 import { listPublishedModulesByCourseId } from "@/services/modules.service";
-import LessonPlayerWrapper from "@/components/course/LessonPlayerWrapper"; // Import new wrapper
+import LessonPlayerWrapper from "@/components/course/LessonPlayerWrapper"; 
+import Link from "next/link";
+import { ChevronRight, Home, Layers, MonitorPlay, Zap } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-// Helper to sanitize Firestore data (dates)
+// --- HELPERS ---
 const sanitize = (data: any) => {
   if (!data) return null;
   const { createdAt, updatedAt, ...rest } = data;
@@ -28,7 +30,7 @@ type LessonPageProps = {
 export default async function LessonPage({ params }: LessonPageProps) {
   const { courseId, lessonId } = await params;
 
-  // Fetch data
+  // 1. Fetch Data
   const [rawCourse, rawLesson, rawAllLessons, rawModules] = await Promise.all([
     getCourseById(courseId),
     getLessonById(lessonId),
@@ -36,15 +38,21 @@ export default async function LessonPage({ params }: LessonPageProps) {
     listPublishedModulesByCourseId(courseId),
   ]);
 
-  if (!rawLesson || !rawCourse) return <div>Data Loading Error</div>;
+  // 2. Error State
+  if (!rawLesson || !rawCourse) return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-black text-red-600 font-mono tracking-widest border-t-2 border-red-600">
+        <Zap className="w-10 h-10 mb-4 animate-pulse" /> 
+        <span className="text-sm font-bold uppercase">Sync Error</span>
+    </div>
+  );
 
-  // Sanitize Data (Fixing the "Plain Object" Error)
+  // 3. Sanitize
   const course = sanitize(rawCourse);
   const lesson = sanitize(rawLesson);
   const allLessons = rawAllLessons.map(sanitize);
   const modules = rawModules.map(sanitize);
 
-  // Sort Lessons
+  // 4. Sort Logic
   const moduleOrderMap = new Map(modules.map((m: any) => [m.id, m.order ?? 999]));
   const sortedLessons = [...allLessons].sort((a: any, b: any) => {
     const modOrderA = moduleOrderMap.get(a.moduleId ?? "") ?? 999;
@@ -60,32 +68,63 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
   return (
     <AppShell>
-      {/* 1. BACKGROUND GLOWS */}
-      <div className="fixed top-0 left-0 right-0 h-full bg-[#02040a] -z-50" />
-      <div className="fixed top-0 right-0 h-[800px] w-[800px] bg-blue-600/5 blur-[150px] -z-40 pointer-events-none" />
-
-      <div className="mx-auto max-w-[1920px] px-4 sm:px-6 lg:px-8 pt-6 pb-20 relative z-10">
+      {/* --- BACKGROUND: COMPLETE BLACK --- */}
+      <div className="fixed inset-0 bg-[#000000] -z-50" />
+      
+      <div className="relative z-10 flex flex-col min-h-screen">
         
-        {/* Breadcrumb */}
-        <div className="mb-6 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          <a href="/courses" className="hover:text-white transition-colors">Cohorts</a>
-          <span className="text-white/20">/</span>
-          <a href={`/courses/${courseId}`} className="hover:text-white transition-colors">{course.title}</a>
-          <span className="text-white/20">/</span>
-          <span className="text-blue-400 truncate max-w-[200px]">{lesson.title}</span>
-        </div>
+        {/* --- HEADER --- */}
+        <header className="sticky top-0 z-50 w-full bg-[#000000]/95 backdrop-blur-md border-b border-white/5">
+            <div className="max-w-[1920px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+                
+                {/* Left: Breadcrumbs */}
+                <nav className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-zinc-500 font-mono">
+                    <Link href="/courses" className="hover:text-white transition-colors">
+                        <Home className="w-3.5 h-3.5" />
+                    </Link>
+                    
+                    <ChevronRight className="w-3 h-3 text-zinc-800" />
+                    
+                    <Link href={`/courses/${courseId}`} className="hover:text-white transition-colors flex items-center gap-2 group">
+                        <Layers className="w-3.5 h-3.5 group-hover:text-red-500 transition-colors" />
+                        <span className="hidden sm:inline-block max-w-[150px] truncate">{course.title}</span>
+                    </Link>
+                    
+                    <ChevronRight className="w-3 h-3 text-zinc-800" />
+                    
+                    {/* Active Lesson Badge */}
+                    <div className="flex items-center gap-2 text-white bg-zinc-900 px-3 py-1 rounded-sm border border-zinc-800">
+                        <MonitorPlay className="w-3 h-3 text-red-500" />
+                        <span className="max-w-[200px] truncate">{lesson.title}</span>
+                    </div>
+                </nav>
 
-        {/* Client Side Wrapper (Handles Video, Auto-play, Sidebar) */}
-        <LessonPlayerWrapper 
-            courseId={courseId}
-            lesson={lesson}
-            nextLessonId={nextLessonId}
-            modules={modules}
-            sortedLessons={sortedLessons}
-        />
+                {/* Right: Progress */}
+                <div className="hidden md:flex items-center gap-4">
+                     <div className="flex items-center gap-2 text-[10px] font-mono text-zinc-500">
+                        <span className="uppercase tracking-widest">Progress</span>
+                        <div className="bg-zinc-900 px-2 py-0.5 rounded border border-zinc-800 text-zinc-300">
+                            <span className="text-red-500 font-bold">{currentIndex + 1}</span> 
+                            <span className="mx-1 text-zinc-700">/</span> 
+                            {sortedLessons.length}
+                        </div>
+                     </div>
+                </div>
+            </div>
+        </header>
+
+        {/* --- MAIN CONTENT --- */}
+        <main className="flex-1 w-full max-w-[1920px] mx-auto">
+            <LessonPlayerWrapper 
+                courseId={courseId}
+                lesson={lesson}
+                nextLessonId={nextLessonId}
+                modules={modules}
+                sortedLessons={sortedLessons}
+            />
+        </main>
 
       </div>
-      {/* Footer Removed as requested */}
     </AppShell>
   );
 }

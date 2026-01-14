@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import YouTube, { YouTubeEvent } from 'react-youtube';
+import { X, ThumbsUp, MessageCircle, ArrowRight, Play } from "lucide-react";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
-import { getCourseProgress, markLessonCompleted } from "@/services/progress.service"; // ✅ Import markLessonCompleted
+import { getCourseProgress, markLessonCompleted } from "@/services/progress.service";
 import { useAuthGuard } from "@/lib/useAuthGuard";
 import LessonActions from "@/components/course/LessonActions";
-import Link from "next/link";
-import YouTube, { YouTubeEvent } from 'react-youtube'; 
 
 type LessonPlayerWrapperProps = {
   courseId: string;
@@ -56,7 +58,7 @@ export default function LessonPlayerWrapper({
 
   // --- HANDLERS ---
 
-  const handleVideoEnd = async (event: YouTubeEvent) => {
+  const handleVideoEnded = async (event: YouTubeEvent) => {
     setIsVideoCompleted(true);
     setShowNextPrompt(true);
 
@@ -67,7 +69,7 @@ export default function LessonPlayerWrapper({
        }
 
        try {
-         // ✅ FIXED: Call the real service with 4 arguments (including title)
+         // ✅ FIXED: Call real service with 4 arguments (including title)
          await markLessonCompleted(user.uid, courseId, lesson.id, lesson.title); 
          console.log("Lesson marked as complete!");
        } catch (err) {
@@ -79,6 +81,29 @@ export default function LessonPlayerWrapper({
   const handleNextLesson = () => {
     if (nextLessonId) {
       router.push(`/courses/${courseId}/lessons/${nextLessonId}`);
+    }
+  };
+
+  // --- LOGIC: HANDLE YOUTUBE REDIRECT ---
+  const handleLikeCommentClick = () => {
+    console.log('handleLikeCommentClick called');
+    console.log('lesson.youtubeUrl:', lesson.youtubeUrl);
+    console.log('lesson.videoUrl:', lesson.videoUrl);
+    
+    // Try youtubeUrl first, then fallback to videoUrl
+    const url = lesson.youtubeUrl || lesson.videoUrl;
+    console.log('Final URL to open:', url);
+    
+    if (url) {
+      try {
+        window.open(url, "_blank", "noopener,noreferrer");
+      } catch (error) {
+        console.error('Error opening URL:', error);
+        // Fallback: try opening in same tab
+        window.location.href = url;
+      }
+    } else {
+      console.error('No URL found to open');
     }
   };
 
@@ -203,31 +228,57 @@ export default function LessonPlayerWrapper({
                                rel: 0,
                            },
                        }}
-                       onEnd={handleVideoEnd}
+                       onEnd={handleVideoEnded}
                    />
                ) : (
                    <div className="flex items-center justify-center h-full text-gray-500">Video not available</div>
                )}
 
-               {showNextPrompt && nextLessonId && (
-                   <div className="absolute inset-0 z-20 bg-black/80 flex flex-col items-center justify-center animate-in fade-in duration-500">
-                        <p className="text-gray-300 text-sm font-bold uppercase tracking-widest mb-4">Lesson Completed!</p>
-                        <h3 className="text-2xl font-bold text-white mb-8">Ready for the next one?</h3>
-                        <div className="flex gap-4">
-                            <button 
-                                onClick={() => setShowNextPrompt(false)}
-                                className="px-6 py-2 rounded-lg border border-white/10 text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
-                            >
-                                Stay Here
-                            </button>
-                            <button 
-                                onClick={handleNextLesson}
-                                className="px-8 py-2 rounded-lg bg-blue-600 text-white font-bold hover:bg-blue-500 shadow-lg shadow-blue-600/20 transition-all flex items-center gap-2"
-                            >
-                                Play Next <span className="text-xl">▶</span>
-                            </button>
-                        </div>
+               {isVideoCompleted && (
+                 <div className="absolute inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-300">
+                   <div className="bg-[#09090b] border border-zinc-800 p-8 rounded-xl max-w-md w-full shadow-2xl relative text-center">
+                     
+                     {/* Close Button */}
+                     <button 
+                       onClick={() => setIsVideoCompleted(false)}
+                       className="absolute top-4 right-4 text-zinc-500 hover:text-white transition-colors"
+                     >
+                       <X className="w-5 h-5" />
+                     </button>
+
+                     {/* Icon */}
+                     <div className="mx-auto w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mb-6 border border-red-500/20">
+                       <ThumbsUp className="w-8 h-8 text-red-500" />
+                     </div>
+
+                     {/* Text */}
+                     <h3 className="text-2xl font-bold text-white mb-2">Lesson Completed!</h3>
+                     <p className="text-zinc-400 mb-8 text-sm leading-relaxed">
+                       If this video helped you, please support the channel by dropping a <span className="text-white font-bold">Like & Comment</span> on YouTube.
+                     </p>
+
+                     {/* Actions */}
+                     <div className="space-y-3">
+                       <button
+                         onClick={handleLikeCommentClick}
+                         className="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all shadow-lg shadow-red-900/20"
+                       >
+                         <MessageCircle className="w-4 h-4" />
+                         Like & Comment on YouTube
+                       </button>
+
+                       {nextLessonId && (
+                         <Link 
+                           href={`/courses/${courseId}/lessons/${nextLessonId}`}
+                           className="w-full py-3 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 font-bold rounded-lg flex items-center justify-center gap-2 transition-all"
+                         >
+                           Next Lesson <ArrowRight className="w-4 h-4" />
+                         </Link>
+                       )}
+                     </div>
+
                    </div>
+                 </div>
                )}
             </div>
          </div>
