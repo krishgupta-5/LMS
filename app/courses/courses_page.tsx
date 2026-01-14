@@ -1,114 +1,103 @@
 "use client";
 
 import React, { useRef, useState, useMemo } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { motion, useInView, AnimatePresence, Variants } from "framer-motion";
 import Link from "next/link";
-import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { Calendar, Clock, Zap, BookOpen, Filter } from "lucide-react";
 
 // --- Animation Variants ---
-const fadeInUp = {
+const fadeInUp: Variants = {
   hidden: { opacity: 0, y: 15 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" as const } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeInOut" } },
   exit: { opacity: 0, y: -10, transition: { duration: 0.2 } }
 };
 
-const stagger = {
+const stagger: Variants = {
   visible: { transition: { staggerChildren: 0.05 } }
 };
 
-export default function CohortPageUI({ courses }: { courses?: any[] }) {
-  // Mock data fallback
-  const mockCourses = [
-    {
-      id: "1",
-      title: "Full Stack Web Development Bootcamp",
-      description: "Learn modern web development",
-      difficulty: "Intermediate",
-      status: "Enrolling Now",
-      startDate: "Jan 15, 2024",
-      duration: "12 weeks",
-    },
-    {
-      id: "2",
-      title: "Data Structures and Algorithms",
-      description: "Master DSA for interviews",
-      difficulty: "Advanced",
-      status: "Filling Fast",
-      startDate: "Feb 1, 2024",
-      duration: "8 weeks",
-    },
-    {
-      id: "3",
-      title: "System Design Fundamentals",
-      description: "Learn system architecture",
-      difficulty: "Advanced",
-      status: "Active",
-      startDate: "Feb 15, 2024",
-      duration: "6 weeks",
-    },
-    {
-      id: "4",
-      title: "Full Stack MERN Mastery",
-      description: "Complete MERN stack course",
-      difficulty: "Beginner",
-      status: "Enrolling Now",
-      startDate: "Mar 1, 2024",
-      duration: "16 weeks",
-    },
-  ];
+// --- Mock Data (Moved Outside Component for Stability) ---
+const MOCK_COURSES = [
+  {
+    id: "1",
+    title: "Full Stack Web Development Bootcamp",
+    description: "Learn modern web development with React, Node, and Next.js",
+    category: "Full Stack", // Explicit category for better filtering
+    difficulty: "Intermediate",
+    status: "Enrolling Now",
+    startDate: "Jan 15, 2024",
+    duration: "12 weeks",
+  },
+  {
+    id: "2",
+    title: "Data Structures and Algorithms",
+    description: "Master DSA patterns for top-tier technical interviews",
+    category: "DSA",
+    difficulty: "Advanced",
+    status: "Filling Fast",
+    startDate: "Feb 1, 2024",
+    duration: "8 weeks",
+  },
+  {
+    id: "3",
+    title: "System Design Fundamentals",
+    description: "Learn scalable system architecture and distributed systems",
+    category: "System Design",
+    difficulty: "Advanced",
+    status: "Active",
+    startDate: "Feb 15, 2024",
+    duration: "6 weeks",
+  },
+  {
+    id: "4",
+    title: "Full Stack MERN Mastery",
+    description: "Complete MERN stack course from zero to hero",
+    category: "Full Stack",
+    difficulty: "Beginner",
+    status: "Enrolling Now",
+    startDate: "Mar 1, 2024",
+    duration: "16 weeks",
+  },
+];
 
-  const coursesArray =
-    courses && courses.length > 0 ? courses : mockCourses;
+export default function CohortPageUI({ courses }: { courses?: any[] }) {
+  // Use MOCK_COURSES if courses prop is missing or empty
+  const coursesArray = useMemo(() => {
+    return courses && courses.length > 0 ? courses : MOCK_COURSES;
+  }, [courses]);
 
   const headerRef = useRef(null);
   const gridRef = useRef(null);
   const isHeaderInView = useInView(headerRef, { once: true, amount: 0.5 });
 
-  // ✅ SINGLE FILTER STATE
   const [selectedCategory, setSelectedCategory] = useState("All");
-
   const categories = ["All", "Full Stack", "DSA", "System Design"];
 
-  // ✅ FIXED FILTER LOGIC (NO BLANK ISSUE)
+  // ✅ OPTIMIZED FILTER LOGIC
   const filteredCourses = useMemo(() => {
     if (selectedCategory === "All") return coursesArray;
 
     return coursesArray.filter((course) => {
+      // 1. Explicit Category Match (Most Robust)
+      if (course.category && course.category === selectedCategory) {
+        return true;
+      }
+
+      // 2. Keyword Fallback (For courses without explicit category)
       const title = (course.title || "").toLowerCase();
       const desc = (course.description || "").toLowerCase();
-      const tags = Array.isArray(course.tags)
-        ? course.tags.join(" ").toLowerCase()
-        : "";
-
+      const tags = Array.isArray(course.tags) ? course.tags.join(" ").toLowerCase() : "";
       const text = `${title} ${desc} ${tags}`;
 
       if (selectedCategory === "Full Stack") {
-        return (
-          text.includes("full stack") ||
-          text.includes("fullstack") ||
-          text.includes("mern") ||
-          text.includes("react") ||
-          text.includes("next") ||
-          text.includes("web")
-        );
+        return text.includes("full stack") || text.includes("mern") || text.includes("react") || text.includes("web");
       }
-
       if (selectedCategory === "DSA") {
-        return (
-          text.includes("dsa") ||
-          text.includes("data structure") ||
-          text.includes("algorithm")
-        );
+        return text.includes("dsa") || text.includes("algorithm") || text.includes("data structure");
       }
-
       if (selectedCategory === "System Design") {
-        return (
-          text.includes("system") ||
-          text.includes("design") ||
-          text.includes("architecture")
-        );
+        return text.includes("system") || text.includes("design") || text.includes("architecture");
       }
 
       return false;
@@ -117,11 +106,6 @@ export default function CohortPageUI({ courses }: { courses?: any[] }) {
 
   return (
     <div className="min-h-screen bg-[#09090b] text-white font-sans selection:bg-red-500/30 flex flex-col">
-      {/* Navbar */}
-      <div className="relative z-50 border-b border-white/5 bg-[#09090b]/80 backdrop-blur-md sticky top-0">
-        <Navbar />
-      </div>
-
       {/* Background Effect */}
       <div className="fixed top-[-20%] left-1/2 -translate-x-1/2 h-[600px] w-[1000px] bg-red-600/10 blur-[150px] rounded-full pointer-events-none -z-10" />
 
@@ -154,14 +138,13 @@ export default function CohortPageUI({ courses }: { courses?: any[] }) {
         </section>
 
         {/* --- Filter Tabs (Centered) --- */}
-        <section className="px-4 mb-10 sticky top-[80px] z-40 flex justify-center">
-            <div className="bg-zinc-900/80 backdrop-blur-xl border border-white/10 p-1.5 rounded-2xl flex items-center gap-1 shadow-2xl overflow-x-auto no-scrollbar max-w-full">
+        <section className="px-4 mb-10 sticky top-[80px] z-40 flex justify-center pointer-events-none">
+            {/* Pointer events auto on container to allow clicks, but none on section to let clicks pass through sides */}
+            <div className="bg-zinc-900/80 backdrop-blur-xl border border-white/10 p-1.5 rounded-2xl flex items-center gap-1 shadow-2xl overflow-x-auto no-scrollbar max-w-full pointer-events-auto">
                 {categories.map(cat => (
                     <button 
                         key={cat}
-                        onClick={() => {
-                            setSelectedCategory(cat);
-                        }}
+                        onClick={() => setSelectedCategory(cat)}
                         className={`px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap ${
                             selectedCategory === cat 
                             ? 'bg-red-600 text-white shadow-lg shadow-red-900/20 scale-105' 
@@ -180,6 +163,7 @@ export default function CohortPageUI({ courses }: { courses?: any[] }) {
             <AnimatePresence mode="wait">
             {filteredCourses.length > 0 ? (
                 <motion.div 
+                    key={selectedCategory} // Add key to trigger re-animation on category change
                     layout
                     initial="hidden"
                     animate="visible"
@@ -248,8 +232,10 @@ export default function CohortPageUI({ courses }: { courses?: any[] }) {
                 </motion.div>
             ) : (
                 <motion.div 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                    key="no-results"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
                     className="flex flex-col items-center justify-center py-24 text-center border border-dashed border-zinc-800 rounded-3xl bg-zinc-900/20"
                 >
                     <div className="w-16 h-16 bg-zinc-900 rounded-full flex items-center justify-center mb-4 border border-zinc-800">

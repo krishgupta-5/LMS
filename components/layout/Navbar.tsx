@@ -76,9 +76,11 @@ export default function Navbar() {
             className="flex items-center gap-2 text-xl font-bold tracking-tight text-white hover:opacity-90 transition-opacity"
             onClick={() => setIsOpen(false)}
           >
-             <div className="h-8 w-8 rounded-full bg-blue-600 flex items-center justify-center">
-                <svg className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-             </div>
+             <img 
+               src="/logo.png" 
+               alt="Babua LMS Logo" 
+               className="h-12 w-12 rounded-full object-cover"
+             />
              Babua LMS
           </Link>
 
