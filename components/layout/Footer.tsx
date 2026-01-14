@@ -32,9 +32,8 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-gradient-to-b from-black to-zinc-950 border-t border-white/5 mt-auto text-gray-400 relative overflow-hidden">
+    <footer className="bg-black border-t border-white/5 mt-auto text-gray-400 relative overflow-hidden">
       {/* Decorative elements */}
-      <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-red-600/50 to-transparent"></div>
       <div className="absolute -top-64 -left-64 w-[500px] h-[500px] rounded-full bg-red-600/5 blur-[120px] pointer-events-none"></div>
       <div className="absolute bottom-1/4 -right-32 w-[300px] h-[300px] rounded-full bg-blue-600/5 blur-[120px] pointer-events-none"></div>
       
