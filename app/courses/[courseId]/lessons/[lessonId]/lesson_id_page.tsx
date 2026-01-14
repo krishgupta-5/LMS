@@ -71,7 +71,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
       {/* --- BACKGROUND: COMPLETE BLACK --- */}
       <div className="fixed inset-0 bg-[#000000] -z-50" />
       
-      <div className="relative z-10 flex flex-col min-h-screen">
+      <main className="relative z-10 flex flex-col min-h-screen pt-20">
         
         {/* --- HEADER --- */}
         <header className="sticky top-0 z-50 w-full bg-[#000000]/95 backdrop-blur-md border-b border-white/5">
@@ -102,7 +102,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
                 {/* Right: Progress */}
                 <div className="hidden md:flex items-center gap-4">
                      <div className="flex items-center gap-2 text-[10px] font-mono text-zinc-500">
-                        <span className="uppercase tracking-widest">Progress</span>
+                        <span className="uppercase tracking-widest">Lecture No.</span>
                         <div className="bg-zinc-900 px-2 py-0.5 rounded border border-zinc-800 text-zinc-300">
                             <span className="text-red-500 font-bold">{currentIndex + 1}</span> 
                             <span className="mx-1 text-zinc-700">/</span> 
@@ -114,7 +114,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         </header>
 
         {/* --- MAIN CONTENT --- */}
-        <main className="flex-1 w-full max-w-[1920px] mx-auto">
+        <main className="flex-1 w-full max-w-[1920px] mx-auto px-4 sm:px-6 py-6">
             <LessonPlayerWrapper 
                 courseId={courseId}
                 lesson={lesson}
@@ -124,7 +124,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
             />
         </main>
 
-      </div>
+      </main>
     </AppShell>
   );
 }
