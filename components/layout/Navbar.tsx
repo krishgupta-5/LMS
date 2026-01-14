@@ -5,6 +5,7 @@ import { useAuth } from "@/components/layout/AuthProvider";
 import Container from "@/components/ui/Container";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import Link from "next/link";
+import { GraduationCap } from "lucide-react";
 
 // Reusable Menu Item Component
 function MenuItem({ 
@@ -67,7 +68,7 @@ export default function Navbar() {
   return (
     // ✅ CHANGED: Decreased opacity to /30 and increased blur to xl for "Glass" effect
     <header className="fixed top-0 left-0 right-0 z-50 bg-[#02040a]/30 backdrop-blur-xl border-b border-white/5 transition-all">
-      <Container className="relative py-4">
+      <Container className="relative py-4 max-w-6xl">
         <div className="flex items-center justify-between">
           
           {/* --- LEFT: LOGO --- */}
@@ -76,11 +77,9 @@ export default function Navbar() {
             className="flex items-center gap-2 text-xl font-bold tracking-tight text-white hover:opacity-90 transition-opacity"
             onClick={() => setIsOpen(false)}
           >
-             <img 
-               src="/logo.png" 
-               alt="Babua LMS Logo" 
-               className="h-12 w-12 rounded-full object-cover"
-             />
+             <div className="h-12 w-12 rounded-full bg-zinc-800 flex items-center justify-center">
+               <GraduationCap className="h-8 w-8 text-red-500" />
+             </div>
              Babua LMS
           </Link>
 

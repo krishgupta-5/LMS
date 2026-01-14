@@ -8,9 +8,9 @@ export const metadata = {
   title: "Babua LMS",
   description: "Free, practical tech education",
   icons: {
-    icon: '/logo.png',
-    shortcut: '/logo.png',
-    apple: '/logo.png',
+    icon: '/favicon-graduation.svg',
+    shortcut: '/favicon-graduation.svg',
+    apple: '/favicon-graduation.svg',
   },
 };
 

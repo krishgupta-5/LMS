@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { 
   Github, Twitter, Mail, Heart, 
-  ExternalLink, Code2, Youtube, Linkedin, Instagram
+  ExternalLink, Youtube, Linkedin, Instagram, GraduationCap
 } from 'lucide-react';
 
 export default function Footer() {
@@ -38,7 +38,7 @@ export default function Footer() {
       <div className="absolute -top-64 -left-64 w-[500px] h-[500px] rounded-full bg-red-600/5 blur-[120px] pointer-events-none"></div>
       <div className="absolute bottom-1/4 -right-32 w-[300px] h-[300px] rounded-full bg-blue-600/5 blur-[120px] pointer-events-none"></div>
       
-      <div className="max-w-7xl mx-auto py-12 px-6 relative z-0">
+      <div className="max-w-6xl mx-auto py-12 px-6 relative z-0">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 mb-12">
           
           {/* Logo & Description */}
@@ -48,11 +48,9 @@ export default function Footer() {
               className="flex items-center gap-3 text-white hover:text-red-500 transition-colors mb-2 w-fit group"
             >
               <div className="relative">
-                <img 
-                  src="/logo.png" 
-                  alt="Babua LMS Logo" 
-                  className="h-10 w-10 rounded-full object-cover relative z-10" 
-                />
+                <div className="h-10 w-10 rounded-full bg-zinc-800 flex items-center justify-center relative z-10">
+                  <GraduationCap className="h-6 w-6 text-red-500" />
+                </div>
                 <motion.div 
                   className="absolute inset-0 rounded-full bg-red-500/20 -z-0" 
                   animate={{ scale: [1, 1.4, 1], opacity: [0.5, 0.2, 0.5] }} 
@@ -148,7 +146,7 @@ export default function Footer() {
           <div className="flex items-center text-gray-500 text-xs font-medium">
             <span>Made with</span>
             <Heart className="h-3.5 w-3.5 mx-1.5 text-red-500 fill-current animate-pulse" />
-            <span>by <a href="https://github.com/team-codebug" target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-white transition-colors">Team Babua</a></span>
+            <span>by <a href="https://github.com/team-codebug" target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-white transition-colors">Krish and Sahil</a></span>
           </div>
         </div>
       </div>
