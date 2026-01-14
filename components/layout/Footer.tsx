@@ -33,10 +33,6 @@ export default function Footer() {
 
   return (
     <footer className="bg-black border-t border-white/5 mt-auto text-gray-400 relative overflow-hidden">
-      {/* Decorative elements */}
-      <div className="absolute -top-64 -left-64 w-[500px] h-[500px] rounded-full bg-red-600/5 blur-[120px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 -right-32 w-[300px] h-[300px] rounded-full bg-blue-600/5 blur-[120px] pointer-events-none"></div>
-      
       <div className="max-w-6xl mx-auto py-12 px-6 relative z-0">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 mb-12">
           
