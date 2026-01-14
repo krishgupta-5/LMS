@@ -16,11 +16,13 @@
   --border: 240 3.7% 15.9%;
   --ring: 32 95% 53%;
   --radius: 0.75rem;
+  --font-family: 'Space Grotesk', sans-serif;
 }
 
 /* Prevent horizontal scrolling globally */
 html, body {
   overflow-x: hidden;
+  font-family: var(--font-family);
 }
 
 /* Add custom animations for that "glow" look */

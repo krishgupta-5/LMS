@@ -1,26 +1,27 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { login } from "@/lib/auth";
+import { login } from "@/lib/auth"; // Ensure this path matches your project
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/layout/AuthProvider";
-import Button from "@/components/ui/Button";
 import Link from "next/link";
-import Navbar from "@/components/layout/Navbar";
 import { useToast } from "@/components/ui/Toast";
 import { 
   GoogleAuthProvider, 
+  GithubAuthProvider, 
   signInWithPopup, 
   sendPasswordResetEmail 
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { Chrome, Github, GraduationCap, Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
+  const [showPassword, setShowPassword] = useState(false);
+  const [passwordFocused, setPasswordFocused] = useState(false);
+  
   // --- Forgot Password States ---
   const [showResetModal, setShowResetModal] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
@@ -30,10 +31,9 @@ export default function LoginPage() {
   const router = useRouter();
   const { addToast } = useToast();
 
-  // --- Email/Password Login ---
+  // --- Login Logic ---
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
     setLoading(true);
 
     try {
@@ -45,238 +45,219 @@ export default function LoginPage() {
       });
     } catch (err: any) {
       if (err.code === "USER_NOT_FOUND") {
-        addToast({
-          message: "No account found with this email. Please sign up first.",
-          type: "error",
-          duration: 4000
-        });
+        addToast({ message: "No account found. Please sign up first.", type: "error" });
       } else if (err.code === "WRONG_PASSWORD") {
-        addToast({
-          message: "Incorrect password. Please try again.",
-          type: "error",
-          duration: 3000
-        });
+        addToast({ message: "Incorrect password.", type: "error" });
       } else {
-        addToast({
-          message: "Login failed. Please try again.",
-          type: "error",
-          duration: 3000
-        });
+        addToast({ message: "Login failed. Please try again.", type: "error" });
       }
     } finally {
         setLoading(false);
     }
   }
 
-  // --- Google Login ---
-  async function handleGoogleLogin() {
-    setError(null);
+  // --- Social Logins ---
+  async function handleSocialLogin(providerName: "google" | "github") {
     try {
-      const provider = new GoogleAuthProvider();
+      const provider = providerName === "google" ? new GoogleAuthProvider() : new GithubAuthProvider();
       await signInWithPopup(auth, provider);
-      addToast({
-        message: "Successfully logged in with Google! Welcome! 🎉",
-        type: "success",
-        duration: 3000
-      });
-      // AuthProvider will detect user and redirect via useEffect
+      addToast({ message: `Logged in with ${providerName}! 🎉`, type: "success" });
     } catch (err: any) {
-      console.error(err);
-      // Ignore popup closed by user error
       if (err.code !== 'auth/popup-closed-by-user') {
-        addToast({
-          message: "Google login failed. Please try again.",
-          type: "error",
-          duration: 3000
-        });
+        addToast({ message: "Login failed.", type: "error" });
       }
     }
   }
 
-  // --- Forgot Password Handler ---
+  // --- Forgot Password Logic ---
   async function handlePasswordReset(e: React.FormEvent) {
     e.preventDefault();
     setResetStatus("loading");
     try {
       await sendPasswordResetEmail(auth, resetEmail);
       setResetStatus("success");
-      addToast({
-        message: "Password reset email sent! Check your inbox. 📧",
-        type: "success",
-        duration: 4000
-      });
+      addToast({ message: "Reset email sent! 📧", type: "success" });
     } catch (err: any) {
-      console.error(err);
       setResetStatus("error");
-      addToast({
-        message: "Failed to send reset email. Please check the address.",
-        type: "error",
-        duration: 3000
-      });
+      addToast({ message: "Failed to send email.", type: "error" });
     }
   }
 
   useEffect(() => {
-    if (user) {
-      router.replace("/");
-    }
+    if (user) router.replace("/");
   }, [user, router]);
 
   return (
-    <main className="min-h-screen relative flex items-center justify-center overflow-hidden bg-[#02040a]">
-      <Navbar />
+    <div className="min-h-screen w-full flex bg-black text-white overflow-hidden selection:bg-red-500/30">
       
-      {/* --- Background Ambience --- */}
-      <div className="fixed top-[-20%] left-[-10%] h-[600px] w-[600px] bg-blue-600/10 blur-[120px] rounded-full pointer-events-none -z-10" />
-      <div className="fixed bottom-[-20%] right-[-10%] h-[600px] w-[600px] bg-purple-600/10 blur-[120px] rounded-full pointer-events-none -z-10" />
-
-      <div className="w-full max-w-md px-4 relative z-10 pt-10">
+      {/* --- LEFT SIDE: Visuals --- */}
+      <div className="hidden lg:flex w-1/2 bg-[#09090b] flex-col justify-center items-center p-12 relative border-r border-white/5">
         
-        {/* Logo Area */}
-        <div className="text-center mb-8">
-            <Link href="/" className="inline-flex items-center gap-2 group">
-                <div className="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center">
-   <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-</div>
-                <span className="text-2xl font-bold text-white tracking-tight">Babua LMS</span>
-            </Link>
-        </div>
-
-        {/* Glass Card */}
-        <div className="rounded-2xl border border-white/10 bg-[#0A0A0A]/80 backdrop-blur-xl p-8 shadow-2xl">
-            <div className="mb-6">
-                <h1 className="text-xl font-bold text-white">Welcome back</h1>
-                <p className="text-sm text-gray-400 mt-1">Enter your credentials to access your account.</p>
+        {/* Card Container */}
+        <div className="bg-[#121214] border border-white/5 p-6 rounded-xl shadow-2xl w-full max-w-md transform rotate-[-2deg] hover:rotate-0 transition-transform duration-700 ease-out">
+            {/* Window Controls & Label */}
+            <div className="flex items-center gap-2 mb-8">
+                <div className="flex gap-1.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-[#ef4444]"></div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-green-500"></div>
+                </div>
+                <div className="ml-auto text-[10px] text-zinc-500 font-mono flex items-center gap-1.5 tracking-widest uppercase">
+                    <div className="w-1.5 h-1.5 rounded-full bg-[#ef4444] animate-pulse"></div>
+                    Live Learning
+                </div>
             </div>
 
-            <form onSubmit={handleLogin} className="space-y-5">
-              <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Email</label>
-                  <input
-                    name="email"
-                    type="email"
-                    placeholder="babua@example.com"
-                    autoComplete="email"
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-white placeholder:text-gray-600 focus:outline-none focus:border-blue-500/50 focus:bg-blue-500/5 transition-all text-sm"
-                  />
-              </div>
-
-              <div className="space-y-1.5">
-                  <div className="flex justify-between items-center ml-1">
-                      <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">Password</label>
-                      {/* ✅ Forgot Password Trigger */}
-                      <button 
-                        type="button"
-                        onClick={() => setShowResetModal(true)} 
-                        className="text-[10px] text-blue-400 hover:text-blue-300 hover:underline"
-                      >
-                        Forgot Password?
-                      </button>
-                  </div>
-                  <input
-                    name="password"
-                    type="password"
-                    placeholder="••••••••"
-                    autoComplete="current-password"
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    className="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-white placeholder:text-gray-600 focus:outline-none focus:border-blue-500/50 focus:bg-blue-500/5 transition-all text-sm"
-                  />
-              </div>
-
-              <Button 
-                type="submit" 
-                className="w-full bg-white text-black hover:bg-gray-200 font-bold h-11"
-                disabled={loading}
-              >
-                {loading ? "Signing In..." : "Sign In →"}
-              </Button>
-            </form>
-
-            {/* ✅ Google Login Section */}
-            <div className="mt-6">
-              <div className="relative mb-6">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-white/10"></div>
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-[#0A0A0A] px-2 text-gray-500">Or continue with</span>
-                </div>
-              </div>
-
-              <button 
-                type="button"
-                onClick={handleGoogleLogin}
-                className="w-full flex items-center justify-center gap-3 bg-white/5 hover:bg-white/10 border border-white/10 text-white rounded-xl px-4 py-3 font-medium transition-all text-sm group"
-              >
-                <svg className="h-5 w-5" viewBox="0 0 24 24">
-                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
-                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+            {/* Graph Illustration */}
+            <div className="h-40 w-full bg-gradient-to-b from-transparent to-red-900/10 relative overflow-hidden rounded-lg">
+                <svg viewBox="0 0 100 50" className="w-full h-full absolute bottom-0">
+                     <path d="M0 50 L0 35 Q15 10 25 35 T50 35 T75 20 T100 30 L100 50 Z" fill="url(#gradient)" opacity="0.2" />
+                    <path d="M0 35 Q15 10 25 35 T50 35 T75 20 T100 30" fill="none" stroke="#ef4444" strokeWidth="1" />
+                    <defs>
+                        <linearGradient id="gradient" x1="0" x2="0" y1="0" y2="1">
+                            <stop offset="0%" stopColor="#ef4444" />
+                            <stop offset="100%" stopColor="transparent" />
+                        </linearGradient>
+                    </defs>
                 </svg>
-                Google
-              </button>
             </div>
         </div>
 
-        <p className="mt-8 text-center text-sm text-gray-500">
-            Don't have an account?{" "}
-            <Link href="/auth/signup" className="font-bold text-white hover:underline decoration-blue-500 decoration-2 underline-offset-4">
-              Sign up for free
-            </Link>
-        </p>
+        {/* Marketing Text */}
+        <div className="mt-14 text-center max-w-md">
+            <h2 className="text-2xl font-bold mb-3 tracking-tight text-white">Unlock Pro Learning</h2>
+            <p className="text-zinc-500 text-sm leading-relaxed font-medium">
+                Join thousands of students improving their skills with the Babua Learning Management System.
+            </p>
+        </div>
       </div>
 
-      {/* ✅ FORGOT PASSWORD MODAL */}
-      {showResetModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#0A0A0A] p-6 shadow-2xl">
+
+      {/* --- RIGHT SIDE: Login Form --- */}
+      <div className="w-full lg:w-1/2 bg-black flex flex-col justify-center items-center p-8">
+        <div className="w-full max-w-[380px]">
             
-            <div className="flex justify-between items-start mb-4">
-              <h2 className="text-lg font-bold text-white">Reset Password</h2>
-              <button onClick={() => setShowResetModal(false)} className="text-gray-500 hover:text-white">✕</button>
+            {/* Header */}
+            <div className="flex flex-col items-center mb-10">
+                <div className="w-12 h-12 bg-zinc-900/80 rounded-xl flex items-center justify-center mb-6 border border-zinc-800 shadow-inner">
+                    <GraduationCap className="text-[#ef4444] w-6 h-6" />
+                </div>
+                <h1 className="text-3xl font-black italic tracking-wide uppercase text-white">
+                    WELCOME TO <span className="text-[#ef4444]">BABUA LMS</span>
+                </h1>
+                <p className="text-zinc-500 text-xs font-medium mt-3 tracking-wide">
+                    Sign in to access your dashboard
+                </p>
             </div>
 
+            {/* Tabs */}
+            <div className="flex gap-2 mb-6 p-1 bg-zinc-900/30 rounded-lg border border-zinc-800/50">
+                <Link href="/auth/signup" className="flex-1 text-zinc-400 hover:text-white text-[11px] font-bold py-3 rounded text-center uppercase tracking-widest transition-all">
+                    Sign Up
+                </Link>
+                <div className="flex-1 bg-[#ef4444] text-white text-[11px] font-bold py-3 rounded text-center uppercase tracking-widest shadow-[0_4px_20px_-5px_rgba(239,68,68,0.4)] cursor-default">
+                    Sign In
+                </div>
+            </div>
+
+            {/* Social Buttons */}
+            <div className="space-y-3">
+                <button onClick={() => handleSocialLogin("google")} className="w-full bg-black hover:bg-zinc-900 border border-zinc-800 text-white py-3 rounded-lg flex items-center justify-center gap-3 transition-all text-xs font-bold uppercase tracking-wide group">
+                    <Chrome className="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors" />
+                    Sign in with Google
+                </button>
+                <button onClick={() => handleSocialLogin("github")} className="w-full bg-black hover:bg-zinc-900 border border-zinc-800 text-white py-3 rounded-lg flex items-center justify-center gap-3 transition-all text-xs font-bold uppercase tracking-wide group">
+                    <Github className="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors" />
+                    Sign in with GitHub
+                </button>
+            </div>
+
+            {/* Divider */}
+            <div className="relative my-8">
+                <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-zinc-800"></div></div>
+                <div className="relative flex justify-center text-[10px] uppercase font-bold tracking-widest">
+                    <span className="bg-black px-3 text-zinc-600">Or continue with</span>
+                </div>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleLogin} className="space-y-5">
+                <div className="space-y-1.5">
+                    <label className="text-[10px] uppercase font-bold text-zinc-500 ml-1 tracking-wider">Email</label>
+                    <input 
+                        type="email" 
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="name@example.com"
+                        className="w-full bg-zinc-900/30 border border-zinc-800 focus:border-[#ef4444]/50 focus:ring-1 focus:ring-[#ef4444]/50 rounded-lg px-4 py-3 text-sm text-white placeholder-zinc-700 outline-none transition-all"
+                    />
+                </div>
+
+                <div className="space-y-1.5">
+                    <div className="flex justify-between items-center ml-1">
+                         <label className="text-[10px] uppercase font-bold text-zinc-500 tracking-wider">Password</label>
+                         <button type="button" onClick={() => setShowResetModal(true)} className="text-[10px] text-[#ef4444] hover:text-red-400 hover:underline font-medium">Forgot?</button>
+                    </div>
+                    <div className="relative group">
+                        <input 
+                            type={showPassword ? "text" : "password"} 
+                            required
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            onFocus={() => setPasswordFocused(true)}
+                            onBlur={() => setPasswordFocused(false)}
+                            placeholder="••••••••"
+                            className="w-full bg-zinc-900/30 border border-zinc-800 focus:border-[#ef4444]/50 focus:ring-1 focus:ring-[#ef4444]/50 rounded-lg px-4 py-3 text-sm text-white placeholder-zinc-700 outline-none transition-all"
+                        />
+                        {(password.length > 0 || passwordFocused) && (
+                            <button 
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="absolute right-3 top-3 text-zinc-700 hover:text-zinc-500 transition-colors"
+                            >
+                                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                <button disabled={loading} className="w-full bg-[#ef4444] hover:bg-red-600 text-white font-bold py-3.5 rounded-lg mt-2 transition-all shadow-[0_0_20px_-5px_rgba(239,68,68,0.4)] hover:shadow-[0_0_25px_-5px_rgba(239,68,68,0.6)] disabled:opacity-50 text-xs uppercase tracking-widest">
+                    {loading ? "SIGNING IN..." : "SIGN IN"}
+                </button>
+            </form>
+            
+            <p className="text-center mt-8 text-[10px] text-zinc-600 leading-normal font-medium">
+                By clicking continue, you agree to our <a href="#" className="underline hover:text-zinc-500">Terms of Service</a> and <a href="#" className="underline hover:text-zinc-500">Privacy Policy</a>.
+            </p>
+
+        </div>
+      </div>
+
+       {/* Forgot Password Modal */}
+       {showResetModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
+          <div className="w-full max-w-sm rounded-xl border border-zinc-800 bg-[#09090b] p-6 shadow-2xl">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-sm font-bold text-white uppercase tracking-wider">Reset Password</h2>
+              <button onClick={() => setShowResetModal(false)} className="text-zinc-500 hover:text-white">✕</button>
+            </div>
             {resetStatus === "success" ? (
               <div className="text-center py-4">
-                <div className="h-12 w-12 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">✓</div>
-                <p className="text-gray-300 text-sm mb-4">Password reset email sent!</p>
-                <p className="text-xs text-gray-500">Check your inbox (and spam) for instructions.</p>
-                <Button className="w-full mt-4" onClick={() => setShowResetModal(false)}>Close</Button>
+                 <div className="h-10 w-10 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mx-auto mb-3">✓</div>
+                 <p className="text-zinc-300 text-sm mb-4">Password reset email sent!</p>
+                 <button onClick={() => setShowResetModal(false)} className="bg-zinc-800 px-4 py-2 rounded text-white text-xs font-bold uppercase hover:bg-zinc-700">Close</button>
               </div>
             ) : (
               <form onSubmit={handlePasswordReset} className="space-y-4">
-                <p className="text-xs text-gray-400">Enter your email address and we'll send you a link to reset your password.</p>
-                
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  className="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-white placeholder:text-gray-600 focus:outline-none focus:border-blue-500/50 text-sm"
-                  value={resetEmail}
-                  onChange={(e) => setResetEmail(e.target.value)}
-                  required
-                />
-
-                {resetStatus === "error" && (
-                  <p className="text-xs text-red-400">Failed to send email. Is the address correct?</p>
-                )}
-
-                <Button 
-                  type="submit" 
-                  className="w-full"
-                  disabled={resetStatus === "loading"}
-                >
-                  {resetStatus === "loading" ? "Sending..." : "Send Reset Link"}
-                </Button>
+                <p className="text-xs text-zinc-400">Enter your email address and we'll send you a link to reset your password.</p>
+                <input type="email" placeholder="Enter your email" className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 text-sm text-white focus:border-[#ef4444] outline-none" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} required />
+                <button type="submit" disabled={resetStatus === "loading"} className="w-full bg-white text-black font-bold py-2 rounded-lg hover:bg-zinc-200 text-xs uppercase">{resetStatus === "loading" ? "Sending..." : "Send Link"}</button>
               </form>
             )}
           </div>
         </div>
       )}
-
-    </main>
+    </div>
   );
 }

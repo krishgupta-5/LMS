@@ -1,194 +1,156 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { signup } from "@/lib/auth";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/layout/AuthProvider";
-import Button from "@/components/ui/Button";
 import Link from "next/link";
-import Navbar from "@/components/layout/Navbar";
 import { useToast } from "@/components/ui/Toast";
-import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { GoogleAuthProvider, GithubAuthProvider, signInWithPopup } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { Chrome, Github, GraduationCap } from "lucide-react";
 
 export default function SignupPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   
   const { user } = useAuth();
   const router = useRouter();
   const { addToast } = useToast();
 
-  async function handleSignup(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    try {
-        await signup(email, password);
-        setSuccess(true);
-        addToast({
-          message: "Account created successfully! Welcome to Babua LMS! 🎉",
-          type: "success",
-          duration: 4000
-        });
-    } catch (e: any) {
-        console.error(e);
-        if(e.code === "auth/email-already-in-use") {
-            addToast({
-              message: "Email already exists. Please login instead.",
-              type: "error",
-              duration: 4000
-            });
-        } else {
-            addToast({
-              message: "Failed to create account. Please try again.",
-              type: "error",
-              duration: 3000
-            });
-        }
-    } finally {
-        setLoading(false);
-    }
-  }
-
   // --- Google Signup ---
   async function handleGoogleSignup() {
-    setError(null);
+    setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
-      addToast({
-        message: "Account created with Google! Welcome to Babua LMS! 🎉",
-        type: "success",
-        duration: 4000
-      });
-      // AuthProvider will detect user and redirect
+      addToast({ message: "Account created with Google! 🎉", type: "success" });
     } catch (err: any) {
-      console.error(err);
-      // Ignore popup closed by user error
       if (err.code !== 'auth/popup-closed-by-user') {
-        addToast({
-          message: "Google signup failed. Please try again.",
-          type: "error",
-          duration: 3000
-        });
+        addToast({ message: "Google signup failed.", type: "error" });
       }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // --- GitHub Signup ---
+  async function handleGithubSignup() {
+    setLoading(true);
+    try {
+      const provider = new GithubAuthProvider();
+      await signInWithPopup(auth, provider);
+      addToast({ message: "Account created with GitHub! 🎉", type: "success" });
+    } catch (err: any) {
+      if (err.code !== 'auth/popup-closed-by-user') {
+        addToast({ message: "GitHub signup failed.", type: "error" });
+      }
+    } finally {
+      setLoading(false);
     }
   }
 
   useEffect(() => {
-    if (user) {
-      router.replace("/protected/dashboard");
-    }
+    if (user) router.replace("/protected/dashboard");
   }, [user, router]);
 
   return (
-    <main className="min-h-screen relative flex items-center justify-center overflow-hidden bg-[#02040a]">
-       <Navbar />
-       
-       {/* --- Background Ambience --- */}
-       <div className="fixed top-[-20%] right-[-10%] h-[600px] w-[600px] bg-indigo-600/10 blur-[120px] rounded-full pointer-events-none -z-10" />
-       <div className="fixed bottom-[-20%] left-[-10%] h-[600px] w-[600px] bg-blue-600/10 blur-[120px] rounded-full pointer-events-none -z-10" />
-
-      <div className="w-full max-w-md px-4 relative z-10 pt-2 pb-20">
+    <div className="min-h-screen w-full flex bg-black text-white overflow-hidden selection:bg-red-500/30">
+      
+      {/* --- LEFT SIDE: Visuals (Hidden on Mobile) --- */}
+      <div className="hidden lg:flex w-1/2 bg-[#09090b] flex-col justify-center items-center p-12 relative border-r border-white/5">
         
-        {/* Logo Area */}
-        <div className="text-center mb-8">
-            <Link href="/" className="inline-flex items-center gap-2 group">
-                <div className="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center">
-   <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-</div>
-                <span className="text-2xl font-bold text-white tracking-tight">Babua LMS</span>
-            </Link>
+        {/* Card Container */}
+        <div className="bg-[#121214] border border-white/5 p-6 rounded-xl shadow-2xl w-full max-w-md transform rotate-[-2deg] hover:rotate-0 transition-transform duration-700 ease-out">
+            <div className="flex items-center gap-2 mb-8">
+                <div className="flex gap-1.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-[#ef4444]"></div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-green-500"></div>
+                </div>
+                <div className="ml-auto text-[10px] text-zinc-500 font-mono flex items-center gap-1.5 tracking-widest uppercase">
+                    <div className="w-1.5 h-1.5 rounded-full bg-[#ef4444] animate-pulse"></div>
+                    Live Learning
+                </div>
+            </div>
+
+            {/* Graph Illustration */}
+            <div className="h-40 w-full bg-gradient-to-b from-transparent to-red-900/10 relative overflow-hidden rounded-lg">
+                <svg viewBox="0 0 100 50" className="w-full h-full absolute bottom-0">
+                     <path d="M0 50 L0 35 Q15 10 25 35 T50 35 T75 20 T100 30 L100 50 Z" fill="url(#gradient)" opacity="0.2" />
+                    <path d="M0 35 Q15 10 25 35 T50 35 T75 20 T100 30" fill="none" stroke="#ef4444" strokeWidth="1" />
+                    <defs>
+                        <linearGradient id="gradient" x1="0" x2="0" y1="0" y2="1">
+                            <stop offset="0%" stopColor="#ef4444" />
+                            <stop offset="100%" stopColor="transparent" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
         </div>
 
-        {/* Glass Card */}
-        <div className="rounded-2xl border border-white/10 bg-[#0A0A0A]/80 backdrop-blur-xl p-8 shadow-2xl">
-            <div className="mb-6">
-                <h1 className="text-xl font-bold text-white">Create an account</h1>
-                <p className="text-sm text-gray-400 mt-1">Join the community and start learning today.</p>
-            </div>
+        {/* Marketing Text */}
+        <div className="mt-14 text-center max-w-md">
+            <h2 className="text-2xl font-bold mb-3 tracking-tight text-white">Unlock Pro Learning</h2>
+            <p className="text-zinc-500 text-sm leading-relaxed font-medium">
+                Join thousands of students improving their skills with the Babua Learning Management System.
+            </p>
+        </div>
+      </div>
 
-            <form onSubmit={handleSignup} className="space-y-5">
-              <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Email</label>
-                  <input
-                    name="email"
-                    type="email"
-                    placeholder="babua@example.com"
-                    autoComplete="email"
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-white placeholder:text-gray-600 focus:outline-none focus:border-indigo-500/50 focus:bg-indigo-500/5 transition-all text-sm"
-                  />
-              </div>
 
-              <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Password</label>
-                  <input
-                    name="password"
-                    type="password"
-                    placeholder="Create a strong password"
-                    autoComplete="new-password"
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    className="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-white placeholder:text-gray-600 focus:outline-none focus:border-indigo-500/50 focus:bg-indigo-500/5 transition-all text-sm"
-                  />
-                  <p className="text-[10px] text-gray-500 ml-1">Must be at least 8 characters long.</p>
-              </div>
-
-              <Button 
-                type="submit" 
-                className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold h-11 border-0 shadow-lg shadow-indigo-900/20"
-                disabled={loading}
-              >
-                 {loading ? "Creating..." : "Get Started →"}
-              </Button>
-            </form>
-
-            {/* ✅ Google Signup Section */}
-            <div className="mt-6">
-              <div className="relative mb-6">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-white/10"></div>
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-[#0A0A0A] px-2 text-gray-500">Or sign up with</span>
-                </div>
-              </div>
-
-              <button 
-                type="button"
-                onClick={handleGoogleSignup}
-                className="w-full flex items-center justify-center gap-3 bg-white/5 hover:bg-white/10 border border-white/10 text-white rounded-xl px-4 py-3 font-medium transition-all text-sm group"
-              >
-                <svg className="h-5 w-5" viewBox="0 0 24 24">
-                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
-                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-                </svg>
-                Google
-              </button>
-            </div>
+      {/* --- RIGHT SIDE: Signup Form --- */}
+      <div className="w-full lg:w-1/2 bg-black flex flex-col justify-center items-center p-8">
+        <div className="w-full max-w-[380px]">
             
-            <div className="mt-6 pt-6 border-t border-white/5">
-                <p className="text-xs text-center text-gray-500 leading-relaxed">
-                    By clicking continue, you agree to our <a href="#" className="underline hover:text-white">Terms of Service</a> and <a href="#" className="underline hover:text-white">Privacy Policy</a>.
+            {/* Header */}
+            <div className="flex flex-col items-center mb-10">
+                <div className="w-12 h-12 bg-zinc-900/80 rounded-xl flex items-center justify-center mb-6 border border-zinc-800 shadow-inner">
+                    <GraduationCap className="text-[#ef4444] w-6 h-6" />
+                </div>
+                <h1 className="text-3xl font-black italic tracking-wide uppercase text-white">
+                    WELCOME TO <span className="text-[#ef4444]">BABUA LMS</span>
+                </h1>
+                <p className="text-zinc-500 text-xs font-medium mt-3 tracking-wide">
+                    Sign up to create your account
                 </p>
             </div>
-        </div>
 
-        <p className="mt-8 text-center text-sm text-gray-500">
-            Already have an account?{" "}
-            <Link href="/auth/login" className="font-bold text-white hover:underline decoration-indigo-500 decoration-2 underline-offset-4">
-              Log in
-            </Link>
-        </p>
+            {/* Tabs */}
+            <div className="flex gap-2 mb-8 p-1 bg-zinc-900/30 rounded-lg border border-zinc-800/50">
+                <div className="flex-1 bg-[#ef4444] text-white text-[11px] font-bold py-3 rounded text-center uppercase tracking-widest shadow-[0_4px_20px_-5px_rgba(239,68,68,0.4)] cursor-default">
+                    Sign Up
+                </div>
+                <Link href="/auth/login" className="flex-1 text-zinc-400 hover:text-white text-[11px] font-bold py-3 rounded text-center uppercase tracking-widest transition-all">
+                    Sign In
+                </Link>
+            </div>
+
+            {/* Social Buttons ONLY */}
+            <div className="space-y-4">
+                <button 
+                    onClick={handleGoogleSignup}
+                    disabled={loading}
+                    className="w-full bg-black hover:bg-zinc-900 border border-zinc-800 text-white py-3.5 rounded-lg flex items-center justify-center gap-3 transition-all text-xs font-bold uppercase tracking-wide group disabled:opacity-50"
+                >
+                    <Chrome className="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors" />
+                    Sign up with Google
+                </button>
+                <button 
+                    onClick={handleGithubSignup}
+                    disabled={loading}
+                    className="w-full bg-black hover:bg-zinc-900 border border-zinc-800 text-white py-3.5 rounded-lg flex items-center justify-center gap-3 transition-all text-xs font-bold uppercase tracking-wide group disabled:opacity-50"
+                >
+                    <Github className="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors" />
+                    Sign up with GitHub
+                </button>
+            </div>
+
+            {/* Footer */}
+            <p className="text-center mt-12 text-[10px] text-zinc-600 leading-normal font-medium">
+                By clicking continue, you agree to our <a href="#" className="underline hover:text-zinc-500">Terms of Service</a> and <a href="#" className="underline hover:text-zinc-500">Privacy Policy</a>.
+            </p>
+
+        </div>
       </div>
-    </main>
+    </div>
   );
 }

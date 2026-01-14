@@ -1,7 +1,7 @@
 import "./globals.css";
 import AuthProvider from "@/components/layout/AuthProvider";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
-import Navbar from "@/components/layout/Navbar";
+import ConditionalNavbar from "@/components/layout/ConditionalNavbar";
 import { ToastProvider, ToastContainer } from "@/components/ui/Toast";
 
 export const metadata = {
@@ -21,6 +21,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
+      </head>
       <body className="bg-background text-foreground antialiased" suppressHydrationWarning>
         <ThemeProvider
           attribute="class"
@@ -30,8 +35,8 @@ export default function RootLayout({
         >
           <AuthProvider>
             <ToastProvider>
-              <Navbar />
-              <main className="pt-20">
+              <ConditionalNavbar />
+              <main>
                 {children}
               </main>
               <ToastContainer />
