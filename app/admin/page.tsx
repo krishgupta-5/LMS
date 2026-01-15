@@ -45,18 +45,23 @@ export default function AdminDashboard() {
   const [thumbnailUrl, setThumbnailUrl] = useState("/course-placeholder.jpeg");
   const [videoUrl, setVideoUrl] = useState("");
   const [prereqsInput, setPrereqsInput] = useState(""); 
+  
+  // Dynamic Lists (Create)
   const [outcomes, setOutcomes] = useState<string[]>([]);
   const [currOutcome, setCurrOutcome] = useState("");
+
   const [resources, setResources] = useState<Resource[]>([]);
   const [resForm, setResForm] = useState<Resource>({ title: "", type: "github", link: "", desc: "" });
+
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [faqForm, setFaqForm] = useState<FAQ>({ question: "", answer: "" });
+  
   const [editingCourse, setEditingCourse] = useState<any>(null);
 
   // --- ANNOUNCEMENTS STATE ---
   const [announcements, setAnnouncements] = useState<any[]>([]);
   const [annForm, setAnnForm] = useState({ title: "", message: "", type: "info", link: "", linkLabel: "" });
-  const [editingAnnId, setEditingAnnId] = useState<string | null>(null); // ✅ Track Edit Mode
+  const [editingAnnId, setEditingAnnId] = useState<string | null>(null);
 
   // --- EVENTS STATE ---
   const [events, setEvents] = useState<any[]>([]);
@@ -93,8 +98,20 @@ export default function AdminDashboard() {
 
   // --- COURSE HANDLERS ---
   const addOutcome = () => { if (currOutcome.trim()) { setOutcomes([...outcomes, currOutcome]); setCurrOutcome(""); }};
-  const addResource = () => { if (resForm.title && resForm.link) { setResources([...resources, resForm]); setResForm({ title: "", type: "github", link: "", desc: "" }); }};
-  const addFaq = () => { if (faqForm.question && faqForm.answer) { setFaqs([...faqs, faqForm]); setFaqForm({ question: "", answer: "" }); }};
+  
+  const addResource = () => { 
+      if (resForm.title && resForm.link) { 
+          setResources([...resources, resForm]); 
+          setResForm({ title: "", type: "github", link: "", desc: "" }); 
+      }
+  };
+  
+  const addFaq = () => { 
+      if (faqForm.question && faqForm.answer) { 
+          setFaqs([...faqs, faqForm]); 
+          setFaqForm({ question: "", answer: "" }); 
+      }
+  };
 
   const handleCreateCourse = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -161,7 +178,7 @@ export default function AdminDashboard() {
     });
   };
 
-  // --- ANNOUNCEMENT HANDLERS (UPDATED) ---
+  // --- ANNOUNCEMENT HANDLERS ---
   const handleAnnouncementSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
       if(!annForm.title || !annForm.message) return;
@@ -171,10 +188,7 @@ export default function AdminDashboard() {
         if (editingAnnId) {
             // Update Existing
             const docRef = doc(db, "announcements", editingAnnId);
-            await updateDoc(docRef, {
-                ...annForm,
-                // keep original timestamp or update 'updatedAt' if you prefer
-            });
+            await updateDoc(docRef, { ...annForm });
             setEditingAnnId(null);
         } else {
             // Create New
@@ -275,6 +289,8 @@ export default function AdminDashboard() {
                 <Card className="p-6 border-zinc-800 bg-zinc-900 sticky top-24 shadow-xl max-h-[85vh] overflow-y-auto custom-scrollbar">
                   <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2"><Plus className="w-5 h-5 text-red-500" /> Create Course</h3>
                   <form onSubmit={handleCreateCourse} className="space-y-6">
+                    
+                    {/* Basic Info */}
                     <div className="space-y-4 border-b border-zinc-800 pb-4">
                         <Input label="Course Title" placeholder="e.g. System Design Cohort" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} required />
                         <div className="grid grid-cols-2 gap-4">
@@ -284,16 +300,78 @@ export default function AdminDashboard() {
                         <Input label="Language" value={language} onChange={(e) => setLanguage(e.target.value)} />
                         <Input label="Description" value={newDesc} onChange={(e) => setNewDesc(e.target.value)} />
                     </div>
-                    {/* Media, Prereqs, Outcomes, Resources, FAQ... */}
+                    
+                    {/* Media */}
                     <div className="space-y-4 border-b border-zinc-800 pb-4">
                         <Input label="Thumbnail URL" value={thumbnailUrl} onChange={(e) => setThumbnailUrl(e.target.value)} />
                         <Input label="Trailer Video URL" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} />
                     </div>
+
+                    {/* Prerequisites */}
                     <div className="space-y-2 border-b border-zinc-800 pb-4">
                         <label className="text-xs font-bold text-zinc-400 uppercase">Prerequisites</label>
                         <textarea className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white min-h-[80px]" value={prereqsInput} onChange={(e) => setPrereqsInput(e.target.value)} />
                     </div>
-                    <div className="space-y-2"><label className="text-xs font-bold text-zinc-400 uppercase">Outcomes</label><div className="flex gap-2"><Input value={currOutcome} onChange={e => setCurrOutcome(e.target.value)} /><Button type="button" onClick={addOutcome} size="sm">+</Button></div>{outcomes.map((o, i) => <div key={i} className="text-xs bg-zinc-800 p-1 px-2 rounded flex justify-between">{o}</div>)}</div>
+
+                    {/* ✅ Outcomes (Restored) */}
+                    <div className="space-y-2 border-b border-zinc-800 pb-4">
+                        <label className="text-xs font-bold text-zinc-400 uppercase">Outcomes</label>
+                        <div className="flex gap-2">
+                            <Input value={currOutcome} onChange={e => setCurrOutcome(e.target.value)} placeholder="Add outcome" />
+                            <Button type="button" onClick={addOutcome} size="sm">+</Button>
+                        </div>
+                        <div className="space-y-1 mt-2">
+                            {outcomes.map((o, i) => (
+                                <div key={i} className="text-xs bg-zinc-800 p-1 px-2 rounded flex justify-between">
+                                    {o} 
+                                    <button type="button" onClick={() => setOutcomes(outcomes.filter((_, idx) => idx !== i))} className="text-red-500">✕</button>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* ✅ Resources (Restored) */}
+                    <div className="space-y-3 border-b border-zinc-800 pb-4">
+                        <h4 className="text-xs font-bold text-red-500 uppercase tracking-widest flex items-center gap-2"><FileText className="w-3 h-3" /> Resources</h4>
+                        <div className="grid grid-cols-2 gap-2">
+                            <Input placeholder="Title" value={resForm.title} onChange={e => setResForm({...resForm, title: e.target.value})} />
+                            <select className="bg-black border border-zinc-700 text-white text-sm rounded-xl px-3 outline-none focus:border-red-500" value={resForm.type} onChange={e => setResForm({...resForm, type: e.target.value})}>
+                                <option value="github">GitHub</option>
+                                <option value="notes">Notes</option>
+                                <option value="coding">Coding</option>
+                                <option value="discord">Discord</option>
+                            </select>
+                        </div>
+                        <Input placeholder="Link" value={resForm.link} onChange={e => setResForm({...resForm, link: e.target.value})} />
+                        <Input placeholder="Description" value={resForm.desc} onChange={e => setResForm({...resForm, desc: e.target.value})} />
+                        <Button type="button" onClick={addResource} size="sm" fullWidth variant="secondary">Add Resource</Button>
+                        
+                        <div className="space-y-2 mt-2">
+                            {resources.map((r, i) => (
+                                <div key={i} className="text-xs bg-zinc-800 p-2 rounded flex justify-between border border-zinc-700/50 text-zinc-300">
+                                    <span><b>{r.title}</b> <span className="opacity-50">({r.type})</span></span>
+                                    <button type="button" onClick={() => setResources(resources.filter((_, idx) => idx !== i))} className="text-red-500">✕</button>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* ✅ FAQ (Restored) */}
+                    <div className="space-y-3 border-b border-zinc-800 pb-4">
+                        <h4 className="text-xs font-bold text-red-500 uppercase tracking-widest flex items-center gap-2"><HelpCircle className="w-3 h-3" /> FAQ</h4>
+                        <Input placeholder="Question" value={faqForm.question} onChange={e => setFaqForm({...faqForm, question: e.target.value})} />
+                        <textarea className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none min-h-[60px]" placeholder="Answer..." value={faqForm.answer} onChange={e => setFaqForm({...faqForm, answer: e.target.value})} />
+                        <Button type="button" onClick={addFaq} size="sm" fullWidth variant="secondary">Add FAQ</Button>
+                        
+                        <div className="space-y-2 mt-2">
+                            {faqs.map((f, i) => (
+                                <div key={i} className="text-xs bg-zinc-800 p-2 rounded flex justify-between border border-zinc-700/50 text-zinc-300">
+                                    <span className="line-clamp-1">{f.question}</span>
+                                    <button type="button" onClick={() => setFaqs(faqs.filter((_, idx) => idx !== i))} className="text-red-500">✕</button>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
 
                     <Button type="submit" disabled={isSubmitting} fullWidth>{isSubmitting ? "Creating..." : "Create Course"}</Button>
                   </form>
