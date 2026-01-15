@@ -1,3 +1,4 @@
+// services/questions.service.ts
 import questionsData from "@/data/ctobhaiya.json";
 
 export interface Problem {
@@ -12,18 +13,24 @@ export interface Problem {
 
 export async function getQuestions(): Promise<Problem[]> {
   try {
+    // 1. Check if the JSON data loaded correctly
+    if (!questionsData || !Array.isArray(questionsData)) {
+      console.warn("Questions data is missing or not an array");
+      return [];
+    }
+
+    // 2. Map JSON to Problem interface
     const problems: Problem[] = questionsData.map((q: any) => {
-      // Create a UNIQUE ID based on the title (e.g., "88. Merge Sorted Array" -> "88-merge-sorted-array")
-      // This ensures user progress stays attached to the correct question even if JSON order changes.
-      const safeId = q.title
+      // Generate a stable ID from the title
+      const safeId = (q.title || "")
         .toLowerCase()
         .trim()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "");
 
       return {
-        id: safeId,
-        title: q.title,
+        id: safeId || "unknown-id",
+        title: q.title || "Untitled",
         difficulty: normalizeDifficulty(q.difficulty),
         pattern: q.topic || "General",
         link: q.practiceLink || "#",
@@ -34,7 +41,7 @@ export async function getQuestions(): Promise<Problem[]> {
 
     return problems;
   } catch (error) {
-    console.error("Error reading questions:", error);
+    console.error("Error processing questions:", error);
     return [];
   }
 }

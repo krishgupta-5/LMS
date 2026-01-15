@@ -160,11 +160,8 @@ export default function DashboardPage() {
   return (
     <AppShell>
       {/* --- BACKGROUND AMBIENCE --- */}
-      {/* Pure Black Background */}
+      {/* Pure Black Background Only */}
       <div className="fixed inset-0 bg-[#000000] -z-50" />
-      
-      {/* Red Blur Effect similar to BPL page */}
-      <div className="fixed top-[-10%] left-1/2 -translate-x-1/2 h-[600px] w-[900px] bg-red-600/15 blur-[120px] -z-40 pointer-events-none" />
 
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-8 space-y-10 relative z-10">
         

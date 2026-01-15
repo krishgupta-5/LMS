@@ -2,7 +2,7 @@ import AppShell from "@/components/ui/AppShell";
 import Container from "@/components/ui/Container";
 import CourseDetailActions from "@/components/course/CourseDetailActions";
 import CourseAccordion from "@/components/course/CourseAccordion";
-import CertificateCard from "@/components/course/CertificateCard"; // ✅ Import the new component
+import CertificateCard from "@/components/course/CertificateCard";
 import FAQAccordion from "@/components/course/FAQAccordion";
 import Footer from "@/components/layout/Footer";
 import { getCourseById } from "@/services/courses.service";
@@ -46,13 +46,28 @@ const DSA_RESOURCES = [
   }
 ];
 
-// --- Helpers ---
-function parseDuration(durationStr?: string) {
+// --- HELPERS ---
+
+// 1. Parse "MM:SS" or "HH:MM:SS" to total seconds
+function parseDurationToSeconds(durationStr?: string) {
   if (!durationStr) return 0;
   const parts = durationStr.split(":").map(Number);
-  if (parts.length === 2) return parts[0] * 60 + parts[1];
-  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  if (parts.length === 2) return parts[0] * 60 + parts[1]; // MM:SS
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2]; // HH:MM:SS
   return 0;
+}
+
+// 2. Format total seconds to "10h 30m"
+function formatTotalDuration(totalSeconds: number) {
+  if (!totalSeconds) return "0m";
+  
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+
+  if (hours > 0) {
+    return `${hours}h ${minutes}m`;
+  }
+  return `${minutes}m`;
 }
 
 function getYouTubeEmbedUrl(url: string) {
@@ -80,15 +95,9 @@ const sanitizeData = (data: any) => {
 export default async function CourseDetailPage({ params }: { params: Promise<{ courseId: string }> }) {
   const { courseId } = await params;
 
-  // 1. Fetch Data
   let course: any = null;
   let modules: any[] = [];
   let lessons: any[] = [];
-  
-  // Placeholder for User Progress (Replace with your actual DB call)
-  // const user = await getCurrentUser();
-  // const progress = await getUserProgress(user?.id, courseId);
-  const lastWatchedLessonId = null; // e.g., progress?.lastWatchedLessonId
 
   try {
     const [fetchedCourse, fetchedModules, fetchedLessons] = await Promise.all([
@@ -129,20 +138,23 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
     const sorted = [...lessons].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     firstLessonId = sorted[0].id;
   }
-  const totalSeconds = lessons.reduce((acc, curr) => acc + parseDuration(curr.duration), 0);
-  const totalHours = Math.floor(totalSeconds / 3600) || 40; 
+
+  // ✅ CALCULATE TOTAL DURATION
+  const totalSeconds = lessons.reduce((acc, curr) => acc + parseDurationToSeconds(curr.duration), 0);
+  const durationString = formatTotalDuration(totalSeconds);
+
   const embedUrl = getYouTubeEmbedUrl(course.launchVideoUrl || "https://www.youtube.com/watch?v=zvK49innOZY");
 
   return (
     <AppShell>
-      {/* --- BACKGROUND: PURE BLACK (No Gradients) --- */}
-      <div className="fixed inset-0 bg-[#000000] -z-50" />
+      {/* PURE BLACK BACKGROUND */}
+      <div className="fixed inset-0 bg-black -z-50" />
       
-      <Container className="pt-24 sm:pt-28 pb-20 relative z-10">
+      <Container className="pt-8 sm:pt-12 pb-20 relative z-10">
         
         <div className="max-w-7xl mx-auto flex flex-col gap-20">
             
-            {/* --- HERO SECTION --- */}
+            {/* HERO SECTION */}
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div className="flex flex-col gap-6 order-2 lg:order-1">
                 {/* Badge */}
@@ -173,8 +185,9 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                 {/* Stats */}
                 <div className="flex flex-wrap gap-8 pt-6 border-t border-zinc-800 mt-4">
                   <div>
-                    <div className="text-3xl font-black text-white italic">{totalHours}+</div>
-                    <div className="text-xs text-zinc-500 font-bold uppercase tracking-wider">Hours Content</div>
+                    {/* ✅ DISPLAY CALCULATED DURATION */}
+                    <div className="text-3xl font-black text-white italic">{durationString}</div>
+                    <div className="text-xs text-zinc-500 font-bold uppercase tracking-wider">Total Duration</div>
                   </div>
                   <div>
                     <div className="text-3xl font-black text-white italic">{modules.length}</div>
@@ -200,21 +213,25 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
               </div>
             </div>
 
-            {/* --- WHAT YOU'LL MASTER --- */}
+            {/* WHAT YOU'LL MASTER */}
             <div className="border-t border-zinc-800 pt-16">
               <h2 className="text-3xl md:text-4xl font-black text-white mb-10 tracking-tight uppercase">
                 What you'll <span className="text-red-600">Master</span>
               </h2>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                 {[
-                   "Sliding Window & Two Pointers",
-                   "Fast & Slow Pointers (Cycle Detection)",
-                   "Merge Intervals & Cyclic Sort",
-                   "Tree BFS & DFS Patterns",
-                   "Two Heaps & Top 'K' Elements",
-                   "Dynamic Programming (0/1 Knapsack)"
-                 ].map((item, i) => (
-                   <div key={i} className="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-red-900/30 hover:bg-zinc-800 transition-all duration-300 flex flex-col items-center text-center group-hover:-translate-y-2 shadow-lg">
+                 {/* Use course outcomes if available, else static placeholder or empty */}
+                 {(course.learningOutcomes && course.learningOutcomes.length > 0 
+                    ? course.learningOutcomes 
+                    : [
+                       "Sliding Window & Two Pointers",
+                       "Fast & Slow Pointers (Cycle Detection)",
+                       "Merge Intervals & Cyclic Sort",
+                       "Tree BFS & DFS Patterns",
+                       "Two Heaps & Top 'K' Elements",
+                       "Dynamic Programming (0/1 Knapsack)"
+                    ]
+                 ).map((item: string, i: number) => (
+                   <div key={i} className="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-red-900/30 hover:-translate-y-1 transition-all duration-300">
                       <div className="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center mb-4">
                         <BrainCircuit className="w-6 h-6 text-red-600" />
                       </div>
@@ -224,7 +241,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
               </div>
             </div>
 
-            {/* --- PREREQUISITES --- */}
+            {/* PREREQUISITES */}
             <div className="border-t border-zinc-800 pt-16">
                 <div className="flex items-center gap-3 mb-8">
                     <div className="p-2 bg-zinc-800 rounded-lg">
@@ -246,7 +263,35 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                 </div>
             </div>
 
-            {/* --- INSTRUCTORS --- */}
+            {/* RESOURCES */}
+            <div className="border-t border-zinc-800 pt-16">
+                <h2 className="text-3xl md:text-4xl font-black text-white mb-4 tracking-tight uppercase">
+                  Course <span className="text-red-600">Resources</span>
+                </h2>
+                <p className="text-zinc-400 max-w-2xl mb-10 text-lg">Everything you need to succeed in this cohort.</p>
+                
+                <div className="grid sm:grid-cols-3 gap-6">
+                    {displayResources.map((res: any, i: number) => (
+                        <Link href={res.link || "#"} key={i} target="_blank" className="group h-full">
+                            <div className="h-full p-8 rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-red-900/30 hover:bg-zinc-800 transition-all duration-300 flex flex-col items-center text-center group-hover:-translate-y-2 shadow-lg">
+                                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-6 bg-zinc-800 group-hover:scale-110 transition-transform duration-300 border border-zinc-700`}>
+                                    {res.type === 'github' ? <Github className="w-8 h-8 text-white" /> : 
+                                     res.type === 'notes' ? <FileText className="w-8 h-8 text-red-400" /> : 
+                                     res.type === 'coding' ? <Code2 className="w-8 h-8 text-red-600" /> : 
+                                     <MessageCircle className="w-8 h-8 text-[#5865F2]" />}
+                                </div>
+                                <h4 className="text-xl font-bold text-white mb-2 uppercase tracking-tight">{res.title}</h4>
+                                <p className="text-sm text-zinc-400 mb-6 font-medium">{res.desc}</p>
+                                <span className="text-xs font-bold text-red-600 mt-auto uppercase tracking-widest flex items-center gap-2 group-hover:gap-3 transition-all">
+                                    Access Now <ArrowRight className="w-4 h-4" />
+                                </span>
+                            </div>
+                        </Link>
+                    ))}
+                </div>
+            </div>
+
+            {/* INSTRUCTORS */}
             <div className="border-t border-zinc-800 pt-16">
                <h2 className="text-3xl md:text-4xl font-black text-white mb-8 tracking-tight uppercase">
                   Meet your <span className="text-red-600">Instructors</span>
@@ -275,7 +320,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                </div>
             </div>
 
-            {/* --- CERTIFICATE --- */}
+            {/* CERTIFICATE */}
             <div className="border-t border-zinc-800 pt-16">
                <div className="grid lg:grid-cols-2 gap-12 items-center">
                   <div>
@@ -285,7 +330,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                      <p className="text-zinc-300 text-lg mb-8 leading-relaxed">
                         Certification awarded upon successful Course Completion and Final Evaluation. Add value to your resume with verified skills.
                      </p>
-                      
+                     
                      <div className="flex gap-6">
                         <div className="flex items-center gap-3 text-sm text-white font-bold">
                            <div className="p-2 rounded-lg bg-red-600/10"><Award className="w-5 h-5 text-red-500" /></div>
@@ -298,17 +343,16 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                      </div>
                   </div>
                   
-                  {/* ✅ NEW COMPONENT FOR DYNAMIC NAME */}
                   <CertificateCard />
                </div>
             </div>
 
-            {/* --- CURRICULUM --- */}
+            {/* CURRICULUM */}
             <div id="syllabus" className="border-t border-zinc-800 pt-16 flex flex-col gap-10">
               <div className="flex items-end justify-between">
                 <div>
                     <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight uppercase">
-                    Course <span className="text-red-500">Phases</span>
+                    Course <span className="text-red-600">Phases</span>
                     </h2>
                     <p className="text-zinc-400 mt-2 font-medium">Breakdown of every module and lesson</p>
                 </div>
@@ -318,35 +362,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
               </div>
             </div>
 
-            {/* --- RESOURCES --- */}
-            <div className="border-t border-zinc-800 pt-16">
-                <h2 className="text-3xl md:text-4xl font-black text-white mb-4 tracking-tight uppercase">
-                  Course <span className="text-red-600">Resources</span>
-                </h2>
-                <p className="text-zinc-400 max-w-2xl mb-10 text-lg">Everything you need to succeed in this cohort.</p>
-                
-                <div className="grid sm:grid-cols-3 gap-6">
-                    {displayResources.map((res: any, i: number) => (
-                        <Link href={res.link || "#"} key={i} target="_blank" className="group h-full">
-                            <div className="h-full p-8 rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-red-900/30 hover:bg-zinc-800 transition-all duration-300 flex flex-col items-center text-center group-hover:-translate-y-2 shadow-lg">
-                                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-6 bg-zinc-800 group-hover:scale-110 transition-transform duration-300 border border-zinc-700`}>
-                                    {res.type === 'github' ? <Github className="w-8 h-8 text-white" /> : 
-                                     res.type === 'notes' ? <FileText className="w-8 h-8 text-red-400" /> : 
-                                     res.type === 'coding' ? <Code2 className="w-8 h-8 text-red-600" /> : 
-                                     <MessageCircle className="w-8 h-8 text-[#5865F2]" />}
-                                </div>
-                                <h4 className="text-xl font-bold text-white mb-2 uppercase tracking-tight">{res.title}</h4>
-                                <p className="text-sm text-zinc-400 mb-6 font-medium">{res.desc}</p>
-                                <span className="text-xs font-bold text-red-600 mt-auto uppercase tracking-widest flex items-center gap-2 group-hover:gap-3 transition-all">
-                                    Access Now <ArrowRight className="w-4 h-4" />
-                                </span>
-                            </div>
-                        </Link>
-                    ))}
-                </div>
-            </div>
-
-            {/* --- FAQ --- */}
+            {/* FAQ */}
             <div className="border-t border-zinc-800 pt-16 pb-10">
                <div className="text-center mb-10">
                   <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight uppercase">
@@ -354,7 +370,19 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                   </h2>
                </div>
                <div className="max-w-3xl mx-auto">
-                 <FAQAccordion />
+                 {/* Use dynamic FAQs if available, otherwise show component */}
+                 {(course.faq && course.faq.length > 0) ? (
+                    <div className="space-y-4">
+                        {course.faq.map((f: any, i: number) => (
+                            <div key={i} className="p-4 rounded-xl border border-zinc-800 bg-zinc-900">
+                                <h3 className="font-bold text-white mb-2">{f.question}</h3>
+                                <p className="text-sm text-zinc-400">{f.answer}</p>
+                            </div>
+                        ))}
+                    </div>
+                 ) : (
+                    <FAQAccordion />
+                 )}
                </div>
             </div>
 
@@ -363,4 +391,4 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
       <Footer />
     </AppShell>
   );
-} 
+}

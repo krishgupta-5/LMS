@@ -39,6 +39,16 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
   // Sheet View State
   const [expandedPatterns, setExpandedPatterns] = useState<string[]>([]); 
 
+  // ✅ FIX: Deduplicate problems to prevent "duplicate key" error
+  const uniqueProblems = useMemo(() => {
+    const seen = new Set();
+    return (initialProblems || []).filter(problem => {
+      if (seen.has(problem.id)) return false;
+      seen.add(problem.id);
+      return true;
+    });
+  }, [initialProblems]);
+
   useEffect(() => {
     if (!user) { setProgress({}); return; }
     return subscribeToProgress(user.uid, (data) => {
@@ -74,9 +84,9 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
       await updateProblemProgress(user.uid, problemId, problemTitle);
   };
 
-  // --- DATA PROCESSING ---
+  // --- DATA PROCESSING (Using uniqueProblems instead of initialProblems) ---
   const groupedProblems = useMemo(() => {
-    const filtered = initialProblems.filter((problem) => {
+    const filtered = uniqueProblems.filter((problem) => {
       const isSolved = !!progress[problem.id];
       const matchesSearch = problem.title.toLowerCase().includes(searchQuery.toLowerCase());
       
@@ -87,7 +97,7 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
       return matchesSearch && matchesTab;
     });
 
-    const groups: Record<string, typeof initialProblems> = {};
+    const groups: Record<string, typeof uniqueProblems> = {};
     filtered.forEach((problem) => {
       const p = problem.pattern || "General";
       if (!groups[p]) groups[p] = [];
@@ -99,47 +109,40 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
     });
 
     return groups;
-  }, [initialProblems, searchQuery, activeTab, progress]);
+  }, [uniqueProblems, searchQuery, activeTab, progress]);
 
-  // Filter problems for Revision Table (Any problem interacted with)
+  // Filter problems for Revision Table
   const revisionProblems = useMemo(() => {
-      return initialProblems
+      return uniqueProblems
         .filter(p => progress[p.id]) 
         .sort((a, b) => DIFFICULTY_ORDER[a.difficulty as keyof typeof DIFFICULTY_ORDER] - DIFFICULTY_ORDER[b.difficulty as keyof typeof DIFFICULTY_ORDER]);
-  }, [initialProblems, progress]);
+  }, [uniqueProblems, progress]);
 
   const totalSolved = Object.keys(progress).length;
-  const progressPercent = Math.round((totalSolved / initialProblems.length) * 100) || 0;
+  const progressPercent = uniqueProblems.length > 0 ? Math.round((totalSolved / uniqueProblems.length) * 100) : 0;
 
   return (
-    <div className="w-full min-h-screen text-white font-sans overflow-x-hidden relative bg-black">
+    <div className="w-full min-h-screen text-white font-sans overflow-x-hidden relative bg-black flex flex-col">
         
-        {/* --- BACKGROUND GRID --- */}
-        <div className="fixed inset-0 z-0 pointer-events-none opacity-20" 
-             style={{ 
-                 backgroundImage: `linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)`, 
-                 backgroundSize: '40px 40px' 
-             }} 
-        />
-        <div className="fixed top-[-10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-red-600/15 blur-[120px] rounded-full pointer-events-none z-0" />
+        {/* --- GLOBAL BACKGROUNDS --- */}
+        <div className="fixed top-[-10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-red-600/10 blur-[120px] rounded-full pointer-events-none z-0" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 pb-32">
-            
-            {/* --- HERO SECTION --- */}
-            <div className="flex flex-col items-center text-center pt-16 mb-16">
-                <div className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-950/30 px-4 py-1.5 text-[10px] font-bold text-red-500 uppercase tracking-widest backdrop-blur-md shadow-[0_0_15px_-5px_rgba(220,38,38,0.5)] mb-6">
+        {/* --- HERO SECTION (FULL WIDTH) --- */}
+        <div className="relative w-full border-b border-zinc-800 bg-[#09090b] pt-16 pb-12 overflow-hidden z-10">
+            <div className="absolute inset-0 opacity-10 pointer-events-none" 
+                style={{ backgroundImage: `linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)`, backgroundSize: '30px 30px' }} 
+            />
+            <div className="relative z-10 max-w-7xl mx-auto px-4 flex flex-col items-center text-center">
+                <div className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-950/30 px-4 py-1.5 text-[10px] font-bold text-red-500 uppercase tracking-widest backdrop-blur-md shadow-[0_0_15px_-5px_rgba(220,38,38,0.5)] mb-8">
                     <Zap className="w-3 h-3 fill-current" />
                     BABUA PRACTICE SYSTEM • PATTERN-WISE LEARNING
                 </div>
-
                 <h1 className="text-6xl sm:text-8xl md:text-9xl font-black italic tracking-tighter uppercase leading-[0.85] mb-10 drop-shadow-2xl">
                     PRACTICE <br />
                     <span className="text-transparent bg-clip-text bg-gradient-to-b from-red-500 to-red-700">
                         ARENA
                     </span>
                 </h1>
-
-                {/* Progress Bar */}
                 <div className="w-full max-w-2xl mt-4 relative">
                     <div className="flex justify-between items-end mb-2 px-1">
                         <span className="text-xs font-bold text-red-500 uppercase tracking-widest">System Status</span>
@@ -156,12 +159,16 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
                     </div>
                     <div className="flex justify-between mt-2 text-[10px] font-bold uppercase tracking-wider text-zinc-600">
                         <span>{totalSolved} Problems Solved</span>
-                        <span>{initialProblems.length} Total Challenges</span>
+                        <span>{uniqueProblems.length} Total Challenges</span>
                     </div>
                 </div>
             </div>
+        </div>
 
-            {/* --- CONTROLS SECTION --- */}
+        {/* --- MAIN CONTENT --- */}
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 py-12 flex-grow">
+            
+            {/* CONTROLS */}
             <div className="sticky top-4 z-40 mb-12">
                 <div className="bg-[#09090b]/90 backdrop-blur-xl border border-white/10 p-2 rounded-xl flex flex-col md:flex-row justify-between items-center gap-4 shadow-2xl">
                     <div className="flex gap-2">
@@ -208,9 +215,7 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
                 </div>
             </div>
 
-            {/* --- CONTENT AREA --- */}
-            
-            {/* 1. REVISION TABLE VIEW */}
+            {/* --- REVISION TABLE VIEW --- */}
             {viewMode === "revision" && (
                 <motion.div initial="hidden" animate="visible" variants={fadeInUp}>
                     {revisionProblems.length > 0 ? (
@@ -227,8 +232,7 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
                                         <th className="px-4 py-4 text-center border-r border-zinc-800 bg-green-950/20 text-green-500">R3</th>
                                         <th className="px-4 py-4 text-center border-r border-zinc-800 bg-blue-950/20 text-blue-500">R4</th>
                                         <th className="px-6 py-4 border-r border-zinc-800">Status</th>
-                                        <th className="px-6 py-4 border-r border-zinc-800">Next Date</th>
-                                        <th className="px-6 py-4">Notes</th>
+                                        <th className="px-6 py-4">Next Date</th>
                                     </tr>
                                 </thead>
                                 
@@ -237,8 +241,8 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
                                     {revisionProblems.map((problem) => {
                                         const record = progress[problem.id];
                                         const stage = record.revisionStage || 0;
-                                        const isDue = new Date(record.nextReviewAt) <= new Date();
-                                        const nextDate = new Date(record.nextReviewAt).toLocaleDateString();
+                                        const isDue = record.nextReviewAt ? new Date(record.nextReviewAt) <= new Date() : true;
+                                        const nextDate = record.nextReviewAt ? new Date(record.nextReviewAt).toLocaleDateString() : "Now";
 
                                         return (
                                             <tr key={problem.id} className="hover:bg-white/5 transition-colors group">
@@ -252,48 +256,33 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
                                                     {problem.pattern || "General"}
                                                 </td>
 
-                                                {/* Revision Checkboxes (Vertical Grid Lines enforced by border-r) */}
-                                                <td className="px-4 py-4 border-r border-zinc-800 text-center">
-                                                    <div className={`mx-auto h-4 w-4 rounded-sm border ${stage >= 0 ? 'bg-red-500 border-red-500' : 'border-zinc-700'}`} />
-                                                </td>
-                                                <td className="px-4 py-4 border-r border-zinc-800 text-center">
-                                                    <div className={`mx-auto h-4 w-4 rounded-sm border ${stage >= 1 ? 'bg-orange-500 border-orange-500' : 'border-zinc-700'}`} />
-                                                </td>
-                                                <td className="px-4 py-4 border-r border-zinc-800 text-center">
-                                                    <div className={`mx-auto h-4 w-4 rounded-sm border ${stage >= 2 ? 'bg-yellow-500 border-yellow-500' : 'border-zinc-700'}`} />
-                                                </td>
-                                                <td className="px-4 py-4 border-r border-zinc-800 text-center">
-                                                    <div className={`mx-auto h-4 w-4 rounded-sm border ${stage >= 3 ? 'bg-green-500 border-green-500' : 'border-zinc-700'}`} />
-                                                </td>
-                                                <td className="px-4 py-4 border-r border-zinc-800 text-center">
-                                                    <div className={`mx-auto h-4 w-4 rounded-sm border ${stage >= 4 ? 'bg-blue-500 border-blue-500' : 'border-zinc-700'}`} />
-                                                </td>
+                                                {/* Revision Stages */}
+                                                {[0, 1, 2, 3, 4].map((s) => (
+                                                    <td key={s} className="px-4 py-4 border-r border-zinc-800 text-center">
+                                                        <div className={`mx-auto h-4 w-4 rounded-sm border ${stage >= s ? 'bg-red-500 border-red-500' : 'border-zinc-700'}`} />
+                                                    </td>
+                                                ))}
 
-                                                {/* Current Status */}
+                                                {/* Status */}
                                                 <td className="px-6 py-4 border-r border-zinc-800">
                                                     <span className={`text-xs font-black uppercase tracking-wider px-2 py-1 rounded border 
                                                         ${isDue ? 'border-red-500/50 text-red-500 bg-red-500/10 animate-pulse' : 'border-zinc-700 text-zinc-500'}`}>
-                                                        {isDue ? "Due Now" : `Wait`}
+                                                        {isDue ? "Due Now" : "Wait"}
                                                     </span>
                                                 </td>
 
-                                                {/* Next Date */}
-                                                <td className="px-6 py-4 border-r border-zinc-800 font-mono text-zinc-300">
+                                                {/* Next Date / Review Button */}
+                                                <td className="px-6 py-4 font-mono text-zinc-300">
                                                     {isDue ? (
                                                         <button 
                                                             onClick={() => handleMarkReviewed(problem.id, problem.title)}
-                                                            className="text-white hover:underline text-xs bg-red-600 px-3 py-1 rounded"
+                                                            className="text-white hover:bg-red-700 transition-colors font-bold text-xs bg-red-600 px-4 py-1.5 rounded uppercase tracking-wider"
                                                         >
-                                                            REVIEW
+                                                            Mark Reviewed
                                                         </button>
-                                                    ) : nextDate}
-                                                </td>
-
-                                                {/* Notes (Visual Only) */}
-                                                <td className="px-6 py-4">
-                                                    <button className="text-zinc-600 hover:text-white transition-colors">
-                                                        <Edit3 className="w-4 h-4" />
-                                                    </button>
+                                                    ) : (
+                                                        <span>{nextDate}</span>
+                                                    )}
                                                 </td>
                                             </tr>
                                         );
@@ -305,8 +294,11 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
                         <div className="flex flex-col items-center justify-center py-32 text-center border border-dashed border-zinc-800 rounded-3xl bg-zinc-900/20">
                             <Star className="w-12 h-12 text-zinc-700 mb-4" />
                             <h3 className="text-2xl font-black text-white italic uppercase mb-2">No Revision Items</h3>
-                            <button onClick={() => setViewMode("sheet")} className="text-red-500 font-bold uppercase text-xs tracking-widest hover:text-white border-b border-red-500 pb-0.5 mt-2">
-                                Add Problems from Sheet
+                            <p className="text-zinc-500 text-sm max-w-sm mb-6">
+                                Solve problems in the Sheet view to add them to your Spaced Repetition schedule.
+                            </p>
+                            <button onClick={() => setViewMode("sheet")} className="text-red-500 font-bold uppercase text-xs tracking-widest hover:text-white border-b border-red-500 pb-0.5">
+                                Go to Problem Sheet
                             </button>
                         </div>
                     )}
@@ -316,8 +308,6 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
             {/* 2. SHEET VIEW (Existing Accordion) */}
             {viewMode === "sheet" && (
                 <div className="space-y-3">
-                    {/* ... (Sheet view code remains exactly the same as previous step for Sheet view, just wrapped in the same layout) ... */}
-                    {/* Simplified placeholder for brevity, assume full accordion logic here */}
                     {Object.keys(groupedProblems).length === 0 ? (
                         <div className="py-20 text-center border border-dashed border-zinc-800 rounded-3xl">
                             <h3 className="text-zinc-500 font-bold uppercase">No problems found</h3>
@@ -341,7 +331,7 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
   );
 }
 
-// --- SUB COMPONENT: Sheet Accordion (To keep code clean) ---
+// --- SUB COMPONENT: Sheet Accordion ---
 function SheetAccordion({ pattern, problems, progress, handleToggleStatus, handleStarToggle }: any) {
     const [isExpanded, setIsExpanded] = useState(false);
     const solvedCount = problems.filter((p: any) => progress[p.id]).length;

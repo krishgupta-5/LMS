@@ -36,7 +36,22 @@ export async function getAllCourses() {
   return snap.docs.map(sanitizeData);
 }
 
-export async function createCourse(data: { title: string; description: string; difficulty: string }) {
+export async function createCourse(data: { 
+  title: string; 
+  description: string; 
+  difficulty: string;
+  startDate?: string;
+  duration?: string;
+  status?: string;
+  isPublished?: boolean;
+  language?: string;
+  thumbnailUrl?: string;
+  launchVideoUrl?: string;
+  prerequisites?: string[];
+  resources?: any[];
+  learningOutcomes?: string[];
+  faq?: any[];
+}) {
   const ref = collection(db, "courses");
   return await addDoc(ref, {
     ...data,
@@ -45,7 +60,22 @@ export async function createCourse(data: { title: string; description: string; d
   });
 }
 
-export async function updateCourse(courseId: string, data: Partial<{ title: string; description: string; difficulty: string; isPublished: boolean }>) {
+export async function updateCourse(courseId: string, data: Partial<{ 
+  title: string; 
+  description: string; 
+  difficulty: string; 
+  isPublished: boolean;
+  startDate?: string;
+  duration?: string;
+  status?: string;
+  language?: string;
+  thumbnailUrl?: string;
+  launchVideoUrl?: string;
+  prerequisites?: string[];
+  learningOutcomes?: string[];
+  resources?: any[];
+  faq?: any[];
+}>) {
   const ref = doc(db, "courses", courseId);
   await updateDoc(ref, { ...data, updatedAt: serverTimestamp() });
 }
