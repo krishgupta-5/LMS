@@ -40,7 +40,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
-      setLoading(false); // ✅ STOP LOADING when we get the user status
+      setLoading(false); // STOP LOADING when we get user status
     });
     return () => unsubscribe();
   }, []);

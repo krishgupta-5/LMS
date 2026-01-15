@@ -1,5 +1,5 @@
 import { db } from "@/lib/firebase";
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp, collection, onSnapshot } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp, collection, onSnapshot, increment } from "firebase/firestore";
 
 export interface ProgressRecord {
   id: string;
@@ -39,7 +39,7 @@ export const updateProblemProgress = async (userId: string, problemId: string, p
         return;
     }
 
-    // Calculate Next Date based on the stage we are completing
+// Calculate Next Date based on the stage we are completing
     const daysToAdd = REVISION_INTERVALS[currentStage]; 
     const nextDate = new Date();
     nextDate.setDate(now.getDate() + daysToAdd);
@@ -67,6 +67,13 @@ export const updateProblemProgress = async (userId: string, problemId: string, p
       solvedAt: serverTimestamp(),
     });
   }
+
+  // 3. Update Global XP (10 XP for questions solved)
+  const globalStatsRef = doc(db, "user_stats", userId);
+  await setDoc(globalStatsRef, { 
+    xp: increment(10),
+    lastActive: serverTimestamp()
+  }, { merge: true });
 };
 
 export const removeProblemProgress = async (userId: string, problemId: string) => {

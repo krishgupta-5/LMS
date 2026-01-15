@@ -3,12 +3,11 @@
 import { useState, useEffect } from "react";
 import YouTube, { YouTubeEvent } from 'react-youtube';
 import { X, ThumbsUp, MessageCircle, ArrowRight, Play } from "lucide-react";
-import Link from "next/link";
-import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
-import { getCourseProgress, markLessonCompleted } from "@/services/progress.service";
+import { getCourseProgress, markLessonCompleted, addMarkedVideoXP } from "@/services/progress.service";
 import { useAuthGuard } from "@/lib/useAuthGuard";
 import LessonActions from "@/components/course/LessonActions";
+import { type ClassValue, type ClassProp } from "tailwindcss-merge";
 
 type LessonPlayerWrapperProps = {
   courseId: string;
@@ -69,7 +68,10 @@ export default function LessonPlayerWrapper({
        }
 
        try {
-         // ✅ FIXED: Call real service with 4 arguments (including title)
+         // Add XP for marking video as watched (20 XP) - ONLY XP REWARD
+         await addMarkedVideoXP(user.uid, lesson.title);
+         
+         // Mark lesson as complete (no XP)
          await markLessonCompleted(user.uid, courseId, lesson.id, lesson.title); 
          console.log("Lesson marked as complete!");
        } catch (err) {

@@ -1,12 +1,12 @@
 import { 
   doc, 
   getDoc, 
+  getDocs,
   setDoc, 
   arrayUnion, 
   serverTimestamp, 
   collection, 
   query, 
-  getDocs,
   orderBy,
   limit,
   increment 
@@ -56,6 +56,102 @@ function calculateStreak(dates: Date[]): number {
   return streak;
 }
 
+// --- XP System Functions ---
+
+// Add XP for video watching (20 XP)
+export async function addVideoWatchXP(userId: string, videoTitle: string = "Video Watch") {
+  const dateKey = new Date().toISOString().split('T')[0];
+  const activityRef = doc(db, "users", userId, "activity_log", dateKey);
+  
+  await setDoc(activityRef, { 
+      count: increment(1),
+      events: arrayUnion({
+          type: "video",
+          title: videoTitle,
+          time: new Date().toISOString()
+      }),
+      timestamp: serverTimestamp() 
+  }, { merge: true });
+
+  const globalStatsRef = doc(db, "user_stats", userId);
+  await setDoc(globalStatsRef, { 
+    xp: increment(20),
+    lastActive: serverTimestamp()
+  }, { merge: true });
+}
+
+// Add XP for marking video (20 XP)
+export async function addMarkedVideoXP(userId: string, videoTitle: string = "Marked Video") {
+  const dateKey = new Date().toISOString().split('T')[0];
+  const activityRef = doc(db, "users", userId, "activity_log", dateKey);
+  
+  await setDoc(activityRef, { 
+      count: increment(1),
+      events: arrayUnion({
+          type: "marked_video",
+          title: videoTitle,
+          time: new Date().toISOString()
+      }),
+      timestamp: serverTimestamp() 
+  }, { merge: true });
+
+  const globalStatsRef = doc(db, "user_stats", userId);
+  await setDoc(globalStatsRef, { 
+    xp: increment(20),
+    lastActive: serverTimestamp()
+  }, { merge: true });
+
+  // Update user stats to ensure displayName is set
+  await getUserStats(userId, { displayName: null, photoURL: null });
+}
+
+// Add XP for hackathon winners
+export async function addHackathonWinnerXP(userId: string, rank: 1 | 2 | 3) {
+  const xpRewards = { 1: 500, 2: 200, 3: 100 };
+  const xp = xpRewards[rank];
+  
+  const dateKey = new Date().toISOString().split('T')[0];
+  const activityRef = doc(db, "users", userId, "activity_log", dateKey);
+  
+  await setDoc(activityRef, { 
+      count: increment(1),
+      events: arrayUnion({
+          type: "hackathon",
+          title: `Hackathon Winner - Rank ${rank}`,
+          time: new Date().toISOString()
+      }),
+      timestamp: serverTimestamp() 
+  }, { merge: true });
+
+  const globalStatsRef = doc(db, "user_stats", userId);
+  await setDoc(globalStatsRef, { 
+    xp: increment(xp),
+    lastActive: serverTimestamp()
+  }, { merge: true });
+}
+
+// Add XP for cohort completion (100 XP)
+export async function addCohortCompletionXP(userId: string, cohortName: string = "Cohort") {
+  const dateKey = new Date().toISOString().split('T')[0];
+  const activityRef = doc(db, "users", userId, "activity_log", dateKey);
+  
+  await setDoc(activityRef, { 
+      count: increment(1),
+      events: arrayUnion({
+          type: "cohort",
+          title: `${cohortName} Completed`,
+          time: new Date().toISOString()
+      }),
+      timestamp: serverTimestamp() 
+  }, { merge: true });
+
+  const globalStatsRef = doc(db, "user_stats", userId);
+  await setDoc(globalStatsRef, { 
+    xp: increment(100),
+    lastActive: serverTimestamp()
+  }, { merge: true });
+}
+
 // --- Main Functions ---
 
 export async function enrollCourse(userId: string, courseId: string, firstLessonId: string) {
@@ -99,15 +195,11 @@ export async function markLessonCompleted(
       timestamp: serverTimestamp() 
   }, { merge: true });
 
-  // 3. Update Global XP
-  const globalStatsRef = doc(db, "user_stats", userId);
-  await setDoc(globalStatsRef, { 
-    xp: increment(50),
-    lastActive: serverTimestamp()
-  }, { merge: true });
+  // 3. Update user stats to ensure displayName is set in leaderboard
+  await getUserStats(userId, { displayName: null, photoURL: null });
 }
 
-// ✅ UPDATED: Accepts optional userData to sync name/photo to Leaderboard
+//  UPDATED: Accepts optional userData to sync name/photo to Leaderboard
 export async function getUserStats(
   userId: string, 
   userData?: { displayName?: string | null; photoURL?: string | null }
@@ -125,7 +217,12 @@ export async function getUserStats(
     }
   });
 
-  // 2. Calculate Streak
+  // 2. Calculate Total Questions Solved
+  const questionsQuery = query(collection(db, "users", userId, "solved_problems"));
+  const questionsSnap = await getDocs(questionsQuery);
+  const totalQuestionsSolved = questionsSnap.size;
+
+  // 3. Calculate Streak
   const activityQuery = query(collection(db, "users", userId, "activity_log"));
   const activitySnap = await getDocs(activityQuery);
   const activityDates = activitySnap.docs
@@ -134,12 +231,14 @@ export async function getUserStats(
   
   const streak = calculateStreak(activityDates);
 
-  // 3. Calculate Stats
-  const xp = totalLessons * 50;
+  // 4. Calculate Stats (XP from lessons + questions)
+  const lessonXP = totalLessons * 20; // 20 XP per lesson
+  const questionXP = totalQuestionsSolved * 10; // 10 XP per question
+  const xp = lessonXP + questionXP;
   const rank = Math.max(1, 10000 - Math.floor(xp / 10)); 
 
-  // 4. ✅ SYNC TO GLOBAL LEADERBOARD
-  // This ensures the user appears in the "Top Contributors" list with their Name & Photo
+  // 5.  SYNC TO GLOBAL LEADERBOARD
+  // This ensures that user appears in the "Top Contributors" list with their Name & Photo
   try {
     const globalStatsRef = doc(db, "user_stats", userId);
     
@@ -149,7 +248,7 @@ export async function getUserStats(
         lastActive: serverTimestamp()
     };
 
-    // Only update name/photo if provided (prevents overwriting with nulls)
+    // Always update displayName and photoURL if provided
     if (userData?.displayName) updateData.displayName = userData.displayName;
     if (userData?.photoURL) updateData.photoURL = userData.photoURL;
 
@@ -181,8 +280,11 @@ export const getGlobalLeaderboard = async (): Promise<LeaderboardEntry[]> => {
     
     const snapshot = await getDocs(q);
     
+    console.log("Leaderboard snapshot docs:", snapshot.docs.map(doc => ({ id: doc.id, data: doc.data() })));
+    
     return snapshot.docs.map((doc, index) => {
       const data = doc.data();
+      console.log(`User ${doc.id} data:`, data);
       return {
         userId: doc.id,
         displayName: data.displayName || "Anonymous User",
