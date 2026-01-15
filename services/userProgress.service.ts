@@ -79,6 +79,13 @@ export const updateProblemProgress = async (userId: string, problemId: string, p
 export const removeProblemProgress = async (userId: string, problemId: string) => {
   const docRef = doc(db, "users", userId, "progress", problemId);
   await deleteDoc(docRef);
+  
+  // Deduct 10 XP from global stats when problem is unmarked
+  const globalStatsRef = doc(db, "user_stats", userId);
+  await setDoc(globalStatsRef, { 
+    xp: increment(-10),
+    lastActive: serverTimestamp()
+  }, { merge: true });
 };
 
 export const subscribeToProgress = (userId: string, callback: (data: Record<string, ProgressRecord>) => void) => {

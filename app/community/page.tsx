@@ -31,7 +31,7 @@ export default function CommunityPage() {
         setEvents(eventSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
 
         // 3. Fetch Leaderboard
-        const usersQuery = query(collection(db, "users"), orderBy("stats.xp", "desc"), limit(10));
+        const usersQuery = query(collection(db, "user_stats"), orderBy("xp", "desc"), limit(10));
         const userSnap = await getDocs(usersQuery);
         
         const users = userSnap.docs.map((doc, index) => {
@@ -39,7 +39,7 @@ export default function CommunityPage() {
             return {
                 rank: index + 1,
                 displayName: data.displayName || "Anonymous User",
-                xp: data.stats?.xp || data.xp || 0
+                xp: data.xp || 0
             };
         });
         setLeaderboard(users);
