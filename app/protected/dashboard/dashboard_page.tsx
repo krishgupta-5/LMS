@@ -64,7 +64,10 @@ export default function DashboardPage() {
 
     const fetchData = async () => {
       try {
-        const userStats = await getUserStats(user.uid);
+        const userStats = await getUserStats(user.uid, user);
+        console.log("User object passed to getUserStats:", user);
+        console.log("User displayName:", user?.displayName);
+        console.log("User email:", user?.email);
         setStats(userStats);
 
         const dsaProgress = await getCourseProgress(user.uid, "dsa");

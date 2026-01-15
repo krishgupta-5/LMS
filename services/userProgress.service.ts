@@ -49,10 +49,10 @@ export const updateProblemProgress = async (
       timestamp: serverTimestamp() 
   }, { merge: true });
 
-  // 3. ✅ UPDATE GLOBAL XP (+20 XP for questions)
+  // 3. Update Global XP (10 XP for questions solved)
   const globalStatsRef = doc(db, "user_stats", userId);
   await setDoc(globalStatsRef, { 
-    xp: increment(20),
+    xp: increment(10),
     lastActive: serverTimestamp()
   }, { merge: true });
 };

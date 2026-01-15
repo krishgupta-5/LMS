@@ -8,6 +8,9 @@ export const dynamic = "force-dynamic";
 
 export default async function CommunityPage() {
   const leaderboard = await getGlobalLeaderboard();
+  
+  console.log("Leaderboard data received:", leaderboard);
+  console.log("First user data:", leaderboard[0]);
 
   return (
     <AppShell>
