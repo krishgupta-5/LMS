@@ -4,10 +4,10 @@ import { useState, useEffect } from "react";
 import YouTube, { YouTubeEvent } from 'react-youtube';
 import { X, ThumbsUp, MessageCircle, ArrowRight, Play } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { getCourseProgress, markLessonCompleted, addMarkedVideoXP } from "@/services/progress.service";
 import { useAuthGuard } from "@/lib/useAuthGuard";
 import LessonActions from "@/components/course/LessonActions";
-import { type ClassValue, type ClassProp } from "tailwindcss-merge";
 
 type LessonPlayerWrapperProps = {
   courseId: string;
