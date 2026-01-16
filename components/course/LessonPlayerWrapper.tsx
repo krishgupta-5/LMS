@@ -5,7 +5,7 @@ import YouTube, { YouTubeEvent } from 'react-youtube';
 import { X, ThumbsUp, MessageCircle, ArrowRight, Play } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getCourseProgress, markLessonCompleted, addMarkedVideoXP } from "@/services/progress.service";
+import { getCourseProgress, markLessonCompleted, addMarkedVideoXP, updateLastAccessedLesson } from "@/services/progress.service";
 import { useAuthGuard } from "@/lib/useAuthGuard";
 import LessonActions from "@/components/course/LessonActions";
 
@@ -56,6 +56,18 @@ export default function LessonPlayerWrapper({
   const orphanLessons = sortedLessons.filter(l => !l.moduleId);
 
   // --- HANDLERS ---
+
+  const handleVideoStart = async () => {
+    if (user && courseId && lesson.id) {
+      try {
+        // Update last accessed lesson when user starts watching
+        await updateLastAccessedLesson(user.uid, courseId, lesson.id);
+        console.log("Updated last accessed lesson:", lesson.id);
+      } catch (err) {
+        console.error("Failed to update last accessed lesson", err);
+      }
+    }
+  };
 
   const handleVideoEnded = async (event: YouTubeEvent) => {
     setIsVideoCompleted(true);
@@ -230,6 +242,7 @@ export default function LessonPlayerWrapper({
                                rel: 0,
                            },
                        }}
+                       onPlay={handleVideoStart}
                        onEnd={handleVideoEnded}
                    />
                ) : (

@@ -35,11 +35,19 @@ export default function CourseDetailActions({
 
     setLoading(true);
     try {
-      // 2. Logic: If they already have progress, resume. If not, enroll them.
-      const targetLesson = progress?.lastAccessedLesson || firstLessonId;
+      // 2. Logic: If they have completed lessons, resume from last accessed. If no completed lessons, go to first lesson.
+      let targetLesson: string;
+      
+      if (progress && progress.completedLessons && progress.completedLessons.length > 0) {
+        // Existing user with progress - go to last accessed lesson
+        targetLesson = progress.lastAccessedLesson || firstLessonId;
+      } else {
+        // New user or user with no completed lessons - go to first lesson
+        targetLesson = firstLessonId;
+      }
       
       if (!progress) {
-        // Create the enrollment record in Firestore
+        // Create the enrollment record in Firestore for new users
         await enrollCourse(user.uid, courseId, targetLesson);
       }
       

@@ -6,9 +6,10 @@ import Button from "@/components/ui/Button";
 import AppShell from "@/components/ui/AppShell";
 import Footer from "@/components/layout/Footer";
 import { useEffect, useState, useMemo, useRef } from "react";
-import { getCourseProgress, getUserStats } from "@/services/progress.service";
+import { getCourseProgress } from "@/services/progress.service";
 import { getCourseById } from "@/services/courses.service";
 import { listPublishedLessonsByCourseId } from "@/services/lessons.service";
+import { getUserXPDirect, getUserStats } from "@/services/users.service";
 import Link from "next/link";
 import { collection, getDocs, query, orderBy, limit, doc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -64,11 +65,22 @@ export default function DashboardPage() {
 
     const fetchData = async () => {
       try {
-        const userStats = await getUserStats(user.uid, user);
+        // Get XP directly without recalculation
+        const userXP = await getUserXPDirect(user.uid);
+        // Get other stats normally
+        const otherStats = await getUserStats(user.uid, user);
+        
         console.log("User object passed to getUserStats:", user);
         console.log("User displayName:", user?.displayName);
         console.log("User email:", user?.email);
-        setStats(userStats);
+        console.log("User XP (direct):", userXP);
+        
+        // Combine direct XP with other stats
+        setStats({
+          xp: userXP,
+          streak: otherStats.streak,
+          rank: otherStats.rank
+        });
 
         const dsaProgress = await getCourseProgress(user.uid, "dsa");
         const dsaDetails = await getCourseById("dsa");
@@ -107,6 +119,11 @@ export default function DashboardPage() {
     };
 
     fetchData();
+
+    // Set up real-time XP updates
+    const interval = setInterval(fetchData, 30000); // Refresh every 30 seconds
+
+    return () => clearInterval(interval);
   }, [user]);
 
   // --- HEATMAP CALCULATION ---

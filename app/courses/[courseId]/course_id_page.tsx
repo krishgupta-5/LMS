@@ -134,9 +134,16 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
     : DSA_RESOURCES;
 
   let firstLessonId: string | null = null;
-  if (lessons.length > 0) {
-    const sorted = [...lessons].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-    firstLessonId = sorted[0].id;
+  if (lessons.length > 0 && modules.length > 0) {
+    // Sort lessons by module order first, then lesson order within each module
+    const moduleOrderMap = new Map(modules.map((m: any) => [m.id, m.order ?? 999]));
+    const sortedLessons = [...lessons].sort((a: any, b: any) => {
+      const modOrderA = moduleOrderMap.get(a.moduleId ?? "") ?? 999;
+      const modOrderB = moduleOrderMap.get(b.moduleId ?? "") ?? 999;
+      if (modOrderA !== modOrderB) return modOrderA - modOrderB;
+      return (a.order ?? 0) - (b.order ?? 0);
+    });
+    firstLessonId = sortedLessons[0].id;
   }
 
   // ✅ CALCULATE TOTAL DURATION
