@@ -1,29 +1,48 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import AppShell from "@/components/ui/AppShell";
 import Container from "@/components/ui/Container";
 import Footer from "@/components/layout/Footer";
 import { Trophy, Crown, Medal, Star, Timer } from "lucide-react";
-
-// --- MOCK DATA ---
-const LEADERBOARD_DATA = [
-  { rank: 1, teamName: "Code Mavericks", project: "Decentralized Lending", points: 98, avatar: "🦁" },
-  { rank: 2, teamName: "Pixel Pioneers", project: "AI Resume Builder", points: 95, avatar: "🚀" },
-  { rank: 3, teamName: "Bug Bashers", project: "Real-time Collab Tool", points: 92, avatar: "🐞" },
-  { rank: 4, teamName: "Null Pointers", project: "E-Commerce Microservices", points: 88, avatar: "💾" },
-  { rank: 5, teamName: "Git Push Force", project: "Healthcare CRM", points: 85, avatar: "🏥" },
-  { rank: 6, teamName: "CSS Surgeons", project: "3D Portfolio Generator", points: 82, avatar: "🎨" },
-  { rank: 7, teamName: "Backend Boys", project: "Custom Database Engine", points: 80, avatar: "⚙️" },
-  { rank: 8, teamName: "Script Kiddies", project: "Discord Bot for Schools", points: 78, avatar: "🤖" },
-];
+import { getGlobalLeaderboard } from "@/services/progress.service";
 
 export default function LeaderboardPage() {
+  const [leaderboardData, setLeaderboardData] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  
   // Toggle this to TRUE to simulate the "Results Announced" state
-  const [resultsLive, setResultsLive] = useState(false);
+  const [resultsLive, setResultsLive] = useState(true);
+
+  useEffect(() => {
+    const fetchLeaderboard = async () => {
+      try {
+        const data = await getGlobalLeaderboard();
+        setLeaderboardData(data);
+      } catch (error) {
+        console.error("Failed to fetch leaderboard:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchLeaderboard();
+  }, []);
 
   // Helper class to blur data if results aren't live yet
   const blurClass = resultsLive ? "" : "blur-[8px] select-none opacity-50 grayscale transition-all duration-700";
+
+  if (loading) {
+    return (
+      <AppShell>
+        <Container className="pt-8 sm:pt-16 pb-20">
+          <div className="flex items-center justify-center min-h-[400px]">
+            <div className="text-zinc-400">Loading leaderboard...</div>
+          </div>
+        </Container>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell>
@@ -82,7 +101,7 @@ export default function LeaderboardPage() {
             <div className="order-2 md:order-1 relative group">
                 <div className="bg-[#09090b] border border-zinc-800 rounded-3xl p-6 text-center relative overflow-hidden transition-all hover:border-zinc-600">
                     <div className="absolute top-0 inset-x-0 h-1 bg-zinc-500"></div>
-                    <div className="text-6xl mb-6 mt-2 grayscale opacity-80">{LEADERBOARD_DATA[1].avatar}</div>
+                    <div className="text-6xl mb-6 mt-2 grayscale opacity-80">{leaderboardData[1]?.photoURL ? <img src={leaderboardData[1].photoURL} className="w-16 h-16 rounded-full" /> : '🥈'}</div>
                     
                     <div className="inline-block mb-3">
                         <span className="flex items-center gap-1 text-xs font-black text-zinc-400 uppercase tracking-widest border border-zinc-700 px-2 py-1 rounded bg-zinc-900">
@@ -90,11 +109,11 @@ export default function LeaderboardPage() {
                         </span>
                     </div>
                     
-                    <h3 className={`text-2xl font-black text-white italic uppercase mb-1 ${blurClass}`}>{LEADERBOARD_DATA[1].teamName}</h3>
-                    <p className={`text-xs text-zinc-500 font-bold uppercase tracking-wide mb-6 ${blurClass}`}>{LEADERBOARD_DATA[1].project}</p>
+                    <h3 className={`text-2xl font-black text-white italic uppercase mb-1 ${blurClass}`}>{leaderboardData[1]?.displayName || 'Anonymous'}</h3>
+                    <p className={`text-xs text-zinc-500 font-bold uppercase tracking-wide mb-6 ${blurClass}`}>XP: {leaderboardData[1]?.xp || 0}</p>
                     
                     <div className={`inline-block bg-zinc-800 rounded-xl px-4 py-2 border border-zinc-700 ${blurClass}`}>
-                        <span className="text-2xl font-black text-white">{LEADERBOARD_DATA[1].points}</span>
+                        <span className="text-2xl font-black text-white">{leaderboardData[1]?.xp || 0}</span>
                         <span className="text-[10px] text-zinc-500 font-bold uppercase ml-1">PTS</span>
                     </div>
                 </div>
@@ -109,7 +128,7 @@ export default function LeaderboardPage() {
                     </div>
                     <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-yellow-600 via-yellow-400 to-yellow-600"></div>
                     
-                    <div className="text-7xl mb-6 mt-6 opacity-100">{LEADERBOARD_DATA[0].avatar}</div>
+                    <div className="text-7xl mb-6 mt-6 opacity-100">{leaderboardData[0]?.photoURL ? <img src={leaderboardData[0].photoURL} className="w-20 h-20 rounded-full" /> : '🏆'}</div>
                     
                     <div className="inline-block mb-4">
                         <span className="text-xs font-black text-yellow-500 uppercase tracking-widest bg-yellow-500/10 border border-yellow-500/30 px-3 py-1 rounded-full">
@@ -117,11 +136,11 @@ export default function LeaderboardPage() {
                         </span>
                     </div>
                     
-                    <h3 className={`text-3xl font-black text-white italic uppercase mb-1 ${blurClass}`}>{LEADERBOARD_DATA[0].teamName}</h3>
-                    <p className={`text-xs text-yellow-500/60 font-bold uppercase tracking-wide mb-8 ${blurClass}`}>{LEADERBOARD_DATA[0].project}</p>
+                    <h3 className={`text-3xl font-black text-white italic uppercase mb-1 ${blurClass}`}>{leaderboardData[0]?.displayName || 'Champion'}</h3>
+                    <p className={`text-xs text-yellow-500/60 font-bold uppercase tracking-wide mb-8 ${blurClass}`}>XP: {leaderboardData[0]?.xp || 0}</p>
                     
                     <div className={`inline-block bg-yellow-500 text-black rounded-xl px-6 py-2 shadow-lg shadow-yellow-500/20 ${blurClass}`}>
-                        <span className="text-4xl font-black italic">{LEADERBOARD_DATA[0].points}</span>
+                        <span className="text-4xl font-black italic">{leaderboardData[0]?.xp || 0}</span>
                         <span className="text-xs font-black uppercase ml-1">PTS</span>
                     </div>
                 </div>
@@ -131,7 +150,7 @@ export default function LeaderboardPage() {
             <div className="order-3 relative group">
                 <div className="bg-[#09090b] border border-zinc-800 rounded-3xl p-6 text-center relative overflow-hidden transition-all hover:border-zinc-600">
                     <div className="absolute top-0 inset-x-0 h-1 bg-orange-700"></div>
-                    <div className="text-6xl mb-6 mt-2 grayscale opacity-80">{LEADERBOARD_DATA[2].avatar}</div>
+                    <div className="text-6xl mb-6 mt-2 grayscale opacity-80">{leaderboardData[2]?.photoURL ? <img src={leaderboardData[2].photoURL} className="w-16 h-16 rounded-full" /> : '🥉'}</div>
                     
                     <div className="inline-block mb-3">
                         <span className="flex items-center gap-1 text-xs font-black text-orange-700 uppercase tracking-widest border border-orange-900/30 px-2 py-1 rounded bg-orange-950/10">
@@ -139,11 +158,11 @@ export default function LeaderboardPage() {
                         </span>
                     </div>
                     
-                    <h3 className={`text-2xl font-black text-white italic uppercase mb-1 ${blurClass}`}>{LEADERBOARD_DATA[2].teamName}</h3>
-                    <p className={`text-xs text-zinc-500 font-bold uppercase tracking-wide mb-6 ${blurClass}`}>{LEADERBOARD_DATA[2].project}</p>
+                    <h3 className={`text-2xl font-black text-white italic uppercase mb-1 ${blurClass}`}>{leaderboardData[2]?.displayName || 'Anonymous'}</h3>
+                    <p className={`text-xs text-zinc-500 font-bold uppercase tracking-wide mb-6 ${blurClass}`}>XP: {leaderboardData[2]?.xp || 0}</p>
                     
                     <div className={`inline-block bg-zinc-800 rounded-xl px-4 py-2 border border-zinc-700 ${blurClass}`}>
-                        <span className="text-2xl font-black text-white">{LEADERBOARD_DATA[2].points}</span>
+                        <span className="text-2xl font-black text-white">{leaderboardData[2]?.xp || 0}</span>
                         <span className="text-[10px] text-zinc-500 font-bold uppercase ml-1">PTS</span>
                     </div>
                 </div>
@@ -154,30 +173,30 @@ export default function LeaderboardPage() {
         <div className="max-w-4xl mx-auto rounded-2xl border border-zinc-800 bg-[#09090b] overflow-hidden relative z-10 shadow-2xl">
             <div className="grid grid-cols-12 gap-4 p-4 border-b border-zinc-800 bg-zinc-900/50 text-[10px] font-black text-zinc-500 uppercase tracking-widest">
                 <div className="col-span-2 text-center">Rank</div>
-                <div className="col-span-5">Team Details</div>
-                <div className="col-span-3">Project</div>
-                <div className="col-span-2 text-right">Points</div>
+                <div className="col-span-5">Contributors</div>
+                <div className="col-span-3">Level</div>
+                <div className="col-span-2 text-right">XP</div>
             </div>
 
             <div className="divide-y divide-zinc-800/50">
-                {LEADERBOARD_DATA.slice(3).map((team) => (
-                    <div key={team.rank} className="grid grid-cols-12 gap-4 p-4 items-center hover:bg-white/[0.02] transition-colors group">
+                {leaderboardData.slice(3).map((user: any) => (
+                    <div key={user.userId} className="grid grid-cols-12 gap-4 p-4 items-center hover:bg-white/[0.02] transition-colors group">
                         <div className="col-span-2 text-center font-black text-xl text-zinc-700 group-hover:text-yellow-500 transition-colors italic">
-                            #{team.rank}
+                            #{user.rank}
                         </div>
                         <div className="col-span-5 flex items-center gap-4">
                             <div className="h-10 w-10 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-lg">
-                                {team.avatar}
+                                {user.photoURL ? <img src={user.photoURL} className="w-full h-full rounded-full object-cover" /> : '👤'}
                             </div>
                             <span className={`font-bold text-white text-sm uppercase tracking-wide ${blurClass}`}>
-                                {team.teamName}
+                                {user.displayName || 'Anonymous User'}
                             </span>
                         </div>
                         <div className={`col-span-3 text-xs font-bold text-zinc-500 uppercase tracking-wider ${blurClass}`}>
-                            {team.project}
+                            {Math.floor((user.xp || 0) / 100) + 1}
                         </div>
                         <div className={`col-span-2 text-right font-black text-white text-lg ${blurClass}`}>
-                            {team.points} <span className="text-[10px] text-zinc-600 font-bold">PTS</span>
+                            {user.xp || 0} <span className="text-[10px] text-zinc-600 font-bold">XP</span>
                         </div>
                     </div>
                 ))}

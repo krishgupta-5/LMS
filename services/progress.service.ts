@@ -58,7 +58,7 @@ function calculateStreak(dates: Date[]): number {
 
 // --- XP System Functions ---
 
-// Add XP for video watching (20 XP)
+// Add XP for video watching (20 XP) - INCREMENTS COMMON XP
 export async function addVideoWatchXP(userId: string, videoTitle: string = "Video Watch") {
   const dateKey = new Date().toISOString().split('T')[0];
   const activityRef = doc(db, "users", userId, "activity_log", dateKey);
@@ -73,14 +73,14 @@ export async function addVideoWatchXP(userId: string, videoTitle: string = "Vide
       timestamp: serverTimestamp() 
   }, { merge: true });
 
-  const globalStatsRef = doc(db, "user_stats", userId);
-  await setDoc(globalStatsRef, { 
-    xp: increment(20),
+  const userStatsRef = doc(db, "user_stats", userId);
+  await setDoc(userStatsRef, { 
+    xp: increment(20), // Increment common XP
     lastActive: serverTimestamp()
   }, { merge: true });
 }
 
-// Add XP for marking video (20 XP)
+// Add XP for marking video (20 XP) - INCREMENTS COMMON XP
 export async function addMarkedVideoXP(userId: string, videoTitle: string = "Marked Video") {
   const dateKey = new Date().toISOString().split('T')[0];
   const activityRef = doc(db, "users", userId, "activity_log", dateKey);
@@ -95,9 +95,9 @@ export async function addMarkedVideoXP(userId: string, videoTitle: string = "Mar
       timestamp: serverTimestamp() 
   }, { merge: true });
 
-  const globalStatsRef = doc(db, "user_stats", userId);
-  await setDoc(globalStatsRef, { 
-    xp: increment(20),
+  const userStatsRef = doc(db, "user_stats", userId);
+  await setDoc(userStatsRef, { 
+    xp: increment(20), // Increment common XP
     lastActive: serverTimestamp()
   }, { merge: true });
 
@@ -105,7 +105,7 @@ export async function addMarkedVideoXP(userId: string, videoTitle: string = "Mar
   await getUserStats(userId, { displayName: null, photoURL: null });
 }
 
-// Add XP for hackathon winners
+// Add XP for hackathon winners - INCREMENTS COMMON XP
 export async function addHackathonWinnerXP(userId: string, rank: 1 | 2 | 3) {
   const xpRewards = { 1: 500, 2: 200, 3: 100 };
   const xp = xpRewards[rank];
@@ -123,14 +123,14 @@ export async function addHackathonWinnerXP(userId: string, rank: 1 | 2 | 3) {
       timestamp: serverTimestamp() 
   }, { merge: true });
 
-  const globalStatsRef = doc(db, "user_stats", userId);
-  await setDoc(globalStatsRef, { 
-    xp: increment(xp),
+  const userStatsRef = doc(db, "user_stats", userId);
+  await setDoc(userStatsRef, { 
+    xp: increment(xp), // Increment common XP
     lastActive: serverTimestamp()
   }, { merge: true });
 }
 
-// Add XP for cohort completion (100 XP)
+// Add XP for cohort completion (100 XP) - INCREMENTS COMMON XP
 export async function addCohortCompletionXP(userId: string, cohortName: string = "Cohort") {
   const dateKey = new Date().toISOString().split('T')[0];
   const activityRef = doc(db, "users", userId, "activity_log", dateKey);
@@ -145,9 +145,9 @@ export async function addCohortCompletionXP(userId: string, cohortName: string =
       timestamp: serverTimestamp() 
   }, { merge: true });
 
-  const globalStatsRef = doc(db, "user_stats", userId);
-  await setDoc(globalStatsRef, { 
-    xp: increment(100),
+  const userStatsRef = doc(db, "user_stats", userId);
+  await setDoc(userStatsRef, { 
+    xp: increment(100), // Increment common XP
     lastActive: serverTimestamp()
   }, { merge: true });
 }
@@ -231,19 +231,28 @@ export async function getUserStats(
   
   const streak = calculateStreak(activityDates);
 
-  // 4. Calculate Stats (XP from lessons + questions)
+  // 4. Calculate Stats (XP from lessons + questions) - COMMON XP SYSTEM
   const lessonXP = totalLessons * 20; // 20 XP per lesson
   const questionXP = totalQuestionsSolved * 10; // 10 XP per question
-  const xp = lessonXP + questionXP;
-  const rank = Math.max(1, 10000 - Math.floor(xp / 10)); 
+  const calculatedXP = lessonXP + questionXP;
+  const rank = Math.max(1, 10000 - Math.floor(calculatedXP / 10)); 
+
+  // Get current XP from database
+  let currentXP = 0;
 
   // 5.  SYNC TO GLOBAL LEADERBOARD
-  // This ensures that user appears in the "Top Contributors" list with their Name & Photo
+  // This ensures that user appears in "Top Contributors" list with their Name & Photo
   try {
     const globalStatsRef = doc(db, "user_stats", userId);
+    const currentStatsSnap = await getDoc(globalStatsRef);
+    
+    if (currentStatsSnap.exists()) {
+      const data = currentStatsSnap.data();
+      currentXP = data.xp || 0;
+    }
     
     const updateData: any = { 
-        xp: xp,
+        xp: currentXP, // Keep current XP as is
         streak: streak,
         lastActive: serverTimestamp()
     };
@@ -259,11 +268,19 @@ export async function getUserStats(
   }
 
   return {
-    xp,
+    xp: currentXP,
     streak,
     rank,
     completedLessonsCount: totalLessons
   };
+}
+
+export async function updateLastAccessedLesson(userId: string, courseId: string, lessonId: string) {
+  const ref = doc(db, "users", userId, "progress", courseId);
+  await setDoc(ref, {
+    lastAccessedLesson: lessonId,
+    updatedAt: serverTimestamp(),
+  }, { merge: true });
 }
 
 export async function getCourseProgress(userId: string, courseId: string) {
