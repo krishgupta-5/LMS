@@ -4,7 +4,6 @@ import React, { useRef, useState, useMemo, useEffect } from "react";
 import { motion, useInView, AnimatePresence, Variants } from "framer-motion";
 import Link from "next/link";
 import Footer from "@/components/layout/Footer";
-import Navbar from "@/components/layout/Navbar"; // Ensure Navbar is imported
 import { Calendar, Clock, Zap, BookOpen, Filter } from "lucide-react";
 import { getAllCourses } from "@/services/admin.service"; // ✅ IMPORTED SERVICE
 
@@ -128,11 +127,6 @@ export default function CohortPageUI({ courses }: { courses?: any[] }) {
   return (
     <div className="min-h-screen bg-[#09090b] text-white font-sans selection:bg-red-500/30 flex flex-col">
       
-      {/* Navbar */}
-      <div className="relative z-50 border-b border-zinc-800 bg-[#09090b]/80 backdrop-blur-md sticky top-0">
-        <Navbar />
-      </div>
-
       {/* Background Effect */}
       <div className="fixed top-[-20%] left-1/2 -translate-x-1/2 h-[600px] w-[1000px] bg-red-600/10 blur-[150px] rounded-full pointer-events-none -z-10" />
 
