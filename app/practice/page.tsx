@@ -1,6 +1,3 @@
-import AppShell from "@/components/ui/AppShell";
-import Container from "@/components/ui/Container";
-import Footer from "@/components/layout/Footer"; // ✅ Import Footer
 import PracticeClient from "./PracticeClient";
 import { getQuestions } from "@/services/questions.service";
 
@@ -35,17 +32,6 @@ export default async function PracticePage() {
   }));
 
   return (
-    <AppShell>
-      {/* BACKGROUND GLOWS */}
-      <div className="fixed top-0 left-0 right-0 h-full bg-[#02040a] -z-50" />
-      <div className="fixed top-[-20%] left-1/2 -translate-x-1/2 h-[600px] w-[800px] bg-blue-600/10 blur-[150px] -z-40 pointer-events-none" />
-
-      <Container className="pt-2 sm:pt-4 pb-20">
-        <PracticeClient initialProblems={problems} />
-      </Container>
-      
-      {/* ✅ Footer Added Here */}
-      <Footer />
-    </AppShell>
+    <PracticeClient initialProblems={problems} />
   );
 }

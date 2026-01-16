@@ -11,7 +11,7 @@ import {
 } from "@/services/userProgress.service";
 import { 
   Brain, List, Search, CheckCircle, 
-  ChevronDown, ChevronRight, ArrowRight, Zap, Star, Edit3 
+  ChevronDown, ChevronRight, ArrowRight, Zap, Star 
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -39,7 +39,7 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
   // Sheet View State
   const [expandedPatterns, setExpandedPatterns] = useState<string[]>([]); 
 
-  // ✅ FIX: Deduplicate problems to prevent "duplicate key" error
+  // ✅ Deduplicate problems
   const uniqueProblems = useMemo(() => {
     const seen = new Set();
     return (initialProblems || []).filter(problem => {
@@ -84,7 +84,7 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
       await updateProblemProgress(user.uid, problemId, problemTitle);
   };
 
-  // --- DATA PROCESSING (Using uniqueProblems instead of initialProblems) ---
+  // --- DATA PROCESSING ---
   const groupedProblems = useMemo(() => {
     const filtered = uniqueProblems.filter((problem) => {
       const isSolved = !!progress[problem.id];
@@ -122,20 +122,25 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
   const progressPercent = uniqueProblems.length > 0 ? Math.round((totalSolved / uniqueProblems.length) * 100) : 0;
 
   return (
-    <div className="w-full min-h-screen text-white font-sans overflow-x-hidden relative bg-black flex flex-col">
+    <div className="min-h-screen text-white font-sans relative overflow-x-hidden bg-[#000000]">
         
-        {/* --- GLOBAL BACKGROUNDS --- */}
-        <div className="fixed top-[-10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-red-600/10 blur-[120px] rounded-full pointer-events-none z-0" />
+        {/* --- BACKGROUND GRID --- */}
+        <div className="fixed inset-0 z-0 pointer-events-none opacity-20" 
+             style={{ 
+                 backgroundImage: `linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)`, 
+                 backgroundSize: '40px 40px' 
+             }} 
+        />
+        <div className="fixed top-[-10%] left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-white/5 blur-[120px] rounded-full pointer-events-none z-0" />
 
-        {/* --- HERO SECTION (FULL WIDTH) --- */}
-        <div className="relative w-full border-b border-zinc-800 bg-[#09090b] pt-16 pb-12 overflow-hidden z-10">
-            <div className="absolute inset-0 opacity-10 pointer-events-none" 
-                style={{ backgroundImage: `linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)`, backgroundSize: '30px 30px' }} 
-            />
-            <div className="relative z-10 max-w-7xl mx-auto px-4 flex flex-col items-center text-center">
-                <div className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-950/30 px-4 py-1.5 text-[10px] font-bold text-red-500 uppercase tracking-widest backdrop-blur-md shadow-[0_0_15px_-5px_rgba(220,38,38,0.5)] mb-8">
+        {/* --- HERO SECTION --- */}
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 pb-32">
+            
+            {/* --- HERO CONTENT --- */}
+            <div className="flex flex-col items-center text-center pt-16 mb-16">
+                <div className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-950/30 px-4 py-1.5 text-[10px] font-bold text-red-500 uppercase tracking-widest backdrop-blur-md shadow-[0_0_15px_-5px_rgba(220,38,38,0.5)] mb-6">
                     <Zap className="w-3 h-3 fill-current" />
-                    BABUA PRACTICE SYSTEM • PATTERN-WISE LEARNING
+                    DSA Mastery Sheet
                 </div>
                 <h1 className="text-6xl sm:text-8xl md:text-9xl font-black italic tracking-tighter uppercase leading-[0.85] mb-10 drop-shadow-2xl">
                     PRACTICE <br />
@@ -163,21 +168,17 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
                     </div>
                 </div>
             </div>
-        </div>
 
-        {/* --- MAIN CONTENT --- */}
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 py-12 flex-grow">
-            
-            {/* CONTROLS */}
+            {/* --- CONTROLS SECTION --- */}
             <div className="sticky top-4 z-40 mb-12">
-                <div className="bg-[#09090b]/90 backdrop-blur-xl border border-white/10 p-2 rounded-xl flex flex-col md:flex-row justify-between items-center gap-4 shadow-2xl">
-                    <div className="flex gap-2">
+                <div className="bg-[#09090b]/90 backdrop-blur-xl border border-zinc-800 p-3 rounded-2xl flex flex-col lg:flex-row justify-between items-center gap-6 shadow-2xl">
+                    <div className="flex gap-3">
                         <button 
                             onClick={() => setViewMode("sheet")}
-                            className={`px-8 py-3 font-black uppercase italic tracking-wider text-sm transform -skew-x-12 transition-all border border-transparent ${
+                            className={`px-8 py-3 font-black uppercase italic tracking-wider text-sm transform -skew-x-12 transition-all border ${
                                 viewMode === "sheet" 
-                                ? "bg-red-600 text-white shadow-[0_0_15px_rgba(220,38,38,0.4)] border-red-500" 
-                                : "bg-zinc-900 text-zinc-500 hover:text-white hover:border-zinc-700"
+                                ? "bg-red-600 text-white shadow-[0_0_20px_rgba(220,38,38,0.4)] border-red-500" 
+                                : "bg-zinc-900 text-zinc-500 hover:text-white border-zinc-800 hover:border-zinc-700"
                             }`}
                         >
                             <div className="transform skew-x-12 flex items-center gap-2">
@@ -186,10 +187,10 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
                         </button>
                         <button 
                             onClick={() => setViewMode("revision")}
-                            className={`px-8 py-3 font-black uppercase italic tracking-wider text-sm transform -skew-x-12 transition-all border border-transparent ${
+                            className={`px-8 py-3 font-black uppercase italic tracking-wider text-sm transform -skew-x-12 transition-all border ${
                                 viewMode === "revision" 
-                                ? "bg-white text-black shadow-[0_0_15px_rgba(255,255,255,0.2)]" 
-                                : "bg-zinc-900 text-zinc-500 hover:text-white hover:border-zinc-700"
+                                ? "bg-white text-black shadow-[0_0_20px_rgba(255,255,255,0.2)] border-white" 
+                                : "bg-zinc-900 text-zinc-500 hover:text-white border-zinc-800 hover:border-zinc-700"
                             }`}
                         >
                             <div className="transform skew-x-12 flex items-center gap-2">
@@ -199,15 +200,32 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
                     </div>
 
                     {viewMode === "sheet" && (
-                        <div className="flex flex-1 w-full md:w-auto items-center gap-3 justify-end">
-                            <div className="relative w-full md:w-64">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                        <div className="flex flex-col md:flex-row items-center gap-4 w-full lg:w-auto justify-end">
+                            <div className="flex gap-1 bg-black/40 p-1 rounded-xl border border-zinc-800">
+                                {["All", "Solved", "Unsolved"].map((tab) => (
+                                    <button 
+                                        key={tab} 
+                                        onClick={() => setActiveTab(tab as any)} 
+                                        className={`px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${
+                                            activeTab === tab 
+                                                ? "bg-zinc-800 text-white border border-zinc-600 shadow-md" 
+                                                : "text-zinc-500 hover:text-zinc-300"
+                                        }`}
+                                    >
+                                        {tab}
+                                    </button>
+                                ))}
+                            </div>
+                            
+                            {/* Search Bar */}
+                            <div className="relative w-full md:w-72 group">
+                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-red-500 transition-colors" />
                                 <input 
                                     type="text" 
-                                    placeholder="SEARCH..." 
+                                    placeholder="SEARCH PROBLEMS..." 
                                     value={searchQuery} 
                                     onChange={(e) => setSearchQuery(e.target.value)} 
-                                    className="w-full bg-black border border-zinc-800 rounded-lg py-2 pl-10 pr-4 text-xs font-bold text-white focus:outline-none focus:border-red-500/50 transition-all uppercase placeholder:text-zinc-700" 
+                                    className="w-full bg-black border border-zinc-800 rounded-xl h-11 pl-11 pr-4 text-xs font-bold text-white focus:outline-none focus:border-red-500/50 transition-all uppercase placeholder:text-zinc-700" 
                                 />
                             </div>
                         </div>
@@ -241,8 +259,15 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
                                     {revisionProblems.map((problem) => {
                                         const record = progress[problem.id];
                                         const stage = record.revisionStage || 0;
-                                        const isDue = record.nextReviewAt ? new Date(record.nextReviewAt) <= new Date() : true;
-                                        const nextDate = record.nextReviewAt ? new Date(record.nextReviewAt).toLocaleDateString() : "Now";
+                                        
+                                        // ✅ LOGIC: Check if Next Date is Today or Past
+                                        const isDue = record.nextReviewAt 
+                                            ? new Date(record.nextReviewAt).getTime() <= new Date().getTime() 
+                                            : true;
+                                            
+                                        const nextDate = record.nextReviewAt 
+                                            ? new Date(record.nextReviewAt).toLocaleDateString() 
+                                            : "Now";
 
                                         return (
                                             <tr key={problem.id} className="hover:bg-white/5 transition-colors group">
@@ -263,7 +288,7 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
                                                     </td>
                                                 ))}
 
-                                                {/* Status */}
+                                                {/* Status Column */}
                                                 <td className="px-6 py-4 border-r border-zinc-800">
                                                     <span className={`text-xs font-black uppercase tracking-wider px-2 py-1 rounded border 
                                                         ${isDue ? 'border-red-500/50 text-red-500 bg-red-500/10 animate-pulse' : 'border-zinc-700 text-zinc-500'}`}>
@@ -271,7 +296,7 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
                                                     </span>
                                                 </td>
 
-                                                {/* Next Date / Review Button */}
+                                                {/* ✅ Action Column: Button only shows if Due */}
                                                 <td className="px-6 py-4 font-mono text-zinc-300">
                                                     {isDue ? (
                                                         <button 
@@ -281,7 +306,7 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
                                                             Mark Reviewed
                                                         </button>
                                                     ) : (
-                                                        <span>{nextDate}</span>
+                                                        <span className="opacity-50 cursor-not-allowed">{nextDate}</span>
                                                     )}
                                                 </td>
                                             </tr>
@@ -297,8 +322,8 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
                             <p className="text-zinc-500 text-sm max-w-sm mb-6">
                                 Solve problems in the Sheet view to add them to your Spaced Repetition schedule.
                             </p>
-                            <button onClick={() => setViewMode("sheet")} className="text-red-500 font-bold uppercase text-xs tracking-widest hover:text-white border-b border-red-500 pb-0.5">
-                                Go to Problem Sheet
+                            <button onClick={() => setViewMode("sheet")} className="text-red-500 font-bold uppercase text-xs tracking-widest hover:text-white border-b border-red-500 pb-0.5 mt-2">
+                                Add Problems
                             </button>
                         </div>
                     )}

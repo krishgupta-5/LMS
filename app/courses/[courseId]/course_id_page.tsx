@@ -13,7 +13,7 @@ import Link from "next/link";
 import { 
   Terminal, CheckCircle2, Trophy, Award, Linkedin, Twitter, 
   FileText, Github, MessageCircle, Zap, Code2, BrainCircuit,
-  ArrowRight, Laptop, Swords
+  ArrowRight, Laptop, Swords, Youtube, Instagram
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -223,12 +223,12 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                  {(course.learningOutcomes && course.learningOutcomes.length > 0 
                     ? course.learningOutcomes 
                     : [
-                       "Sliding Window & Two Pointers",
-                       "Fast & Slow Pointers (Cycle Detection)",
-                       "Merge Intervals & Cyclic Sort",
-                       "Tree BFS & DFS Patterns",
-                       "Two Heaps & Top 'K' Elements",
-                       "Dynamic Programming (0/1 Knapsack)"
+                        "Sliding Window & Two Pointers",
+                        "Fast & Slow Pointers (Cycle Detection)",
+                        "Merge Intervals & Cyclic Sort",
+                        "Tree BFS & DFS Patterns",
+                        "Two Heaps & Top 'K' Elements",
+                        "Dynamic Programming (0/1 Knapsack)"
                     ]
                  ).map((item: string, i: number) => (
                    <div key={i} className="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-red-900/30 hover:-translate-y-1 transition-all duration-300">
@@ -291,32 +291,81 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
                 </div>
             </div>
 
-            {/* INSTRUCTORS */}
+            {/* INSTRUCTORS - FIXED IMAGE VISIBILITY */}
             <div className="border-t border-zinc-800 pt-16">
-               <h2 className="text-3xl md:text-4xl font-black text-white mb-8 tracking-tight uppercase">
-                  Meet your <span className="text-red-600">Instructors</span>
+               <h2 className="text-3xl md:text-4xl font-black text-white mb-10 tracking-tight uppercase">
+                 Meet your <span className="text-red-600">Instructor</span>
                </h2>
-               <div className="grid md:grid-cols-2 gap-8">
-                  <div className="group relative rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-900 hover:bg-zinc-900/80 transition-colors">
-                      <div className="flex flex-col sm:flex-row h-full">
-                         <div className="w-full sm:w-48 h-64 sm:h-auto relative shrink-0 bg-zinc-800">
-                            <Image src="/mentor.png" alt="Instructor" fill className="object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
-                         </div>
-                         <div className="p-8 flex flex-col justify-between flex-1">
-                            <div>
-                               <div className="inline-block px-3 py-1 rounded-full bg-red-600/10 border border-red-900/30 text-[10px] font-bold text-red-500 uppercase tracking-widest mb-3">Lead Instructor</div>
-                               <h3 className="text-2xl font-black text-white uppercase mb-2 italic">CTO Bhaiya</h3>
-                               <p className="text-sm text-zinc-400 leading-relaxed mb-6">
-                                  Making DSA intuitive by visualizing patterns rather than memorizing code.
+               
+               <div className="group relative w-full rounded-3xl overflow-hidden bg-zinc-900 border border-zinc-800 hover:border-red-600/30 transition-all duration-500 shadow-2xl">
+                   {/* Background Gradient */}
+                   <div className="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 bg-red-600/10 rounded-full blur-3xl group-hover:bg-red-600/20 transition-all duration-700"></div>
+                   
+                   <div className="flex flex-col md:flex-row relative z-10">
+                       {/* ✅ FIX: Added md:min-h-[500px] so the container always has height on desktop. 
+                         Changed object-top to object-center for safer crop.
+                       */}
+                       <div className="md:w-2/5 relative h-80 md:h-auto md:min-h-[500px] overflow-hidden bg-zinc-800">
+                          <Image 
+                            src="/mentor.png" 
+                            alt="CTO Bhaiya - Anuj Kumar" 
+                            fill 
+                            className="object-cover object-center group-hover:scale-105 transition-transform duration-700 grayscale group-hover:grayscale-0" 
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-zinc-900 via-transparent to-transparent md:hidden" />
+                       </div>
+
+                       {/* Content Section */}
+                       <div className="p-8 md:p-10 flex flex-col justify-center flex-1">
+                           <div className="mb-6">
+                               <div className="flex items-center gap-3 mb-3">
+                                   <span className="px-3 py-1 rounded-full bg-red-500/10 text-red-500 text-[10px] font-bold uppercase tracking-widest border border-red-500/20">
+                                     Lead Instructor
+                                   </span>
+                                   <span className="h-1 w-1 rounded-full bg-zinc-700"></span>
+                                   <span className="text-xs text-zinc-400 font-medium">Ex-Amazon, Ex-Urban Company</span>
+                               </div>
+                               
+                               <h3 className="text-3xl sm:text-4xl font-black text-white uppercase italic tracking-tighter mb-4">
+                                 Anuj Kumar <span className="text-zinc-600 not-italic text-2xl block sm:inline sm:ml-2 font-bold tracking-normal">(CTO Bhaiya)</span>
+                               </h3>
+                               
+                               <p className="text-zinc-400 leading-relaxed text-base sm:text-lg max-w-lg">
+                                  "I don't just teach code; I teach how to think. My goal is to make Data Structures & Algorithms intuitive by visualizing patterns rather than memorizing solutions."
                                </p>
-                            </div>
-                            <div className="flex gap-4 mt-auto">
-                               <a href="#" className="p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white transition-colors"><Linkedin className="w-5 h-5"/></a>
-                               <a href="#" className="p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white transition-colors"><Twitter className="w-5 h-5"/></a>
-                            </div>
-                         </div>
-                      </div>
-                  </div>
+                           </div>
+
+                           {/* Social Links */}
+                           <div className="flex flex-wrap gap-4 mt-auto">
+                               <Link 
+                                 href="https://www.linkedin.com/in/anuj-kumar-a-k-a-cto-bhaiya-on-youtube-9a188968/" 
+                                 target="_blank"
+                                 className="flex items-center gap-2 px-5 py-3 rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-400 hover:text-white hover:border-[#0077b5] hover:bg-[#0077b5]/10 transition-all duration-300 group/link"
+                               >
+                                   <Linkedin className="w-5 h-5 group-hover/link:text-[#0077b5] transition-colors" />
+                                   <span className="font-semibold text-sm">LinkedIn</span>
+                               </Link>
+
+                               <Link 
+                                 href="https://www.instagram.com/cto_bhaiya_/" 
+                                 target="_blank"
+                                 className="flex items-center gap-2 px-5 py-3 rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-400 hover:text-white hover:border-[#E1306C] hover:bg-[#E1306C]/10 transition-all duration-300 group/link"
+                               >
+                                   <Instagram className="w-5 h-5 group-hover/link:text-[#E1306C] transition-colors" />
+                                   <span className="font-semibold text-sm">Instagram</span>
+                               </Link>
+
+                               <Link 
+                                 href="https://www.youtube.com/@CodingwithCTOBhaiya" 
+                                 target="_blank"
+                                 className="flex items-center gap-2 px-5 py-3 rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-400 hover:text-white hover:border-[#FF0000] hover:bg-[#FF0000]/10 transition-all duration-300 group/link"
+                               >
+                                   <Youtube className="w-5 h-5 group-hover/link:text-[#FF0000] transition-colors" />
+                                   <span className="font-semibold text-sm">YouTube</span>
+                               </Link>
+                           </div>
+                       </div>
+                   </div>
                </div>
             </div>
 
