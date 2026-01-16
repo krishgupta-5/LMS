@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import { useAuth } from "@/components/layout/AuthProvider";
-import { markLessonCompleted, getCourseProgress } from "@/services/progress.service";
+import { markLessonCompleted, getCourseProgress, addMarkedVideoXP } from "@/services/progress.service";
 
 export default function LessonActions({
   courseId,
@@ -41,7 +41,10 @@ export default function LessonActions({
 
     setSubmitting(true);
     try {
-      // ✅ 3. Pass lessonTitle as the 4th argument
+      // Award XP for marking video complete (20 XP) - same as video completion
+      await addMarkedVideoXP(user.uid, lessonTitle);
+      
+      // Mark lesson as complete
       await markLessonCompleted(user.uid, courseId, lessonId, lessonTitle);
       setIsCompleted(true);
       
