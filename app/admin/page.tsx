@@ -14,7 +14,8 @@ import { collection, addDoc, getDocs, deleteDoc, updateDoc, doc, query, orderBy,
 import { 
   Plus, Trash2, ExternalLink, Image as ImageIcon, 
   FileText, List, HelpCircle, Edit, X, Clock, 
-  Megaphone, Calendar, Users, Video, Link as LinkIcon 
+  Megaphone, Calendar, Users, Video, Link as LinkIcon,
+  Github, Terminal, MessageCircle 
 } from "lucide-react";
 
 // 🔒 SECURITY
@@ -66,6 +67,17 @@ export default function AdminDashboard() {
   // --- EVENTS STATE ---
   const [events, setEvents] = useState<any[]>([]);
   const [eventForm, setEventForm] = useState({ title: "", host: "", time: "", type: "live_class", link: "" });
+
+  // --- HELPER: ICON MAP ---
+  const getResourceIcon = (type: string) => {
+      switch(type) {
+          case 'github': return <Github className="w-3 h-3" />;
+          case 'notes': return <FileText className="w-3 h-3" />;
+          case 'coding': return <Terminal className="w-3 h-3" />;
+          case 'discord': return <MessageCircle className="w-3 h-3" />;
+          default: return <LinkIcon className="w-3 h-3" />;
+      }
+  };
 
   // --- FETCH DATA ---
   const fetchCourses = async () => {
@@ -313,7 +325,7 @@ export default function AdminDashboard() {
                         <textarea className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white min-h-[80px]" value={prereqsInput} onChange={(e) => setPrereqsInput(e.target.value)} />
                     </div>
 
-                    {/* ✅ Outcomes (Restored) */}
+                    {/* Outcomes */}
                     <div className="space-y-2 border-b border-zinc-800 pb-4">
                         <label className="text-xs font-bold text-zinc-400 uppercase">Outcomes</label>
                         <div className="flex gap-2">
@@ -330,7 +342,7 @@ export default function AdminDashboard() {
                         </div>
                     </div>
 
-                    {/* ✅ Resources (Restored) */}
+                    {/* Resources */}
                     <div className="space-y-3 border-b border-zinc-800 pb-4">
                         <h4 className="text-xs font-bold text-red-500 uppercase tracking-widest flex items-center gap-2"><FileText className="w-3 h-3" /> Resources</h4>
                         <div className="grid grid-cols-2 gap-2">
@@ -348,15 +360,18 @@ export default function AdminDashboard() {
                         
                         <div className="space-y-2 mt-2">
                             {resources.map((r, i) => (
-                                <div key={i} className="text-xs bg-zinc-800 p-2 rounded flex justify-between border border-zinc-700/50 text-zinc-300">
-                                    <span><b>{r.title}</b> <span className="opacity-50">({r.type})</span></span>
+                                <div key={i} className="text-xs bg-zinc-800 p-2 rounded flex justify-between items-center border border-zinc-700/50 text-zinc-300">
+                                    <span className="flex items-center gap-2">
+                                        {getResourceIcon(r.type)} 
+                                        <b>{r.title}</b> 
+                                    </span>
                                     <button type="button" onClick={() => setResources(resources.filter((_, idx) => idx !== i))} className="text-red-500">✕</button>
                                 </div>
                             ))}
                         </div>
                     </div>
 
-                    {/* ✅ FAQ (Restored) */}
+                    {/* FAQ */}
                     <div className="space-y-3 border-b border-zinc-800 pb-4">
                         <h4 className="text-xs font-bold text-red-500 uppercase tracking-widest flex items-center gap-2"><HelpCircle className="w-3 h-3" /> FAQ</h4>
                         <Input placeholder="Question" value={faqForm.question} onChange={e => setFaqForm({...faqForm, question: e.target.value})} />
@@ -532,27 +547,131 @@ export default function AdminDashboard() {
 
         </div>
 
-        {/* --- EDIT MODAL (Only needed for Courses) --- */}
+        {/* --- EDIT MODAL (UPDATED WITH ALL FIELDS) --- */}
         {editingCourse && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
             <div className="bg-[#09090b] border border-zinc-800 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto flex flex-col shadow-2xl">
+              
               <div className="p-6 border-b border-zinc-800 flex justify-between items-center bg-[#09090b] sticky top-0 z-10">
                 <h2 className="text-xl font-bold text-white">Edit Course</h2>
                 <button onClick={() => setEditingCourse(null)} className="text-zinc-400 hover:text-white"><X className="w-6 h-6" /></button>
               </div>
+              
               <div className="p-6 space-y-6">
+                 {/* Basic Info */}
                  <div className="grid grid-cols-2 gap-4">
-                    <Input label="Title" value={editingCourse.title || ""} onChange={e => setEditingCourse({...editingCourse, title: e.target.value})} />
-                    <Input label="Start Date" type="date" value={editingCourse.startDate || ""} onChange={e => setEditingCourse({...editingCourse, startDate: e.target.value})} />
+                    <Input label="Title" value={editingCourse.title} onChange={e => setEditingCourse({...editingCourse, title: e.target.value})} />
+                    <Input label="Start Date" type="date" value={editingCourse.startDate} onChange={e => setEditingCourse({...editingCourse, startDate: e.target.value})} />
                  </div>
-                 <Input label="Duration" value={editingCourse.duration || ""} onChange={e => setEditingCourse({...editingCourse, duration: e.target.value})} />
-                 <Input label="Description" value={editingCourse.description || ""} onChange={e => setEditingCourse({...editingCourse, description: e.target.value})} />
-                 <Input label="Language" value={editingCourse.language || ""} onChange={e => setEditingCourse({...editingCourse, language: e.target.value})} />
+                 <Input label="Duration" value={editingCourse.duration} onChange={e => setEditingCourse({...editingCourse, duration: e.target.value})} />
+                 <Input label="Description" value={editingCourse.description} onChange={e => setEditingCourse({...editingCourse, description: e.target.value})} />
+                 <Input label="Language" value={editingCourse.language} onChange={e => setEditingCourse({...editingCourse, language: e.target.value})} />
+                 
+                 {/* Media */}
                  <div className="grid grid-cols-2 gap-4">
-                    <Input label="Thumbnail" value={editingCourse.thumbnailUrl || ""} onChange={e => setEditingCourse({...editingCourse, thumbnailUrl: e.target.value})} />
-                    <Input label="Trailer Video" value={editingCourse.launchVideoUrl || ""} onChange={e => setEditingCourse({...editingCourse, launchVideoUrl: e.target.value})} />
+                    <Input label="Thumbnail" value={editingCourse.thumbnailUrl} onChange={e => setEditingCourse({...editingCourse, thumbnailUrl: e.target.value})} />
+                    <Input label="Trailer Video" value={editingCourse.launchVideoUrl} onChange={e => setEditingCourse({...editingCourse, launchVideoUrl: e.target.value})} />
                  </div>
-                 <div className="space-y-2"><label className="text-xs font-bold text-zinc-400 uppercase">Prerequisites</label><textarea className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white min-h-[100px]" value={editingCourse.prerequisitesInput || ""} onChange={e => setEditingCourse({...editingCourse, prerequisitesInput: e.target.value})} /></div>
+                 
+                 {/* Prerequisites */}
+                 <div className="space-y-2">
+                    <label className="text-xs font-bold text-zinc-400 uppercase">Prerequisites</label>
+                    <textarea className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white min-h-[100px]" value={editingCourse.prerequisitesInput} onChange={e => setEditingCourse({...editingCourse, prerequisitesInput: e.target.value})} />
+                 </div>
+
+                 {/* ✅ Learning Outcomes (Edit) */}
+                 <div className="space-y-2">
+                    <label className="text-xs font-bold text-zinc-400 uppercase">Learning Outcomes</label>
+                    <div className="flex gap-2">
+                        <Input id="edit-outcome" placeholder="Add outcome" />
+                        <Button type="button" size="sm" onClick={() => {
+                            const val = (document.getElementById('edit-outcome') as HTMLInputElement).value;
+                            if(val) { 
+                                setEditingCourse({...editingCourse, learningOutcomes: [...(editingCourse.learningOutcomes || []), val]});
+                                (document.getElementById('edit-outcome') as HTMLInputElement).value = "";
+                            }
+                        }}>+</Button>
+                    </div>
+                    {(editingCourse.learningOutcomes || []).map((o: string, i: number) => (
+                        <div key={i} className="text-xs bg-zinc-900 p-2 rounded flex justify-between border border-zinc-800 text-zinc-300">{o} <button onClick={() => setEditingCourse({...editingCourse, learningOutcomes: editingCourse.learningOutcomes.filter((_:any, idx:number) => idx !== i)})} className="text-red-500">✕</button></div>
+                    ))}
+                 </div>
+
+                 {/* ✅ Resources (Edit) - Updated with Dropdown and Description */}
+                 <div className="space-y-3">
+                    <label className="text-xs font-bold text-zinc-400 uppercase">Resources</label>
+                    
+                    <div className="grid grid-cols-2 gap-2">
+                        <Input id="edit-res-title" placeholder="Title" />
+                        <select 
+                            id="edit-res-type"
+                            className="bg-black border border-zinc-700 text-white text-sm rounded-xl px-3 outline-none focus:border-red-500"
+                            defaultValue="github"
+                        >
+                            <option value="github">GitHub</option>
+                            <option value="notes">Notes</option>
+                            <option value="coding">Coding</option>
+                            <option value="discord">Discord</option>
+                        </select>
+                    </div>
+                    
+                    <Input id="edit-res-link" placeholder="Link" />
+                    <Input id="edit-res-desc" placeholder="Description" />
+                    
+                    <Button type="button" size="sm" fullWidth variant="secondary" onClick={() => {
+                        const t = (document.getElementById('edit-res-title') as HTMLInputElement).value;
+                        const l = (document.getElementById('edit-res-link') as HTMLInputElement).value;
+                        const type = (document.getElementById('edit-res-type') as HTMLSelectElement).value;
+                        const desc = (document.getElementById('edit-res-desc') as HTMLInputElement).value;
+                        
+                        if(t && l) {
+                            setEditingCourse({
+                                ...editingCourse, 
+                                resources: [...(editingCourse.resources || []), { title: t, link: l, type: type, desc: desc }]
+                            });
+                            
+                            // Reset inputs
+                            (document.getElementById('edit-res-title') as HTMLInputElement).value = "";
+                            (document.getElementById('edit-res-link') as HTMLInputElement).value = "";
+                            (document.getElementById('edit-res-desc') as HTMLInputElement).value = "";
+                            (document.getElementById('edit-res-type') as HTMLSelectElement).value = "github";
+                        }
+                    }}>Add Resource</Button>
+
+                    <div className="space-y-2 mt-2">
+                        {editingCourse.resources?.map((r: any, i: number) => (
+                            <div key={i} className="text-xs bg-zinc-900 p-2 rounded flex justify-between items-center border border-zinc-700/50 text-zinc-300">
+                                <span className="flex items-center gap-2">
+                                    {getResourceIcon(r.type)} 
+                                    <b>{r.title}</b> 
+                                </span>
+                                <button onClick={() => setEditingCourse({...editingCourse, resources: editingCourse.resources.filter((_:any, idx:number) => idx !== i)})} className="text-red-500">✕</button>
+                            </div>
+                        ))}
+                    </div>
+                 </div>
+
+                 {/* ✅ FAQ (Edit) */}
+                 <div className="space-y-2">
+                    <label className="text-xs font-bold text-zinc-400 uppercase">FAQ</label>
+                    <div className="flex gap-2">
+                        <Input id="faq-q" placeholder="Question" />
+                        <Input id="faq-a" placeholder="Answer" />
+                        <Button type="button" size="sm" onClick={() => {
+                            const q = (document.getElementById('faq-q') as HTMLInputElement).value;
+                            const a = (document.getElementById('faq-a') as HTMLInputElement).value;
+                            if(q && a) {
+                                setEditingCourse({...editingCourse, faq: [...(editingCourse.faq || []), { question: q, answer: a }]});
+                                (document.getElementById('faq-q') as HTMLInputElement).value = "";
+                                (document.getElementById('faq-a') as HTMLInputElement).value = "";
+                            }
+                        }}>+</Button>
+                    </div>
+                    {editingCourse.faq?.map((f: any, i: number) => (
+                        <div key={i} className="text-xs bg-zinc-900 p-2 rounded flex justify-between border border-zinc-800 text-zinc-300"><span>{f.question}</span> <button onClick={() => setEditingCourse({...editingCourse, faq: editingCourse.faq.filter((_:any, idx:number) => idx !== i)})} className="text-red-500">✕</button></div>
+                    ))}
+                 </div>
+
               </div>
               <div className="p-6 border-t border-zinc-800 bg-[#09090b] sticky bottom-0 flex justify-end gap-3">
                 <Button variant="secondary" onClick={() => setEditingCourse(null)}>Cancel</Button>
