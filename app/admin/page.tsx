@@ -65,6 +65,8 @@ import {
   Pencil,
   UserPlus,
   Power,
+  Sparkles,
+  Rocket,
 } from 'lucide-react';
 import {
   getAllUsers,
@@ -103,6 +105,26 @@ interface LeaderboardTeam {
   projectLink?: string;
 }
 
+// Community Types
+interface ProjectSpotlight {
+  title: string;
+  description: string;
+  demoLink: string;
+  sourceLink: string;
+}
+
+interface NewCourse {
+  title: string;
+  level: string;
+  type: 'ai' | 'design' | 'web';
+}
+
+interface CommunityConfig {
+  isActive: boolean;
+  spotlight: ProjectSpotlight;
+  courses: NewCourse[];
+}
+
 export default function AdminDashboard() {
   const auth = useAuth();
   const user = useAuthGuard();
@@ -121,13 +143,18 @@ export default function AdminDashboard() {
 
   // --- TABS STATE ---
   const [activeTab, setActiveTab] = useState<
-    'courses' | 'announcements' | 'events' | 'users' | 'hackathon'
+    'courses' | 'announcements' | 'events' | 'users' | 'hackathon' | 'community'
   >('courses');
 
   // --- HACKATHON SUB-TABS STATE ---
   const [activeHackathonTab, setActiveHackathonTab] = useState<
     'timeline' | 'join' | 'submit' | 'leaderboard' | 'current'
   >('current');
+
+  // --- COMMUNITY SUB-TABS STATE ---
+  const [activeCommunityTab, setActiveCommunityTab] = useState<'spotlight' | 'new_courses'>(
+    'spotlight'
+  );
 
   // --- COURSES STATE ---
   const [courses, setCourses] = useState<any[]>([]);
@@ -217,6 +244,10 @@ export default function AdminDashboard() {
     projectLink: '',
   });
 
+  // Community State
+  const [communityConfig, setCommunityConfig] = useState<CommunityConfig | null>(null);
+  const [courseForm, setCourseForm] = useState<NewCourse>({ title: '', level: '', type: 'web' });
+
   // --- HELPERS ---
   const showToast = (message: string, type: 'success' | 'error') => {
     const id = Date.now();
@@ -242,66 +273,62 @@ export default function AdminDashboard() {
   };
 
   // --- FETCH DATA ---
-  const fetchCourses = async () => {
+  const fetchAllData = async () => {
     try {
-      const res = await getAllCourses();
-      setCourses(res);
-    } catch (error) {
-      console.error('Failed to fetch courses:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+      const [
+        coursesRes,
+        annSnap,
+        eventSnap,
+        usersData,
+        userStats,
+        hackConfig,
+        timeline,
+        lbSnap,
+        communitySnap,
+      ] = await Promise.all([
+        getAllCourses(),
+        getDocs(query(collection(db, 'announcements'), orderBy('timestamp', 'desc'))),
+        getDocs(query(collection(db, 'events'), orderBy('timestamp', 'desc'))),
+        getAllUsers(),
+        getUserStatistics(),
+        getHackathonConfig(),
+        getTimelineEvents(),
+        getDoc(doc(db, 'hackathon', 'results')),
+        getDoc(doc(db, 'community', 'metadata')),
+      ]);
 
-  const fetchAnnouncements = async () => {
-    try {
-      const q = query(collection(db, 'announcements'), orderBy('timestamp', 'desc'));
-      const snapshot = await getDocs(q);
-      setAnnouncements(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const fetchEvents = async () => {
-    try {
-      const q = query(collection(db, 'events'), orderBy('timestamp', 'desc'));
-      const snapshot = await getDocs(q);
-      setEvents(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const fetchUsers = async () => {
-    try {
-      setUsersLoading(true);
-      const [usersData, stats] = await Promise.all([getAllUsers(), getUserStatistics()]);
+      setCourses(coursesRes);
+      setAnnouncements(annSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+      setEvents(eventSnap.docs.map(d => ({ id: d.id, ...d.data() })));
       setUsers(usersData);
       setFilteredUsers(usersData);
-      setStatistics(stats);
-    } catch (error) {
-      console.error('Failed to fetch users:', error);
-    } finally {
-      setUsersLoading(false);
-    }
-  };
-
-  const fetchHackathonData = async () => {
-    try {
-      const [config, timeline] = await Promise.all([getHackathonConfig(), getTimelineEvents()]);
-      setHackathonConfig(config);
+      setStatistics(userStats);
+      setHackathonConfig(hackConfig);
       setTimelineEvents(timeline);
+      if (lbSnap.exists()) setLeaderboardTeams(lbSnap.data().teams || []);
 
-      // Fetch Leaderboard
-      const leaderboardRef = doc(db, 'hackathon', 'results');
-      const leaderboardSnap = await getDoc(leaderboardRef);
-      if (leaderboardSnap.exists()) {
-        setLeaderboardTeams(leaderboardSnap.data().teams || []);
-        setResultsLive(leaderboardSnap.data().resultsLive || false);
+      // Community Data
+      if (communitySnap.exists()) {
+        setCommunityConfig(communitySnap.data() as CommunityConfig);
+      } else {
+        const defaultComm: CommunityConfig = {
+          isActive: true,
+          spotlight: {
+            title: 'Babua LMS Dashboard',
+            description: 'A clean, scalable LMS built with Next.js.',
+            demoLink: '',
+            sourceLink: '',
+          },
+          courses: [],
+        };
+        await setDoc(doc(db, 'community', 'metadata'), defaultComm);
+        setCommunityConfig(defaultComm);
       }
-    } catch (error) {
-      console.error('Failed to fetch hackathon data:', error);
+
+      setLoading(false);
+      setUsersLoading(false);
+    } catch (e) {
+      console.error(e);
     }
   };
 
@@ -419,12 +446,32 @@ export default function AdminDashboard() {
     }
   };
 
+  // Community Handlers
+  const updateCommunityMetadata = async (newData: Partial<CommunityConfig>) => {
+    try {
+      const updatedConfig = { ...communityConfig, ...newData } as CommunityConfig;
+      await setDoc(doc(db, 'community', 'metadata'), updatedConfig);
+      setCommunityConfig(updatedConfig);
+      showToast('Community updated', 'success');
+    } catch (error) {
+      showToast('Failed to update', 'error');
+    }
+  };
+
+  const handleAddCourse = async () => {
+    if (!courseForm.title) return;
+    const newCourses = [...(communityConfig?.courses || []), courseForm];
+    await updateCommunityMetadata({ courses: newCourses });
+    setCourseForm({ title: '', level: '', type: 'web' });
+  };
+
+  const handleDeleteCourse = async (index: number) => {
+    const newCourses = communityConfig?.courses.filter((_, i) => i !== index);
+    await updateCommunityMetadata({ courses: newCourses });
+  };
+
   useEffect(() => {
-    fetchCourses();
-    fetchAnnouncements();
-    fetchEvents();
-    fetchUsers();
-    fetchHackathonData();
+    fetchAllData();
   }, []);
 
   // --- COURSE / USER / EVENT HANDLERS ---
@@ -483,7 +530,7 @@ export default function AdminDashboard() {
     setFaqs([]);
     setIsSubmitting(false);
     showToast('Course created successfully', 'success');
-    fetchCourses();
+    fetchAllData();
   };
 
   const handleUpdateCourse = async () => {
@@ -510,7 +557,7 @@ export default function AdminDashboard() {
     });
     setEditingCourse(null);
     showToast('Course updated successfully', 'success');
-    fetchCourses();
+    fetchAllData();
   };
 
   const handleEditClick = (course: any) => {
@@ -544,7 +591,7 @@ export default function AdminDashboard() {
         showToast('Announcement posted', 'success');
       }
       setAnnForm({ title: '', message: '', type: 'info', link: '', linkLabel: '' });
-      fetchAnnouncements();
+      fetchAllData();
     } catch (error) {
       showToast('Failed to post announcement', 'error');
     } finally {
@@ -570,7 +617,7 @@ export default function AdminDashboard() {
       isDestructive: true,
       onConfirm: async () => {
         await deleteDoc(doc(db, 'announcements', id));
-        fetchAnnouncements();
+        fetchAllData();
         showToast('Deleted', 'success');
         setConfirmModal(null);
       },
@@ -588,7 +635,7 @@ export default function AdminDashboard() {
     setEventForm({ title: '', host: '', time: '', type: 'live_class', link: '' });
     setIsSubmitting(false);
     showToast('Event scheduled', 'success');
-    fetchEvents();
+    fetchAllData();
   };
   const handleDeleteEvent = async (id: string) => {
     setConfirmModal({
@@ -599,7 +646,7 @@ export default function AdminDashboard() {
       isDestructive: true,
       onConfirm: async () => {
         await deleteDoc(doc(db, 'events', id));
-        fetchEvents();
+        fetchAllData();
         showToast('Deleted', 'success');
         setConfirmModal(null);
       },
@@ -617,7 +664,7 @@ export default function AdminDashboard() {
         try {
           setIsSubmitting(true);
           await updateUserRole(user.uid, newRole);
-          fetchUsers();
+          fetchAllData();
           showToast(`Role updated`, 'success');
           setConfirmModal(null);
         } catch (error) {
@@ -640,7 +687,7 @@ export default function AdminDashboard() {
           try {
             setIsSubmitting(true);
             await unbanUser(user.uid);
-            fetchUsers();
+            fetchAllData();
             showToast('Unbanned', 'success');
             setConfirmModal(null);
           } catch (e) {
@@ -656,7 +703,7 @@ export default function AdminDashboard() {
       try {
         setIsSubmitting(true);
         await banUser(user.uid, reason);
-        fetchUsers();
+        fetchAllData();
         showToast('Banned', 'success');
       } catch (e) {
         showToast('Failed', 'error');
@@ -676,7 +723,7 @@ export default function AdminDashboard() {
         try {
           setIsSubmitting(true);
           await deleteUser(userId);
-          fetchUsers();
+          fetchAllData();
           showToast('Deleted', 'success');
           setConfirmModal(null);
         } catch (error) {
@@ -694,7 +741,7 @@ export default function AdminDashboard() {
       if (xpAction === 'give')
         await giveUserXP(selectedUser.uid, Number(xpAmount), xpReason || 'Admin bonus');
       else await removeUserXP(selectedUser.uid, Number(xpAmount), xpReason || 'Admin penalty');
-      fetchUsers();
+      fetchAllData();
       setShowXPModal(false);
       setXpAmount('');
       setXpReason('');
@@ -800,7 +847,7 @@ export default function AdminDashboard() {
 
         {/* --- MAIN TABS --- */}
         <div className="flex gap-2 mb-8 bg-zinc-900/50 p-1.5 rounded-xl w-fit border border-zinc-800 overflow-x-auto">
-          {['courses', 'announcements', 'events', 'users', 'hackathon'].map(tab => (
+          {['courses', 'announcements', 'events', 'users', 'hackathon', 'community'].map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab as any)}
@@ -1101,7 +1148,7 @@ export default function AdminDashboard() {
                         onClick={async () => {
                           if (confirm('Delete?')) {
                             await deleteCourse(course.id);
-                            fetchCourses();
+                            fetchAllData();
                           }
                         }}
                         className="p-2.5 bg-zinc-800 hover:bg-red-900/20 text-zinc-300 hover:text-red-500 rounded-lg border border-zinc-700 hover:border-red-900/50 transition-colors"
@@ -2071,6 +2118,177 @@ export default function AdminDashboard() {
                   </div>
                 )}
               </div>
+            </div>
+          )}
+
+          {/* ======================= COMMUNITY TAB ======================= */}
+          {activeTab === 'community' && (
+            <div className="lg:col-span-12">
+              <div className="flex gap-2 mb-8 border-b border-zinc-800 pb-4 overflow-x-auto">
+                <button
+                  onClick={() => setActiveCommunityTab('spotlight')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${activeCommunityTab === 'spotlight' ? 'bg-zinc-800 text-white' : 'text-zinc-500'}`}
+                >
+                  <Star className="w-3 h-3" /> Project Spotlight
+                </button>
+                <button
+                  onClick={() => setActiveCommunityTab('new_courses')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${activeCommunityTab === 'new_courses' ? 'bg-zinc-800 text-white' : 'text-zinc-500'}`}
+                >
+                  <Rocket className="w-3 h-3" /> New Courses
+                </button>
+              </div>
+
+              <Card className="p-6 border-zinc-800 bg-zinc-900 mb-8">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-bold text-white">Community Page Status</h3>
+                  <button
+                    onClick={() =>
+                      updateCommunityMetadata({ isActive: !communityConfig?.isActive })
+                    }
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold uppercase ${communityConfig?.isActive ? 'bg-green-500/20 text-green-500' : 'bg-zinc-800 text-zinc-500'}`}
+                  >
+                    <Power className="w-3 h-3" />{' '}
+                    {communityConfig?.isActive ? 'Active' : 'Coming Soon'}
+                  </button>
+                </div>
+              </Card>
+
+              {activeCommunityTab === 'spotlight' && (
+                <Card className="p-6 border-zinc-800 bg-zinc-900">
+                  <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-yellow-500" /> Spotlight Project
+                  </h3>
+                  <div className="space-y-4">
+                    <Input
+                      label="Project Title"
+                      value={communityConfig?.spotlight.title || ''}
+                      onChange={e =>
+                        setCommunityConfig(prev =>
+                          prev
+                            ? { ...prev, spotlight: { ...prev.spotlight, title: e.target.value } }
+                            : null
+                        )
+                      }
+                    />
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold text-zinc-400 uppercase">
+                        Description
+                      </label>
+                      <textarea
+                        className="w-full bg-black border border-zinc-700 rounded-lg p-3 text-white text-sm min-h-[100px]"
+                        value={communityConfig?.spotlight.description || ''}
+                        onChange={e =>
+                          setCommunityConfig(prev =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, description: e.target.value },
+                                }
+                              : null
+                          )
+                        }
+                      />
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <Input
+                        label="Demo Link"
+                        value={communityConfig?.spotlight.demoLink || ''}
+                        onChange={e =>
+                          setCommunityConfig(prev =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, demoLink: e.target.value },
+                                }
+                              : null
+                          )
+                        }
+                      />
+                      <Input
+                        label="Source Code Link"
+                        value={communityConfig?.spotlight.sourceLink || ''}
+                        onChange={e =>
+                          setCommunityConfig(prev =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, sourceLink: e.target.value },
+                                }
+                              : null
+                          )
+                        }
+                      />
+                    </div>
+                    <Button
+                      onClick={() =>
+                        updateCommunityMetadata({ spotlight: communityConfig?.spotlight })
+                      }
+                      fullWidth
+                    >
+                      Update Spotlight
+                    </Button>
+                  </div>
+                </Card>
+              )}
+
+              {activeCommunityTab === 'new_courses' && (
+                <div className="space-y-6">
+                  <Card className="p-6 border-zinc-800 bg-zinc-900">
+                    <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                      <Rocket className="w-5 h-5 text-purple-500" /> Add New Course Highlight
+                    </h3>
+                    <div className="grid md:grid-cols-3 gap-4 items-end">
+                      <Input
+                        placeholder="Course Title"
+                        value={courseForm.title}
+                        onChange={e => setCourseForm({ ...courseForm, title: e.target.value })}
+                      />
+                      <Input
+                        placeholder="Level (e.g. Beginner)"
+                        value={courseForm.level}
+                        onChange={e => setCourseForm({ ...courseForm, level: e.target.value })}
+                      />
+                      <div className="flex gap-2">
+                        <select
+                          className="bg-black border border-zinc-700 rounded-lg px-3 py-2.5 text-white text-sm flex-1"
+                          value={courseForm.type}
+                          onChange={e =>
+                            setCourseForm({ ...courseForm, type: e.target.value as any })
+                          }
+                        >
+                          <option value="web">Web Dev (Green)</option>
+                          <option value="ai">AI / ML (Blue)</option>
+                          <option value="design">Design (Purple)</option>
+                        </select>
+                        <Button onClick={handleAddCourse}>Add</Button>
+                      </div>
+                    </div>
+                  </Card>
+
+                  <div className="space-y-3">
+                    {communityConfig?.courses.map((c, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center justify-between p-4 border border-zinc-800 bg-zinc-900/50 rounded-xl"
+                      >
+                        <div>
+                          <h4 className="font-bold text-white">{c.title}</h4>
+                          <p className="text-xs text-zinc-500">
+                            {c.level} • {c.type.toUpperCase()}
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => handleDeleteCourse(i)}
+                          className="text-zinc-500 hover:text-red-500"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
