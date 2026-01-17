@@ -1,0 +1,26 @@
+{
+  "name": "Babua LMS",
+  "short_name": "Babua LMS",
+  "description": "Free, practical tech education",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#ef4444",
+  "icons": [
+    {
+      "src": "/main-logo.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/main-logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/main-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

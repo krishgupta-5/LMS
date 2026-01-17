@@ -77,7 +77,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
       {/* --- BACKGROUND: COMPLETE BLACK --- */}
       <div className="fixed inset-0 bg-[#000000] -z-50" />
 
-      <main className="relative z-10 flex flex-col min-h-screen pt-20">
+      <main className="relative z-10 flex flex-col min-h-screen">
         {/* --- HEADER --- */}
         <header className="sticky top-0 z-50 w-full bg-[#000000]/95 backdrop-blur-md border-b border-white/5">
           <div className="max-w-[1920px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">

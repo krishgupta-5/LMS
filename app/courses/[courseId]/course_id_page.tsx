@@ -480,7 +480,7 @@ export default async function CourseDetailPage({
                 </p>
               </div>
             </div>
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900 overflow-hidden">
+            <div>
               <CourseAccordion modules={modules} lessons={lessons} />
             </div>
           </div>

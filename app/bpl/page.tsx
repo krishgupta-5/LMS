@@ -122,33 +122,35 @@ export default function BPLPage() {
         }}
       />
       <div className="fixed top-0 left-0 right-0 h-full bg-[#000000] -z-50" />
-      <div className="fixed top-[-10%] left-1/2 -translate-x-1/2 h-[600px] w-[900px] bg-red-600/15 blur-[120px] -z-40 pointer-events-none" />
 
       <Container className="pt-8 sm:pt-16 pb-20 relative z-10">
         {/* --- HERO SECTION --- */}
         <div className="flex flex-col items-center text-center gap-8 mb-24">
-          <div className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-950/30 px-4 py-1.5 text-[10px] font-bold text-red-500 uppercase tracking-widest backdrop-blur-md shadow-[0_0_15px_-5px_rgba(220,38,38,0.5)]">
-            <Zap className="w-3 h-3 fill-current" />
-            BPL Hackathon • Season 1
+          {/* Badge */}
+          <div className="inline-flex items-center gap-3 px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/50 backdrop-blur-md">
+            <div className="flex relative w-1.5 h-1.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500"></span>
+            </div>
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-300">
+              BPL Hackathon • Season 1
+            </span>
           </div>
 
-          <div className="space-y-2">
-            <h1 className="text-6xl sm:text-8xl md:text-9xl font-black italic tracking-tighter uppercase leading-[0.85] drop-shadow-2xl text-white">
-              BABUA <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-b from-red-500 to-red-700">
-                PREMIER LEAGUE
-              </span>
-            </h1>
-          </div>
+          {/* Title */}
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black italic tracking-tighter uppercase leading-none mb-6">
+            Babua <span className="text-red-600">Premier League</span>
+          </h1>
 
-          <p className="text-xl text-zinc-400 leading-relaxed max-w-3xl mx-auto font-medium">
+          {/* Description */}
+          <p className="text-sm md:text-base text-zinc-500 max-w-xl leading-relaxed font-medium">
             A product-focused hackathon where you build a real cohort-based LMS. Work in teams,
-            think like engineers, and get <span className="text-white">industry exposure</span>.
+            think like engineers, and get industry exposure.
           </p>
 
-          {/* --- HERO ACTION BUTTONS --- */}
-          <div className="mt-10 flex flex-col md:flex-row gap-4 w-full justify-center items-center">
-            {/* 1. JOIN BUTTON */}
+          {/* Action Buttons */}
+          <div className="mt-8 flex flex-col md:flex-row gap-4 w-full justify-center items-center">
+            {/* Join Hackathon */}
             <a
               href={hackathonConfig.joinLink}
               target="_blank"
@@ -160,7 +162,7 @@ export default function BPLPage() {
               </div>
             </a>
 
-            {/* 2. SUBMIT PROJECT */}
+            {/* Submit Project */}
             <a
               href={hackathonConfig.submitLink}
               target="_blank"
@@ -172,7 +174,7 @@ export default function BPLPage() {
               </div>
             </a>
 
-            {/* 3. LEADERBOARD */}
+            {/* Leaderboard */}
             <Link
               href="/bpl/leaderboard"
               className="w-full md:w-auto px-8 py-4 text-sm font-black uppercase italic tracking-wider border border-zinc-700 text-zinc-400 hover:text-white hover:border-white hover:bg-white/5 rounded transform skew-x-[-10deg] transition-all flex items-center justify-center min-w-[200px]"
@@ -181,16 +183,6 @@ export default function BPLPage() {
                 <Trophy className="w-4 h-4" /> Leaderboard
               </div>
             </Link>
-
-            {/* 4. REFRESH BUTTON */}
-            <button
-              onClick={() => window.location.reload()}
-              className="w-full md:w-auto px-8 py-4 text-sm font-black uppercase italic tracking-wider border border-zinc-700 text-zinc-400 hover:text-white hover:border-white hover:bg-white/5 rounded transform skew-x-[-10deg] transition-all flex items-center justify-center gap-2 min-w-[200px]"
-            >
-              <div className="skew-x-[10deg] flex items-center gap-2">
-                <RefreshCw className="w-4 h-4" /> Refresh
-              </div>
-            </button>
           </div>
         </div>
 
@@ -356,7 +348,7 @@ export default function BPLPage() {
                         </div>
 
                         <h3 className="text-xl font-black text-white italic uppercase tracking-wide group-hover:text-red-500 transition-colors">
-                          {event.title}
+                          PHASE {index + 1}: {event.title}
                         </h3>
 
                         <p className="text-sm text-zinc-400 font-medium leading-relaxed">

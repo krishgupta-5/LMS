@@ -88,29 +88,29 @@ export default function CommunityPage() {
         }}
       />
       <div className="fixed top-0 left-0 right-0 h-full bg-[#000000] -z-50" />
-      <div className="fixed top-[-10%] left-1/2 -translate-x-1/2 h-[600px] w-[900px] bg-red-600/15 blur-[120px] -z-40 pointer-events-none" />
 
       <Container className="pt-12 sm:pt-20 pb-32 relative z-10">
         {/* --- HERO SECTION --- */}
         <div className="flex flex-col items-center text-center gap-10 mb-32">
-          <div className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-950/30 px-5 py-2 text-[11px] font-bold text-red-500 uppercase tracking-widest backdrop-blur-md shadow-[0_0_15px_-5px_rgba(220,38,38,0.5)]">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+          {/* Badge */}
+          <div className="inline-flex items-center gap-3 px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/50 backdrop-blur-md">
+            <div className="flex relative w-1.5 h-1.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500"></span>
+            </div>
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-300">
+              Babua Community • Live
             </span>
-            Babua Community • Live
           </div>
 
-          <h1 className="text-6xl sm:text-8xl md:text-9xl font-black italic tracking-tighter uppercase leading-[0.85] drop-shadow-2xl text-white">
-            JOIN THE <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-b from-red-500 to-red-700">
-              COMMUNITY
-            </span>
+          {/* Title */}
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black italic tracking-tighter uppercase leading-none mb-6">
+            Join The <span className="text-green-500">Community</span>
           </h1>
 
-          <p className="text-xl text-zinc-400 max-w-2xl font-medium leading-relaxed">
-            Learn together, stay accountable, and participate in hackathons with the{' '}
-            <span className="text-white">Babua Community</span>.
+          {/* Description */}
+          <p className="text-sm md:text-base text-zinc-500 max-w-xl leading-relaxed font-medium">
+            Learn together, stay accountable, and participate in hackathons with Babua Community.
           </p>
 
           {/* Action Buttons */}
@@ -126,7 +126,7 @@ export default function CommunityPage() {
                 className="w-full flex items-center justify-center gap-3 px-8 py-4 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-400 font-black uppercase italic tracking-wider text-sm rounded transform skew-x-[-10deg] transition-all opacity-80 hover:opacity-100"
               >
                 <div className="skew-x-[10deg] flex items-center gap-2">
-                  <MessageCircle className="w-5 h-5" /> WhatsApp
+                  <MessageCircle className="w-5 h-5 text-green-500" /> WhatsApp
                 </div>
               </a>
             </div>
