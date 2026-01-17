@@ -1,12 +1,12 @@
-import "./globals.css";
-import AuthProvider from "@/components/layout/AuthProvider";
-import { ThemeProvider } from "@/components/layout/ThemeProvider";
-import ConditionalNavbar from "@/components/layout/ConditionalNavbar";
-import { ToastProvider, ToastContainer } from "@/components/ui/Toast";
+import './globals.css';
+import AuthProvider from '@/components/layout/AuthProvider';
+import { ThemeProvider } from '@/components/layout/ThemeProvider';
+import ConditionalNavbar from '@/components/layout/ConditionalNavbar';
+import { ToastProvider, ToastContainer } from '@/components/ui/Toast';
 
 export const metadata = {
-  title: "Babua LMS",
-  description: "Free, practical tech education",
+  title: 'Babua LMS',
+  description: 'Free, practical tech education',
   icons: {
     icon: '/favicon-graduation.svg',
     shortcut: '/favicon-graduation.svg',
@@ -14,17 +14,16 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
+          rel="stylesheet"
+        />
       </head>
       <body className="bg-background text-foreground antialiased" suppressHydrationWarning>
         <ThemeProvider
@@ -36,9 +35,7 @@ export default function RootLayout({
           <AuthProvider>
             <ToastProvider>
               <ConditionalNavbar />
-              <main>
-                {children}
-              </main>
+              <main>{children}</main>
               <ToastContainer />
             </ToastProvider>
           </AuthProvider>

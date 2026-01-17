@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { createContext, useContext, useEffect, useState } from "react";
-import { 
-  User, 
-  onAuthStateChanged, 
-  GoogleAuthProvider, 
-  signInWithPopup, 
-  signOut 
-} from "firebase/auth";
-import { auth } from "@/lib/firebase"; 
+import { createContext, useContext, useEffect, useState } from 'react';
+import {
+  User,
+  onAuthStateChanged,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+} from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 // 1. Define the shape of our Context
 type AuthContextType = {
@@ -38,7 +38,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
 
   // Listen for Firebase Auth changes
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, currentUser => {
       setUser(currentUser);
       setLoading(false); // STOP LOADING when we get user status
     });
@@ -51,7 +51,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
     } catch (error: any) {
-      console.error("Login Error:", error);
+      console.error('Login Error:', error);
       // Ignore popup closed by user error
       if (error.code !== 'auth/popup-closed-by-user') {
         // Could add toast notification here if needed
@@ -64,7 +64,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     try {
       await signOut(auth);
     } catch (error) {
-      console.error("Logout Error:", error);
+      console.error('Logout Error:', error);
     }
   };
 

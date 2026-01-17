@@ -13,6 +13,7 @@ Babua LMS addresses a major gap in online education.
 Free learning resources are often scattered, unstructured, and overwhelming, making it difficult for learners to follow a clear path and stay consistent.
 
 Babua LMS solves this problem by offering:
+
 - Structured cohort-based learning
 - Module-wise and lesson-wise organization
 - A clear and guided learning flow
@@ -25,12 +26,14 @@ Learners can complete entire courses for free and choose additional services onl
 ## Key Features
 
 ### Student Side
+
 - Browse available cohorts and courses
 - Watch course videos in a structured sequence
 - Learn through clearly defined modules and lessons
 - Clean, distraction-free user interface focused on learning
 
 ### Admin Panel
+
 (Admin access required)
 
 - Create and manage courses
@@ -47,18 +50,23 @@ All LMS content is fully dynamic and controlled through the Admin Panel, allowin
 Babua LMS follows a **freemium-first** model. Core education remains free, while career-focused services generate sustainable revenue.
 
 ### Babua Guidance
+
 Weekly live mentorship and accountability sessions designed to help learners stay consistent, resolve doubts, and follow a structured roadmap.
 
 ### Mock Interviews
+
 One-on-one mock interview sessions with industry professionals and senior engineers to prepare learners for real hiring scenarios.
 
 ### Resume Reviews
+
 In-depth expert feedback on resumes, portfolios, and projects to help learners stand out during applications.
 
 ### Live Job Apply Sessions
+
 Live sessions where real job applications are submitted in real time. Learners observe how to write effective cover letters, cold DMs, and follow-ups that improve response rates. These sessions focus on practical job-hunting execution rather than theory.
 
 ### Sponsored Hackathons
+
 Company-sponsored hackathons featuring real-world problem statements where learners compete for prizes, referrals, and industry visibility.
 
 All paid services are optional and never block access to free learning content.
@@ -91,6 +99,7 @@ BPL is conducted by **CTO Bhaiya**, who also shares educational content on his Y
 ## Hackathon Submission Highlights
 
 This project demonstrates:
+
 - Real-world LMS architecture
 - Role-based access control (Admin vs Users)
 - Scalable and dynamic content management
@@ -109,6 +118,7 @@ Babua LMS keeps learning accessible by default.
 - Learners only pay when they actively choose career support
 
 Example pricing:
+
 - Live Job Apply Sessions are offered at affordable per-session pricing (for example, ₹199 per session)
 
 This ensures no learner is blocked from education due to financial constraints.
@@ -118,13 +128,14 @@ This ensures no learner is blocked from education due to financial constraints.
 ## Contributors
 
 **Krish Gupta** – https://www.linkedin.com/in/krishgupta7  
-**Sahil Mishra** – https://www.linkedin.com/in/sahilmishra03  
+**Sahil Mishra** – https://www.linkedin.com/in/sahilmishra03
 
 ---
 
 ## Vision
 
 Babua LMS aims to become a trusted ecosystem where:
+
 - Learning remains free and structured
 - Career support is transparent and optional
 - Students gain both knowledge and real-world exposure

@@ -1,8 +1,8 @@
-const { initializeApp, cert } = require("firebase-admin/app");
-const { getFirestore } = require("firebase-admin/firestore");
-const modules = require("./modules.json");
-const lessons = require("./lessons.json");
-const serviceAccount = require("./serviceAccountKey.json");
+const { initializeApp, cert } = require('firebase-admin/app');
+const { getFirestore } = require('firebase-admin/firestore');
+const modules = require('./modules.json');
+const lessons = require('./lessons.json');
+const serviceAccount = require('./serviceAccountKey.json');
 
 initializeApp({
   credential: cert(serviceAccount),
@@ -13,32 +13,32 @@ const db = getFirestore();
 
 const args = new Set(process.argv.slice(2));
 const seedModulesEnabled =
-  args.size === 0 || args.has("--all") || args.has("--modules") || args.has("--module");
+  args.size === 0 || args.has('--all') || args.has('--modules') || args.has('--module');
 const seedLessonsEnabled =
-  args.size === 0 || args.has("--all") || args.has("--lessons") || args.has("--lesson");
+  args.size === 0 || args.has('--all') || args.has('--lessons') || args.has('--lesson');
 
 async function seedModules() {
   const batch = db.batch();
 
   for (const [id, data] of Object.entries(modules.modules)) {
-    const ref = db.collection("modules").doc(id);
+    const ref = db.collection('modules').doc(id);
     batch.set(ref, data);
   }
 
   await batch.commit();
-  console.log("✅ Modules seeded successfully");
+  console.log('✅ Modules seeded successfully');
 }
 
 async function seedLessons() {
   const batch = db.batch();
 
   for (const [id, data] of Object.entries(lessons.lessons)) {
-    const ref = db.collection("lessons").doc(id);
+    const ref = db.collection('lessons').doc(id);
     batch.set(ref, data);
   }
 
   await batch.commit();
-  console.log("✅ Lessons seeded successfully");
+  console.log('✅ Lessons seeded successfully');
 }
 
 async function seedAll() {

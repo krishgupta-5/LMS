@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import { usePathname } from "next/navigation";
-import Navbar from "./Navbar";
+import { usePathname } from 'next/navigation';
+import Navbar from './Navbar';
 
 export default function ConditionalNavbar() {
   const pathname = usePathname();
-  
+
   // Hide navbar on auth pages
   const isAuthPage = pathname?.startsWith('/auth/');
-  
+
   if (isAuthPage) {
     return null;
   }
-  
+
   return <Navbar />;
 }

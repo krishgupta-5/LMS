@@ -4,8 +4,8 @@ import {
   signOut,
   onAuthStateChanged,
   User,
-} from "firebase/auth";
-import { auth } from "./firebase";
+} from 'firebase/auth';
+import { auth } from './firebase';
 
 /* ---------------- SIGN UP ---------------- */
 
@@ -21,19 +21,19 @@ export async function login(email: string, password: string) {
   } catch (error: any) {
     const code = error?.code;
 
-    if (code === "auth/user-not-found") {
-      throw { code: "USER_NOT_FOUND" };
+    if (code === 'auth/user-not-found') {
+      throw { code: 'USER_NOT_FOUND' };
     }
 
-    if (code === "auth/wrong-password") {
-      throw { code: "WRONG_PASSWORD" };
+    if (code === 'auth/wrong-password') {
+      throw { code: 'WRONG_PASSWORD' };
     }
 
-    if (code === "auth/invalid-email") {
-      throw { code: "INVALID_EMAIL" };
+    if (code === 'auth/invalid-email') {
+      throw { code: 'INVALID_EMAIL' };
     }
 
-    throw { code: "GENERIC" };
+    throw { code: 'GENERIC' };
   }
 }
 
@@ -45,8 +45,6 @@ export function logout() {
 
 /* ---------------- AUTH STATE ---------------- */
 
-export function subscribeToAuthChanges(
-  callback: (user: User | null) => void
-) {
+export function subscribeToAuthChanges(callback: (user: User | null) => void) {
   return onAuthStateChanged(auth, callback);
 }

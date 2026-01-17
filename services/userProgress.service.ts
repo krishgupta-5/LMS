@@ -1,5 +1,16 @@
-import { db } from "@/lib/firebase";
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp, collection, onSnapshot, increment } from "firebase/firestore";
+import { db } from '@/lib/firebase';
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  serverTimestamp,
+  Timestamp,
+  collection,
+  onSnapshot,
+  increment,
+} from 'firebase/firestore';
 
 export interface ProgressRecord {
   id: string;
@@ -7,7 +18,7 @@ export interface ProgressRecord {
   isSolved: boolean;
   solvedAt: any;
   revisionStage: number; // 0=R0, 1=R1, 2=R2...
-  nextReviewAt: any;     // Timestamp when the next review is due
+  nextReviewAt: any; // Timestamp when the next review is due
 }
 
 // ✅ EXACT INTERVAL LOGIC
@@ -19,8 +30,12 @@ export interface ProgressRecord {
 // [3] Currently R3 (Reviewing to become R4) -> Next gap is 30 days (Maintenance)
 const REVISION_INTERVALS = [3, 7, 14, 30];
 
-export const updateProblemProgress = async (userId: string, problemId: string, problemTitle: string) => {
-  const docRef = doc(db, "users", userId, "progress", problemId);
+export const updateProblemProgress = async (
+  userId: string,
+  problemId: string,
+  problemTitle: string
+) => {
+  const docRef = doc(db, 'users', userId, 'progress', problemId);
   const docSnap = await getDoc(docRef);
 
   const now = new Date();
@@ -32,15 +47,15 @@ export const updateProblemProgress = async (userId: string, problemId: string, p
 
     // If already at Max stage (R4), just update timestamp to keep it "reviewed"
     if (currentStage >= 4) {
-        await updateDoc(docRef, {
-            solvedAt: serverTimestamp(), 
-            // Optional: You could push nextReviewAt by 30 days here if you want R4 to recur
-        });
-        return;
+      await updateDoc(docRef, {
+        solvedAt: serverTimestamp(),
+        // Optional: You could push nextReviewAt by 30 days here if you want R4 to recur
+      });
+      return;
     }
 
-// Calculate Next Date based on the stage we are completing
-    const daysToAdd = REVISION_INTERVALS[currentStage]; 
+    // Calculate Next Date based on the stage we are completing
+    const daysToAdd = REVISION_INTERVALS[currentStage];
     const nextDate = new Date();
     nextDate.setDate(now.getDate() + daysToAdd);
 
@@ -50,11 +65,10 @@ export const updateProblemProgress = async (userId: string, problemId: string, p
       nextReviewAt: Timestamp.fromDate(nextDate),
       solvedAt: serverTimestamp(),
     });
-
   } else {
     // --- NEW PROBLEM (Solve -> R0) ---
     // Logic: "r1 will after 1 day of r0 solved"
-    
+
     const nextDate = new Date();
     nextDate.setDate(now.getDate() + 1); // Set Initial gap to 1 Day
 
@@ -69,41 +83,52 @@ export const updateProblemProgress = async (userId: string, problemId: string, p
   }
 
   // 3. Update Global XP (10 XP for questions solved)
-  const globalStatsRef = doc(db, "user_stats", userId);
-  await setDoc(globalStatsRef, { 
-    xp: increment(10),
-    lastActive: serverTimestamp()
-  }, { merge: true });
+  const globalStatsRef = doc(db, 'user_stats', userId);
+  await setDoc(
+    globalStatsRef,
+    {
+      xp: increment(10),
+      lastActive: serverTimestamp(),
+    },
+    { merge: true }
+  );
 };
 
 export const removeProblemProgress = async (userId: string, problemId: string) => {
-  const docRef = doc(db, "users", userId, "progress", problemId);
+  const docRef = doc(db, 'users', userId, 'progress', problemId);
   await deleteDoc(docRef);
-  
+
   // Deduct 10 XP from global stats when problem is unmarked
-  const globalStatsRef = doc(db, "user_stats", userId);
-  await setDoc(globalStatsRef, { 
-    xp: increment(-10),
-    lastActive: serverTimestamp()
-  }, { merge: true });
+  const globalStatsRef = doc(db, 'user_stats', userId);
+  await setDoc(
+    globalStatsRef,
+    {
+      xp: increment(-10),
+      lastActive: serverTimestamp(),
+    },
+    { merge: true }
+  );
 };
 
-export const subscribeToProgress = (userId: string, callback: (data: Record<string, ProgressRecord>) => void) => {
-    // Safety check for Server-Side Rendering
-    if (typeof window === 'undefined') return () => {};
+export const subscribeToProgress = (
+  userId: string,
+  callback: (data: Record<string, ProgressRecord>) => void
+) => {
+  // Safety check for Server-Side Rendering
+  if (typeof window === 'undefined') return () => {};
 
-    const q = collection(db, "users", userId, "progress");
-    
-    return onSnapshot(q, (snapshot: any) => {
-        const progressData: Record<string, ProgressRecord> = {};
-        snapshot.forEach((doc: any) => {
-            const data = doc.data();
-            progressData[doc.id] = {
-                ...data,
-                // Convert Firestore Timestamp to ISO string for the frontend
-                nextReviewAt: data.nextReviewAt?.toDate ? data.nextReviewAt.toDate().toISOString() : null
-            } as ProgressRecord;
-        });
-        callback(progressData);
+  const q = collection(db, 'users', userId, 'progress');
+
+  return onSnapshot(q, (snapshot: any) => {
+    const progressData: Record<string, ProgressRecord> = {};
+    snapshot.forEach((doc: any) => {
+      const data = doc.data();
+      progressData[doc.id] = {
+        ...data,
+        // Convert Firestore Timestamp to ISO string for the frontend
+        nextReviewAt: data.nextReviewAt?.toDate ? data.nextReviewAt.toDate().toISOString() : null,
+      } as ProgressRecord;
     });
+    callback(progressData);
+  });
 };
