@@ -106,7 +106,7 @@ export default function SignupPage() {
   }
 
   useEffect(() => {
-    if (user) router.replace('/');
+    if (user) router.replace('/protected/dashboard');
   }, [user, router]);
 
   return (
