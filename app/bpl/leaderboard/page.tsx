@@ -22,9 +22,7 @@ export const dynamic = 'force-dynamic';
 export default function LeaderboardPage() {
   const [teams, setTeams] = useState<LeaderboardTeam[]>([]);
   const [loading, setLoading] = useState(true);
-
-  // You can control this via Admin later if you want, for now default to true
-  const resultsLive = true;
+  const [resultsLive, setResultsLive] = useState(false);
 
   useEffect(() => {
     const fetchLeaderboard = async () => {
@@ -33,16 +31,20 @@ export default function LeaderboardPage() {
         const docRef = doc(db, 'hackathon', 'results');
         const docSnap = await getDoc(docRef);
 
-        if (docSnap.exists() && docSnap.data().teams) {
-          const sortedTeams = docSnap
-            .data()
-            .teams.sort((a: LeaderboardTeam, b: LeaderboardTeam) => a.rank - b.rank);
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          const sortedTeams = data.teams
+            ? data.teams.sort((a: LeaderboardTeam, b: LeaderboardTeam) => a.rank - b.rank)
+            : [];
           setTeams(sortedTeams);
+          setResultsLive(data.resultsLive || false);
         } else {
           setTeams([]);
+          setResultsLive(false);
         }
       } catch (error) {
         console.error('Failed to fetch leaderboard:', error);
+        setResultsLive(false);
       } finally {
         setLoading(false);
       }
@@ -53,7 +55,7 @@ export default function LeaderboardPage() {
 
   const blurClass = resultsLive
     ? ''
-    : 'blur-[8px] select-none opacity-50 grayscale transition-all duration-700';
+    : 'blur-[12px] select-none opacity-40 grayscale transition-all duration-1000 scale-[0.98]';
 
   if (loading) {
     return (
@@ -105,14 +107,23 @@ export default function LeaderboardPage() {
           </div>
 
           {!resultsLive ? (
-            <div className="inline-flex items-center gap-3 bg-zinc-900/50 border border-yellow-500/20 px-6 py-3 rounded-xl backdrop-blur-md">
-              <span className="relative flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-yellow-500"></span>
-              </span>
-              <span className="text-zinc-400 text-sm font-bold uppercase tracking-wider flex items-center gap-2">
-                <Timer className="w-4 h-4" /> Judges are calculating scores...
-              </span>
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-yellow-600/20 to-red-600/20 blur-xl animate-pulse"></div>
+              <div className="relative inline-flex items-center gap-3 bg-zinc-900/80 border border-yellow-500/30 px-8 py-4 rounded-2xl backdrop-blur-md shadow-[0_0_30px_-10px_rgba(234,179,8,0.3)]">
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-4 w-4">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-4 w-4 bg-yellow-500 animate-pulse"></span>
+                  </span>
+                  <span className="text-yellow-500 text-sm font-black uppercase tracking-wider flex items-center gap-2">
+                    <Timer className="w-5 h-5 animate-spin" /> Results Coming Soon
+                  </span>
+                </div>
+                <div className="h-6 w-px bg-yellow-500/30"></div>
+                <span className="text-zinc-400 text-xs font-medium">
+                  Judges are calculating scores...
+                </span>
+              </div>
             </div>
           ) : (
             <p className="text-zinc-400 max-w-xl mx-auto font-medium">

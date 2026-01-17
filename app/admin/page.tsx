@@ -24,7 +24,6 @@ import {
   orderBy,
   serverTimestamp,
 } from 'firebase/firestore';
-// ADDED Power TO IMPORTS
 import {
   Plus,
   Trash2,
@@ -198,6 +197,7 @@ export default function AdminDashboard() {
   const [hackathonConfig, setHackathonConfig] = useState<HackathonConfig | null>(null);
   const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
   const [leaderboardTeams, setLeaderboardTeams] = useState<LeaderboardTeam[]>([]);
+  const [resultsLive, setResultsLive] = useState(false);
 
   // Timeline Edit State
   const [timelineForm, setTimelineForm] = useState<TimelineEvent>({
@@ -298,6 +298,7 @@ export default function AdminDashboard() {
       const leaderboardSnap = await getDoc(leaderboardRef);
       if (leaderboardSnap.exists()) {
         setLeaderboardTeams(leaderboardSnap.data().teams || []);
+        setResultsLive(leaderboardSnap.data().resultsLive || false);
       }
     } catch (error) {
       console.error('Failed to fetch hackathon data:', error);
@@ -313,6 +314,19 @@ export default function AdminDashboard() {
     } catch (error) {
       console.error('Failed to update hackathon config:', error);
       showToast('Failed to update settings', 'error');
+    }
+  };
+
+  const handleToggleResultsLive = async () => {
+    try {
+      const newResultsLive = !resultsLive;
+      const docRef = doc(db, 'hackathon', 'results');
+      await setDoc(docRef, { resultsLive: newResultsLive }, { merge: true });
+      setResultsLive(newResultsLive);
+      showToast(`Results ${newResultsLive ? 'published' : 'hidden'} successfully`, 'success');
+    } catch (error) {
+      console.error('Failed to toggle results visibility:', error);
+      showToast('Failed to update results visibility', 'error');
     }
   };
 
@@ -1609,6 +1623,30 @@ export default function AdminDashboard() {
                           }
                         />
                       </div>
+
+                      {/* NEW: Requirements Editor */}
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold text-zinc-400 uppercase">
+                          Key Requirements (Bullet Points)
+                        </label>
+                        <div className="text-xs text-zinc-500 mb-2">
+                          Enter each requirement on a new line. These will be displayed as the
+                          checklist.
+                        </div>
+                        <textarea
+                          className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none min-h-[150px] font-mono"
+                          value={hackathonConfig?.problemRequirements?.join('\n') || ''}
+                          onChange={e =>
+                            setHackathonConfig(prev =>
+                              prev
+                                ? { ...prev, problemRequirements: e.target.value.split('\n') }
+                                : null
+                            )
+                          }
+                          placeholder="Requirement 1&#10;Requirement 2&#10;Requirement 3"
+                        />
+                      </div>
+
                       <div className="grid md:grid-cols-2 gap-4">
                         <Input
                           label="Deadline"
@@ -1647,6 +1685,7 @@ export default function AdminDashboard() {
                           handleHackathonConfigUpdate({
                             problemTitle: hackathonConfig.problemTitle,
                             problemDesc: hackathonConfig.problemDesc,
+                            problemRequirements: hackathonConfig.problemRequirements,
                             deadline: hackathonConfig.deadline,
                             problemPdf: hackathonConfig.problemPdf,
                             teamSize: hackathonConfig.teamSize,
@@ -1872,9 +1911,24 @@ export default function AdminDashboard() {
                 {activeHackathonTab === 'leaderboard' && (
                   <div className="space-y-6">
                     <Card className="p-6 border-zinc-800 bg-zinc-900">
-                      <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
-                        <TrophyIcon className="w-5 h-5 text-yellow-500" /> Manage Winners
-                      </h3>
+                      <div className="flex items-center justify-between mb-6">
+                        <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                          <TrophyIcon className="w-5 h-5 text-yellow-500" /> Manage Winners
+                        </h3>
+                        <button
+                          onClick={handleToggleResultsLive}
+                          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+                            resultsLive
+                              ? 'bg-green-600 text-white hover:bg-green-700'
+                              : 'bg-zinc-700 text-zinc-400 hover:bg-zinc-600'
+                          }`}
+                        >
+                          <div
+                            className={`w-2 h-2 rounded-full ${resultsLive ? 'bg-green-400 animate-pulse' : 'bg-zinc-500'}`}
+                          />
+                          {resultsLive ? 'Results Live' : 'Results Hidden'}
+                        </button>
+                      </div>
                       <div className="space-y-4">
                         <div className="grid md:grid-cols-4 gap-4">
                           <Input

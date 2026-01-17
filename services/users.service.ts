@@ -70,17 +70,27 @@ export async function getAllUsers(): Promise<User[]> {
       statsMap.set(doc.id, doc.data());
     });
 
+    // Get basic user info from users collection (contains email from Google Auth)
+    const usersQuery = query(collection(db, 'users'));
+    const usersSnap = await getDocs(usersQuery);
+    const usersMap = new Map();
+
+    usersSnap.forEach(doc => {
+      usersMap.set(doc.id, doc.data());
+    });
+
     // Get basic user info from Firebase Auth or user_profiles collection
     // Since we're using Firebase Auth, we'll get user data from user_stats and any additional profiles
     const users: User[] = [];
 
     statsSnap.forEach(doc => {
       const stats = doc.data();
+      const userInfo = usersMap.get(doc.id) || {};
       const user: User = {
         uid: doc.id,
-        email: stats.email || 'unknown@example.com',
-        displayName: stats.displayName || 'Anonymous User',
-        photoURL: stats.photoURL || '',
+        email: stats.email || userInfo.email || 'No email',
+        displayName: stats.displayName || userInfo.name || 'Anonymous User',
+        photoURL: stats.photoURL || userInfo.photoURL || '',
         emailVerified: stats.emailVerified || false,
         createdAt: stats.createdAt?.toDate ? stats.createdAt.toDate().toISOString() : null,
         lastLoginAt: stats.lastActive?.toDate ? stats.lastActive.toDate().toISOString() : null,
@@ -115,6 +125,11 @@ export async function getUserById(userId: string): Promise<User | null> {
 
     const stats = userStatsSnap.data();
 
+    // Get user info from users collection (contains Google Auth data)
+    const userRef = doc(db, 'users', userId);
+    const userSnap = await getDoc(userRef);
+    const userInfo = userSnap.exists() ? userSnap.data() : {};
+
     // Get enrolled courses
     const progressQuery = query(collection(db, 'users', userId, 'progress'));
     const progressSnap = await getDocs(progressQuery);
@@ -131,9 +146,9 @@ export async function getUserById(userId: string): Promise<User | null> {
 
     const user: User = {
       uid: userId,
-      email: stats.email || 'unknown@example.com',
-      displayName: stats.displayName || 'Anonymous User',
-      photoURL: stats.photoURL || '',
+      email: stats.email || userInfo.email || 'No email',
+      displayName: stats.displayName || userInfo.name || 'Anonymous User',
+      photoURL: stats.photoURL || userInfo.photoURL || '',
       emailVerified: stats.emailVerified || false,
       createdAt: stats.createdAt?.toDate ? stats.createdAt.toDate().toISOString() : null,
       lastLoginAt: stats.lastActive?.toDate ? stats.lastActive.toDate().toISOString() : null,
