@@ -146,10 +146,17 @@ export default function CommunityPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-6 w-full max-w-lg justify-center mt-4">
             <div className="relative group w-full">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-20 bg-red-500 text-white text-[10px] font-black uppercase px-2 py-1 rounded shadow-lg flex items-center gap-1 whitespace-nowrap animate-pulse border border-red-400">
+                <AlertCircle className="w-3 h-3" /> Group Full
+              </div>
               <a
                 href="https://chat.whatsapp.com/BTlYJt2pCxj1m3H4aJZOGX"
                 target="_blank"
-                className="w-full flex items-center justify-center gap-3 px-8 py-4 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-400 font-black uppercase italic tracking-wider text-sm rounded transform skew-x-[-10deg] transition-all opacity-80 hover:opacity-100"
+                className="w-full flex items-center justify-center gap-3 px-8 py-4 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-400 font-black uppercase italic tracking-wider text-sm rounded transform skew-x-[-10deg] transition-all opacity-60 cursor-not-allowed"
+                onClick={e => {
+                  e.preventDefault();
+                  alert('WhatsApp group is full! Please join our Telegram community instead.');
+                }}
               >
                 <div className="skew-x-[10deg] flex items-center gap-2">
                   <MessageCircle className="w-5 h-5 text-green-500" /> WhatsApp
@@ -157,17 +164,15 @@ export default function CommunityPage() {
               </a>
             </div>
             <div className="relative group w-full">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-20 bg-blue-500 text-white text-[10px] font-black uppercase px-2 py-1 rounded shadow-lg flex items-center gap-1 whitespace-nowrap animate-pulse border border-blue-400">
-                <Lock className="w-3 h-3" /> Coming Soon
-              </div>
-              <button
-                type="button"
-                className="w-full cursor-not-allowed flex items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-500 text-white font-black uppercase italic tracking-wider text-sm rounded transform skew-x-[-10deg] shadow-[0_0_30px_rgba(59,130,246,0.4)]"
+              <a
+                href="https://t.me/ctobhaiya_tg"
+                target="_blank"
+                className="w-full flex items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-500 text-white font-black uppercase italic tracking-wider text-sm rounded transform skew-x-[-10deg] shadow-[0_0_30px_rgba(59,130,246,0.4)] hover:shadow-[0_0_30px_rgba(59,130,246,0.6)] transition-all"
               >
                 <div className="skew-x-[10deg] flex items-center gap-2">
                   <Send className="w-5 h-5 fill-current" /> Join Telegram
                 </div>
-              </button>
+              </a>
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import React from 'react';
 import AppShell from '@/components/ui/AppShell';
 import Container from '@/components/ui/Container';
 import CourseDetailActions from '@/components/course/CourseDetailActions';
@@ -384,22 +385,42 @@ export default async function CourseDetailPage({
                       </span>
                       <span className="h-1 w-1 rounded-full bg-zinc-700"></span>
                       <span className="text-xs text-zinc-400 font-medium">
-                        Ex-Amazon, Ex-Urban Company
+                        Ex-CTO, Engineering Leader
                       </span>
                     </div>
 
                     <h3 className="text-3xl sm:text-4xl font-black text-white uppercase italic tracking-tighter mb-4">
-                      Anuj Kumar{' '}
-                      <span className="text-zinc-600 not-italic text-2xl block sm:inline sm:ml-2 font-bold tracking-normal">
-                        (CTO Bhaiya)
-                      </span>
+                      CTO Bhaiya
                     </h3>
 
-                    <p className="text-zinc-400 leading-relaxed text-base sm:text-lg max-w-lg">
-                      "I don't just teach code; I teach how to think. My goal is to make Data
-                      Structures & Algorithms intuitive by visualizing patterns rather than
-                      memorizing solutions."
+                    <p className="text-zinc-400 leading-relaxed text-base sm:text-lg max-w-lg mb-6">
+                      "I focus on real interview problem-solving, not just theory. My goal is to
+                      bridge the gap between college and industry expectations."
                     </p>
+
+                    {/* Instructor Stats */}
+                    <div className="grid sm:grid-cols-2 gap-4 mb-6">
+                      {[
+                        { title: 'NIT Surathkal', sub: 'B.Tech Alumni', icon: '🎓' },
+                        { title: 'Ex-CTO', sub: 'Engineering Leader', icon: '🧠' },
+                        { title: 'CEO', sub: 'NextGen CTO', icon: '🚀' },
+                        { title: 'Experience', sub: 'Adobe, Intuit, Monet', icon: '💼' },
+                        { title: 'YouTube', sub: 'CTO Bhaiya', icon: '📺' },
+                      ].map((stat, i) => (
+                        <div
+                          key={i}
+                          className="flex items-center gap-4 p-4 rounded-xl border border-zinc-800 bg-zinc-900/50"
+                        >
+                          <div className="text-2xl">{stat.icon}</div>
+                          <div>
+                            <div className="text-base font-bold text-white">{stat.title}</div>
+                            <div className="text-xs text-zinc-500 uppercase font-bold tracking-wider mt-0.5">
+                              {stat.sub}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
                   {/* Social Links */}
