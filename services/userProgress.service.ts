@@ -1,15 +1,15 @@
 import { db } from "@/lib/firebase";
-import { 
-  doc, 
-  getDoc, 
-  setDoc, 
-  updateDoc, 
-  deleteDoc, 
-  serverTimestamp, 
-  Timestamp, 
-  collection, 
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  serverTimestamp,
+  Timestamp,
+  collection,
   onSnapshot,
-  increment 
+  increment,
 } from "firebase/firestore";
 
 export interface ProgressRecord {
@@ -17,8 +17,8 @@ export interface ProgressRecord {
   problemTitle: string;
   isSolved: boolean;
   solvedAt: any;
-  revisionStage: number; 
-  nextReviewAt: any;     
+  revisionStage: number;
+  nextReviewAt: any;
 }
 
 // Spaced Repetition Intervals (Days)
@@ -26,26 +26,30 @@ const REVISION_INTERVALS = [3, 7, 14, 30];
 
 // --- HELPER: Update Activity Log for Heatmap ---
 const updateActivityLog = async (userId: string) => {
-    const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
-    const activityRef = doc(db, "users", userId, "activity_log", today);
-    
-    const activitySnap = await getDoc(activityRef);
-    
-    if (activitySnap.exists()) {
-        await updateDoc(activityRef, {
-            count: increment(1),
-            timestamp: serverTimestamp()
-        });
-    } else {
-        await setDoc(activityRef, {
-            date: today,
-            count: 1,
-            timestamp: serverTimestamp()
-        });
-    }
+  const today = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
+  const activityRef = doc(db, "users", userId, "activity_log", today);
+
+  const activitySnap = await getDoc(activityRef);
+
+  if (activitySnap.exists()) {
+    await updateDoc(activityRef, {
+      count: increment(1),
+      timestamp: serverTimestamp(),
+    });
+  } else {
+    await setDoc(activityRef, {
+      date: today,
+      count: 1,
+      timestamp: serverTimestamp(),
+    });
+  }
 };
 
-export const updateProblemProgress = async (userId: string, problemId: string, problemTitle: string) => {
+export const updateProblemProgress = async (
+  userId: string,
+  problemId: string,
+  problemTitle: string,
+) => {
   const docRef = doc(db, "users", userId, "questionProgress", problemId);
   const docSnap = await getDoc(docRef);
 
@@ -57,18 +61,18 @@ export const updateProblemProgress = async (userId: string, problemId: string, p
     const currentStage = data.revisionStage || 0;
 
     if (currentStage >= 4) {
-        await updateDoc(docRef, { solvedAt: serverTimestamp() });
+      await updateDoc(docRef, { solvedAt: serverTimestamp() });
     } else {
-        const daysToAdd = REVISION_INTERVALS[currentStage]; 
-        const nextDate = new Date();
-        nextDate.setDate(now.getDate() + daysToAdd);
+      const daysToAdd = REVISION_INTERVALS[currentStage];
+      const nextDate = new Date();
+      nextDate.setDate(now.getDate() + daysToAdd);
 
-        await updateDoc(docRef, {
-          isSolved: true,
-          revisionStage: currentStage + 1,
-          nextReviewAt: Timestamp.fromDate(nextDate),
-          solvedAt: serverTimestamp(),
-        });
+      await updateDoc(docRef, {
+        isSolved: true,
+        revisionStage: currentStage + 1,
+        nextReviewAt: Timestamp.fromDate(nextDate),
+        solvedAt: serverTimestamp(),
+      });
     }
   } else {
     // First time solving
@@ -89,26 +93,34 @@ export const updateProblemProgress = async (userId: string, problemId: string, p
   await updateActivityLog(userId);
 };
 
-export const removeProblemProgress = async (userId: string, problemId: string) => {
+export const removeProblemProgress = async (
+  userId: string,
+  problemId: string,
+) => {
   const docRef = doc(db, "users", userId, "questionProgress", problemId);
   await deleteDoc(docRef);
   // Note: We usually don't decrement activity log to preserve history of "work done"
 };
 
-export const subscribeToProgress = (userId: string, callback: (data: Record<string, ProgressRecord>) => void) => {
-    if (typeof window === 'undefined') return () => {};
+export const subscribeToProgress = (
+  userId: string,
+  callback: (data: Record<string, ProgressRecord>) => void,
+) => {
+  if (typeof window === "undefined") return () => {};
 
-    const q = collection(db, "users", userId, "questionProgress");
-    
-    return onSnapshot(q, (snapshot: any) => {
-        const progressData: Record<string, ProgressRecord> = {};
-        snapshot.forEach((doc: any) => {
-            const data = doc.data();
-            progressData[doc.id] = {
-                ...data,
-                nextReviewAt: data.nextReviewAt?.toDate ? data.nextReviewAt.toDate().toISOString() : null
-            } as ProgressRecord;
-        });
-        callback(progressData);
+  const q = collection(db, "users", userId, "questionProgress");
+
+  return onSnapshot(q, (snapshot: any) => {
+    const progressData: Record<string, ProgressRecord> = {};
+    snapshot.forEach((doc: any) => {
+      const data = doc.data();
+      progressData[doc.id] = {
+        ...data,
+        nextReviewAt: data.nextReviewAt?.toDate
+          ? data.nextReviewAt.toDate().toISOString()
+          : null,
+      } as ProgressRecord;
     });
+    callback(progressData);
+  });
 };

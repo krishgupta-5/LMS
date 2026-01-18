@@ -1,9 +1,12 @@
 'use client';
 
-import { useAuthGuard } from '@/lib/useAuthGuard';
-import AppShell from '@/components/ui/AppShell';
-import { useEffect, useState } from 'react';
-import { getUserProblemStats, ProblemStats } from '@/services/dashboard.service';
+import { useAuthGuard } from "@/lib/useAuthGuard";
+import AppShell from "@/components/ui/AppShell";
+import { useEffect, useState } from "react";
+import {
+  getUserProblemStats,
+  ProblemStats,
+} from "@/services/dashboard.service";
 
 export default function PracticeArenaPage() {
   const user = useAuthGuard();
@@ -48,7 +51,7 @@ export default function PracticeArenaPage() {
         <div className="absolute top-[-10%] w-[70vw] h-[70vh] bg-blue-700/10 blur-[130px] rounded-full animate-pulse" />
         <div
           className="absolute top-[5%] w-[50vw] h-[50vh] bg-indigo-600/10 blur-[100px] rounded-full animate-pulse"
-          style={{ animationDelay: '1.5s' }}
+          style={{ animationDelay: "1.5s" }}
         />
       </div>
 
@@ -85,7 +88,9 @@ export default function PracticeArenaPage() {
             <div className="space-y-8">
               {/* Header */}
               <div>
-                <h1 className="text-3xl font-bold text-white mb-2">Practice Arena</h1>
+                <h1 className="text-3xl font-bold text-white mb-2">
+                  Practice Arena
+                </h1>
                 <p className="text-gray-400">
                   Track your problem-solving progress and challenge yourself
                 </p>
@@ -93,14 +98,18 @@ export default function PracticeArenaPage() {
 
               {/* Problem Statistics */}
               <div className="bg-[#02040a]/50 backdrop-blur-sm border border-blue-500/10 rounded-2xl p-6">
-                <h2 className="text-xl font-bold text-white mb-6">Your Problem Solving Stats</h2>
+                <h2 className="text-xl font-bold text-white mb-6">
+                  Your Problem Solving Stats
+                </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                   <div className="bg-gradient-to-br from-green-500/20 to-green-600/10 border border-green-500/20 rounded-xl p-4">
                     <div className="text-3xl font-bold text-green-400 mb-1">
                       {problemStats?.totalSolved || 0}
                     </div>
-                    <div className="text-sm text-gray-400">Total Problems Solved</div>
+                    <div className="text-sm text-gray-400">
+                      Total Problems Solved
+                    </div>
                   </div>
 
                   <div className="bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-500/20 rounded-xl p-4">
@@ -130,8 +139,12 @@ export default function PracticeArenaPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div className="bg-[#02040a]/50 backdrop-blur-sm border border-blue-500/10 rounded-2xl p-6 hover:border-blue-500/30 transition-colors cursor-pointer">
                   <div className="text-3xl mb-4">📚</div>
-                  <h3 className="text-lg font-bold text-white mb-2">Arrays & Strings</h3>
-                  <p className="text-sm text-gray-400 mb-4">Master fundamental data structures</p>
+                  <h3 className="text-lg font-bold text-white mb-2">
+                    Arrays & Strings
+                  </h3>
+                  <p className="text-sm text-gray-400 mb-4">
+                    Master fundamental data structures
+                  </p>
                   <div className="flex justify-between items-center">
                     <span className="text-xs text-gray-500">45 problems</span>
                     <span className="text-xs text-blue-400">Start →</span>
@@ -140,7 +153,9 @@ export default function PracticeArenaPage() {
 
                 <div className="bg-[#02040a]/50 backdrop-blur-sm border border-blue-500/10 rounded-2xl p-6 hover:border-blue-500/30 transition-colors cursor-pointer">
                   <div className="text-3xl mb-4">🌳</div>
-                  <h3 className="text-lg font-bold text-white mb-2">Trees & Graphs</h3>
+                  <h3 className="text-lg font-bold text-white mb-2">
+                    Trees & Graphs
+                  </h3>
                   <p className="text-sm text-gray-400 mb-4">
                     Advanced data structures and algorithms
                   </p>
@@ -152,8 +167,12 @@ export default function PracticeArenaPage() {
 
                 <div className="bg-[#02040a]/50 backdrop-blur-sm border border-blue-500/10 rounded-2xl p-6 hover:border-blue-500/30 transition-colors cursor-pointer">
                   <div className="text-3xl mb-4">🔄</div>
-                  <h3 className="text-lg font-bold text-white mb-2">Dynamic Programming</h3>
-                  <p className="text-sm text-gray-400 mb-4">Complex problem-solving techniques</p>
+                  <h3 className="text-lg font-bold text-white mb-2">
+                    Dynamic Programming
+                  </h3>
+                  <p className="text-sm text-gray-400 mb-4">
+                    Complex problem-solving techniques
+                  </p>
                   <div className="flex justify-between items-center">
                     <span className="text-xs text-gray-500">52 problems</span>
                     <span className="text-xs text-blue-400">Start →</span>
@@ -162,8 +181,12 @@ export default function PracticeArenaPage() {
 
                 <div className="bg-[#02040a]/50 backdrop-blur-sm border border-blue-500/10 rounded-2xl p-6 hover:border-blue-500/30 transition-colors cursor-pointer">
                   <div className="text-3xl mb-4">🔍</div>
-                  <h3 className="text-lg font-bold text-white mb-2">Searching & Sorting</h3>
-                  <p className="text-sm text-gray-400 mb-4">Essential algorithmic techniques</p>
+                  <h3 className="text-lg font-bold text-white mb-2">
+                    Searching & Sorting
+                  </h3>
+                  <p className="text-sm text-gray-400 mb-4">
+                    Essential algorithmic techniques
+                  </p>
                   <div className="flex justify-between items-center">
                     <span className="text-xs text-gray-500">28 problems</span>
                     <span className="text-xs text-blue-400">Start →</span>
@@ -172,8 +195,12 @@ export default function PracticeArenaPage() {
 
                 <div className="bg-[#02040a]/50 backdrop-blur-sm border border-blue-500/10 rounded-2xl p-6 hover:border-blue-500/30 transition-colors cursor-pointer">
                   <div className="text-3xl mb-4">🎯</div>
-                  <h3 className="text-lg font-bold text-white mb-2">Two Pointers</h3>
-                  <p className="text-sm text-gray-400 mb-4">Efficient problem-solving patterns</p>
+                  <h3 className="text-lg font-bold text-white mb-2">
+                    Two Pointers
+                  </h3>
+                  <p className="text-sm text-gray-400 mb-4">
+                    Efficient problem-solving patterns
+                  </p>
                   <div className="flex justify-between items-center">
                     <span className="text-xs text-gray-500">31 problems</span>
                     <span className="text-xs text-blue-400">Start →</span>
@@ -182,7 +209,9 @@ export default function PracticeArenaPage() {
 
                 <div className="bg-[#02040a]/50 backdrop-blur-sm border border-blue-500/10 rounded-2xl p-6 hover:border-blue-500/30 transition-colors cursor-pointer">
                   <div className="text-3xl mb-4">🧮</div>
-                  <h3 className="text-lg font-bold text-white mb-2">Math & Bit Manipulation</h3>
+                  <h3 className="text-lg font-bold text-white mb-2">
+                    Math & Bit Manipulation
+                  </h3>
                   <p className="text-sm text-gray-400 mb-4">
                     Mathematical concepts and bit operations
                   </p>
@@ -195,28 +224,40 @@ export default function PracticeArenaPage() {
 
               {/* Recent Submissions */}
               <div className="bg-[#02040a]/50 backdrop-blur-sm border border-blue-500/10 rounded-2xl p-6">
-                <h2 className="text-xl font-bold text-white mb-6">Recent Activity</h2>
+                <h2 className="text-xl font-bold text-white mb-6">
+                  Recent Activity
+                </h2>
                 <div className="space-y-3">
                   <div className="flex items-center justify-between p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
                     <div className="flex items-center gap-3">
                       <div className="w-2 h-2 bg-green-400 rounded-full"></div>
                       <span className="text-white">Two Sum</span>
                     </div>
-                    <span className="text-xs text-green-400">Solved • 2 hours ago</span>
+                    <span className="text-xs text-green-400">
+                      Solved • 2 hours ago
+                    </span>
                   </div>
                   <div className="flex items-center justify-between p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
                     <div className="flex items-center gap-3">
                       <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                      <span className="text-white">Binary Tree Inorder Traversal</span>
+                      <span className="text-white">
+                        Binary Tree Inorder Traversal
+                      </span>
                     </div>
-                    <span className="text-xs text-green-400">Solved • 1 day ago</span>
+                    <span className="text-xs text-green-400">
+                      Solved • 1 day ago
+                    </span>
                   </div>
                   <div className="flex items-center justify-between p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                     <div className="flex items-center gap-3">
                       <div className="w-2 h-2 bg-yellow-400 rounded-full"></div>
-                      <span className="text-white">Longest Substring Without Repeating</span>
+                      <span className="text-white">
+                        Longest Substring Without Repeating
+                      </span>
                     </div>
-                    <span className="text-xs text-yellow-400">Attempted • 2 days ago</span>
+                    <span className="text-xs text-yellow-400">
+                      Attempted • 2 days ago
+                    </span>
                   </div>
                 </div>
               </div>

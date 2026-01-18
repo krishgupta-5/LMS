@@ -1,6 +1,13 @@
-import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import { withFirestoreRetry } from '@/lib/firestoreRetry';
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  where,
+} from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { withFirestoreRetry } from "@/lib/firestoreRetry";
 
 export type Lesson = {
   id: string;
@@ -34,9 +41,11 @@ export async function getLessonById(lessonId: string): Promise<Lesson | null> {
   return { id: snap.id, ...snap.data() } as Lesson;
 }
 
-export async function listLessonsByCourseId(courseId: string): Promise<Lesson[]> {
-  const ref = collection(db, 'lessons');
-  const q = query(ref, where('courseId', '==', courseId));
+export async function listLessonsByCourseId(
+  courseId: string,
+): Promise<Lesson[]> {
+  const ref = collection(db, "lessons");
+  const q = query(ref, where("courseId", "==", courseId));
   const snap = await withFirestoreRetry(() => getDocs(q));
 
   const lessons = snap.docs.map(d => ({
@@ -48,8 +57,10 @@ export async function listLessonsByCourseId(courseId: string): Promise<Lesson[]>
   return lessons.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
-export async function listPublishedLessonsByCourseId(courseId: string): Promise<Lesson[]> {
+export async function listPublishedLessonsByCourseId(
+  courseId: string,
+): Promise<Lesson[]> {
   const all = await listLessonsByCourseId(courseId);
   // Change: Explicitly allow undefined to be true so data shows even if isPublished isn't set
-  return all.filter(l => l.isPublished !== false);
+  return all.filter((l) => l.isPublished !== false);
 }

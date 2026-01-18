@@ -13,9 +13,21 @@ const db = getFirestore();
 
 const args = new Set(process.argv.slice(2));
 const seedModulesEnabled =
+<<<<<<< HEAD
   args.size === 0 || args.has('--all') || args.has('--modules') || args.has('--module');
 const seedLessonsEnabled =
   args.size === 0 || args.has('--all') || args.has('--lessons') || args.has('--lesson');
+=======
+  args.size === 0 ||
+  args.has("--all") ||
+  args.has("--modules") ||
+  args.has("--module");
+const seedLessonsEnabled =
+  args.size === 0 ||
+  args.has("--all") ||
+  args.has("--lessons") ||
+  args.has("--lesson");
+>>>>>>> 9e3037a (Update codebase with recent changes)
 
 async function seedModules() {
   const batch = db.batch();

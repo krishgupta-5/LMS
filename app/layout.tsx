@@ -9,12 +9,9 @@ export const metadata = {
   title: 'Babua LMS',
   description: 'Free, practical tech education',
   icons: {
-    icon: [
-      { url: '/main-logo.png', sizes: '32x32', type: 'image/png' },
-      { url: '/main-logo.png', sizes: '192x192', type: 'image/png' },
-      { url: '/main-logo.png', sizes: '512x512', type: 'image/png' },
-    ],
-    apple: '/main-logo.png',
+    icon: "/favicon-graduation.svg",
+    shortcut: "/favicon-graduation.svg",
+    apple: "/favicon-graduation.svg",
   },
   manifest: '/site.webmanifest',
 };
@@ -28,13 +25,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="shortcut icon" href="/main-logo.png" />
         <link rel="apple-touch-icon" href="/main-logo.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin=""
+        />
         <link
           href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="bg-background text-foreground antialiased" suppressHydrationWarning>
+      <body
+        className="bg-background text-foreground antialiased"
+        suppressHydrationWarning
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -42,13 +46,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           disableTransitionOnChange
         >
           <AuthProvider>
-            <AlertProvider>
-              <ToastProvider>
-                <ConditionalNavbar />
-                <main>{children}</main>
-                <ToastContainer />
-              </ToastProvider>
-            </AlertProvider>
+            <ToastProvider>
+              <ConditionalNavbar />
+              <main>{children}</main>
+              <ToastContainer />
+            </ToastProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

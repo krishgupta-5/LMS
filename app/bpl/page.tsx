@@ -1,10 +1,7 @@
-'use client';
-
-import { useState, useEffect } from 'react';
-import AppShell from '@/components/ui/AppShell';
-import Container from '@/components/ui/Container';
-import Footer from '@/components/layout/Footer';
-import Link from 'next/link';
+import AppShell from "@/components/ui/AppShell";
+import Container from "@/components/ui/Container";
+import Footer from "@/components/layout/Footer";
+import Link from "next/link";
 import {
   Zap,
   Trophy,
@@ -19,7 +16,9 @@ import {
   RefreshCw,
   Power,
   Heart,
-} from 'lucide-react';
+} from "lucide-react";
+
+import { useState, useEffect } from 'react';
 import {
   getHackathonConfig,
   getTimelineEvents,
@@ -157,7 +156,7 @@ export default function BPLPage() {
         className="fixed inset-0 z-0 pointer-events-none opacity-20"
         style={{
           backgroundImage: `linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)`,
-          backgroundSize: '40px 40px',
+          backgroundSize: "40px 40px",
         }}
       />
       <div className="fixed top-0 left-0 right-0 h-full bg-[#000000] -z-50" />
@@ -165,19 +164,9 @@ export default function BPLPage() {
       <Container className="pt-8 sm:pt-16 pb-20 relative z-10">
         {/* --- HERO SECTION --- */}
         <div className="flex flex-col items-center text-center gap-8 mb-24">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-3 px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/50 backdrop-blur-md">
-            <div className="flex relative w-1.5 h-1.5">
-              <span
-                className={`animate-ping absolute inline-flex h-full w-full rounded-full ${pageVisibility.bpl ? 'bg-red-500' : 'bg-zinc-500'} opacity-75`}
-              ></span>
-              <span
-                className={`relative inline-flex rounded-full h-1.5 w-1.5 ${pageVisibility.bpl ? 'bg-red-500' : 'bg-zinc-500'}`}
-              ></span>
-            </div>
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-300">
-              BPL Hackathon • {pageVisibility.bpl ? 'Season 1' : 'Offline'}
-            </span>
+          <div className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-950/30 px-4 py-1.5 text-[10px] font-bold text-red-500 uppercase tracking-widest backdrop-blur-md shadow-[0_0_15px_-5px_rgba(220,38,38,0.5)]">
+            <Zap className="w-3 h-3 fill-current" />
+            BPL Hackathon • Season 1
           </div>
 
           {/* Title */}
@@ -185,17 +174,17 @@ export default function BPLPage() {
             Babua <span className="text-red-600">Premier League</span>
           </h1>
 
-          {/* Description */}
-          <p className="text-sm md:text-base text-zinc-500 max-w-xl leading-relaxed font-medium">
-            A product-focused hackathon where you build a real cohort-based LMS. Work in teams,
-            think like engineers, and get industry exposure.
+          <p className="text-xl text-zinc-400 leading-relaxed max-w-3xl mx-auto font-medium">
+            A product-focused hackathon where you build a real cohort-based LMS.
+            Work in teams, think like engineers, and get{" "}
+            <span className="text-white">industry exposure</span>.
           </p>
 
-          {/* Action Buttons */}
-          <div className="mt-8 flex flex-col md:flex-row gap-4 w-full justify-center items-center">
-            {/* Join Hackathon */}
+          {/* --- HERO ACTION BUTTONS (3 BUTTONS) --- */}
+          <div className="mt-10 flex flex-col md:flex-row gap-4 w-full justify-center items-center">
+            {/* 1. JOIN BUTTON (Primary) */}
             <a
-              href={hackathonConfig.joinLink}
+              href="https://docs.google.com/forms/d/e/1FAIpQLSfFHCMcs8GO4hMZy7QQuKAUty42T0t93Uc0LskS3-tNnw7CDQ/viewform"
               target="_blank"
               rel="noopener noreferrer"
               className="w-full md:w-auto px-8 py-4 text-sm font-black uppercase italic tracking-wider bg-red-600 text-white hover:bg-red-500 shadow-[0_0_20px_rgba(220,38,38,0.4)] border border-red-500 rounded transform skew-x-[-10deg] transition-all hover:scale-105 hover:-translate-y-1 flex items-center justify-center gap-2 min-w-[200px]"
@@ -205,9 +194,9 @@ export default function BPLPage() {
               </div>
             </a>
 
-            {/* Submit Project */}
+            {/* 2. SUBMIT PROJECT (Secondary High-Contrast) - UPDATED LINK */}
             <a
-              href={hackathonConfig.submitLink}
+              href="https://docs.google.com/forms/d/e/1FAIpQLSenJegpTFriCSISnUViiefgWlD-kFDsHKejZdUe3WVQuKcGUA/closedform"
               target="_blank"
               rel="noopener noreferrer"
               className="w-full md:w-auto px-8 py-4 text-sm font-black uppercase italic tracking-wider bg-white text-black hover:bg-zinc-200 border border-white rounded transform skew-x-[-10deg] transition-all hover:scale-105 hover:-translate-y-1 flex items-center justify-center gap-2 min-w-[200px]"
@@ -217,7 +206,7 @@ export default function BPLPage() {
               </div>
             </a>
 
-            {/* Leaderboard */}
+            {/* 3. LEADERBOARD (Tertiary Ghost) */}
             <Link
               href="/bpl/leaderboard"
               className="w-full md:w-auto px-8 py-4 text-sm font-black uppercase italic tracking-wider border border-zinc-700 text-zinc-400 hover:text-white hover:border-white hover:bg-white/5 rounded transform skew-x-[-10deg] transition-all flex items-center justify-center min-w-[200px]"
@@ -229,9 +218,49 @@ export default function BPLPage() {
           </div>
         </div>
 
-        {/* --- 2. CURRENT HACKATHON & RULES --- */}
-        <div id="problem" className="grid lg:grid-cols-12 gap-12 items-start mb-32">
-          {/* Main Problem Card */}
+        {/* --- 1. WHAT IS BPL? --- */}
+        <div className="mb-32">
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              {
+                title: "Real Product Problem",
+                desc: "Build a real LMS and cohort platform inspired by Babua learning.",
+                icon: <Code className="w-6 h-6" />,
+              },
+              {
+                title: "Team Based Hackathon",
+                desc: "Participate in a team of 2 and experience real-world collaboration.",
+                icon: <Users className="w-6 h-6" />,
+              },
+              {
+                title: "Industry Internship",
+                desc: "Top performers get internship opportunities in real industry.",
+                icon: <Trophy className="w-6 h-6" />,
+              },
+            ].map((feature, i) => (
+              <div
+                key={i}
+                className="group relative p-8 border border-zinc-800 bg-[#09090b] rounded-2xl hover:border-red-500/30 transition-all hover:-translate-y-1"
+              >
+                <div className="h-12 w-12 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-red-500 mb-6 group-hover:bg-red-600 group-hover:text-white transition-colors shadow-lg">
+                  {feature.icon}
+                </div>
+                <h3 className="text-xl font-bold text-white mb-2 uppercase tracking-wide">
+                  {feature.title}
+                </h3>
+                <p className="text-zinc-500 leading-relaxed text-sm font-medium group-hover:text-zinc-400">
+                  {feature.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* --- 2. CURRENT HACKATHON --- */}
+        <div
+          id="problem"
+          className="grid lg:grid-cols-12 gap-12 items-start mb-32"
+        >
           <div className="lg:col-span-8">
             <div className="flex items-center gap-4 mb-8">
               <h2 className="text-3xl font-black text-white italic uppercase tracking-tighter">
@@ -255,10 +284,21 @@ export default function BPLPage() {
                 </h3>
 
                 <div className="space-y-6 text-zinc-400 leading-relaxed font-medium mb-8">
-                  <p>{hackathonConfig.problemDesc}</p>
+                  <p>
+                    Design and build a cohort-based LMS inspired by Babua’s
+                    learning philosophy. The system should focus on structured
+                    learning, clean UX, and scalability.
+                  </p>
 
                   <ul className="grid sm:grid-cols-2 gap-3">
-                    {hackathonConfig.problemRequirements.map((item, i) => (
+                    {[
+                      "Cohort creation logic",
+                      "Learner progress tracking",
+                      "Interactive Dashboard",
+                      "Assignment Submission",
+                      "Free/Paid Tier Logic",
+                      "Admin Controls",
+                    ].map((item, i) => (
                       <li key={i} className="flex gap-3 items-center text-sm">
                         <div className="h-1.5 w-1.5 rounded-full bg-red-500 flex-shrink-0" />
                         <span className="text-zinc-300">{item}</span>
@@ -275,25 +315,19 @@ export default function BPLPage() {
                       <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 flex items-center gap-1 mb-1">
                         <Calendar className="w-3 h-3" /> Deadline
                       </p>
-                      <p className="text-lg font-bold text-white">
-                        {new Date(hackathonConfig.deadline).toLocaleDateString('en-US', {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </p>
+                      <p className="text-lg font-bold text-white">1 Jan 2026</p>
                     </div>
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 flex items-center gap-1 mb-1">
                         <Users className="w-3 h-3" /> Team
                       </p>
-                      <p className="text-lg font-bold text-white">{hackathonConfig.teamSize}</p>
+                      <p className="text-lg font-bold text-white">2 Members</p>
                     </div>
                   </div>
 
-                  {/* View Problem Button */}
+                  {/* View Problem Button - UPDATED LINK */}
                   <a
-                    href={hackathonConfig.problemPdf}
+                    href="https://github.com/team-codebug/babua-dsa-patterns-course/blob/main/BPL-Problem-Statement.pdf"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full md:w-auto px-6 py-3 text-xs font-bold uppercase tracking-wider bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 hover:border-zinc-600 rounded flex items-center justify-center gap-2 transition-all"
@@ -313,16 +347,30 @@ export default function BPLPage() {
                 <Zap className="w-4 h-4 text-red-500" /> Rule Book
               </h3>
               <div className="space-y-6">
-                {hackathonConfig.rules.map((rule, i) => (
+                {[
+                  { title: "Team Size", desc: "Exactly 2 members per team." },
+                  {
+                    title: "Original Work",
+                    desc: "No copied projects or templates.",
+                  },
+                  {
+                    title: "Submission",
+                    desc: "GitHub repository + demo video.",
+                  },
+                  {
+                    title: "Evaluation",
+                    desc: "Product thinking, UX, and scalability.",
+                  },
+                ].map((rule, i) => (
                   <div key={i} className="flex gap-4 group">
                     <div className="text-zinc-600 font-black text-xl group-hover:text-red-500 transition-colors">
                       0{i + 1}
                     </div>
                     <div>
                       <h4 className="font-bold text-white text-sm uppercase tracking-wide">
-                        {rule.split(':')[0]}
+                        {rule.title}
                       </h4>
-                      <p className="text-xs text-zinc-500 mt-1 font-medium">{rule.split(':')[1]}</p>
+                      <p className="text-xs text-zinc-500 mt-1 font-medium">{rule.desc}</p>
                     </div>
                   </div>
                 ))}
@@ -331,83 +379,19 @@ export default function BPLPage() {
 
             {/* Ready to Build Box */}
             <div className="rounded-2xl border border-red-900/30 bg-gradient-to-b from-red-950/20 to-black p-8 text-center">
-              <h3 className="text-xl font-bold text-white mb-2 italic">Ready to Build?</h3>
-              <p className="text-sm text-zinc-400 mb-6">Build real systems. Learn by doing.</p>
+              <h3 className="text-xl font-bold text-white mb-2 italic">
+                Ready to Build?
+              </h3>
+              <p className="text-sm text-zinc-400 mb-6">
+                Build real systems. Learn by doing.
+              </p>
               <a
-                href={hackathonConfig.joinLink}
+                href="https://docs.google.com/forms/d/e/1FAIpQLSfFHCMcs8GO4hMZy7QQuKAUty42T0t93Uc0LskS3-tNnw7CDQ/viewform"
                 target="_blank"
                 className="block w-full py-3 bg-white text-black hover:bg-zinc-200 font-bold uppercase tracking-wider text-xs rounded transition-colors"
               >
                 Join BPL Hackathon
               </a>
-            </div>
-          </div>
-        </div>
-
-        {/* --- 3. EVENT TIMELINE (NEWLY ADDED) --- */}
-        <div id="timeline" className="mb-32">
-          <div className="flex items-center gap-4 mb-16 justify-center">
-            <div className="h-px w-12 bg-gradient-to-r from-transparent to-red-900/50"></div>
-            <h2 className="text-3xl font-black text-white italic uppercase tracking-tighter text-center">
-              Event <span className="text-red-600">Timeline</span>
-            </h2>
-            <div className="h-px w-12 bg-gradient-to-l from-transparent to-red-900/50"></div>
-          </div>
-
-          <div className="relative max-w-4xl mx-auto">
-            {/* Vertical Center Line */}
-            <div className="absolute left-[20px] md:left-1/2 top-0 bottom-0 w-px border-l border-dashed border-red-800/40 md:-ml-[0.5px]"></div>
-
-            <div className="space-y-12">
-              {timelineEvents.map((event, index) => (
-                <div
-                  key={index}
-                  className="relative flex flex-col md:flex-row items-start md:items-center group"
-                >
-                  {/* Phase Marker (The Box on the Line) */}
-                  <div className="absolute left-[20px] md:left-1/2 -translate-x-1/2 flex flex-col items-center justify-center z-10">
-                    <div
-                      className={`w-10 h-10 border ${event.status === 'completed' ? 'bg-red-900/20 border-red-500 text-red-500' : 'bg-black border-zinc-800 text-zinc-500 group-hover:border-red-500 group-hover:text-red-500'} flex items-center justify-center text-[10px] font-bold uppercase tracking-tighter shadow-[0_0_10px_rgba(0,0,0,0.5)] transition-all transform group-hover:scale-110`}
-                    >
-                      {index + 1}
-                    </div>
-                  </div>
-
-                  {/* Content Box */}
-                  <div
-                    className={`w-full md:w-1/2 pl-16 md:pl-0 ${index % 2 === 0 ? 'md:pr-16 md:text-right' : 'md:pl-16 md:ml-auto'}`}
-                  >
-                    <div className="border border-zinc-800 bg-[#09090b] hover:border-red-500/30 p-6 rounded-xl transition-all relative overflow-hidden group-hover:bg-[#09090b]/80">
-                      {/* Glow effect */}
-                      <div className="absolute top-0 right-0 p-20 bg-red-600/5 blur-[60px] pointer-events-none group-hover:bg-red-600/10 transition-colors"></div>
-
-                      <div
-                        className={`flex flex-col gap-2 ${index % 2 === 0 ? 'md:items-end' : 'md:items-start'}`}
-                      >
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest border border-red-900/30 px-2 py-1 rounded bg-red-950/20">
-                            {event.date}
-                          </span>
-                        </div>
-
-                        <h3 className="text-xl font-black text-white italic uppercase tracking-wide group-hover:text-red-500 transition-colors">
-                          PHASE {index + 1}: {event.title}
-                        </h3>
-
-                        <p className="text-sm text-zinc-400 font-medium leading-relaxed">
-                          {event.desc}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* End Line Decoration */}
-            <div className="absolute left-[20px] md:left-1/2 bottom-[-40px] -translate-x-1/2 text-red-900/50 animate-pulse">
-              <div className="w-2 h-2 rounded-full bg-red-900/50 mb-1 mx-auto"></div>
-              <div className="w-1 h-1 rounded-full bg-red-900/30 mx-auto"></div>
             </div>
           </div>
         </div>

@@ -6,9 +6,9 @@ import {
   query,
   where,
   DocumentSnapshot,
-} from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import { withFirestoreRetry } from '@/lib/firestoreRetry';
+} from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { withFirestoreRetry } from "@/lib/firestoreRetry";
 
 export type Course = {
   id: string;
@@ -29,8 +29,12 @@ const sanitizeData = (doc: DocumentSnapshot) => {
     id: doc.id,
     ...data,
     // Convert Timestamps to ISO Strings
-    createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : null,
-    updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate().toISOString() : null,
+    createdAt: data.createdAt?.toDate
+      ? data.createdAt.toDate().toISOString()
+      : null,
+    updatedAt: data.updatedAt?.toDate
+      ? data.updatedAt.toDate().toISOString()
+      : null,
   };
 };
 

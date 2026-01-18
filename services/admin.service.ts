@@ -11,8 +11,8 @@ import {
   orderBy,
   setDoc,
   DocumentSnapshot,
-} from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+} from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 // --- HELPER: Sanitize Firestore Data ---
 const sanitizeData = (doc: DocumentSnapshot) => {
@@ -22,8 +22,12 @@ const sanitizeData = (doc: DocumentSnapshot) => {
     id: doc.id,
     ...data,
     // Convert Timestamps to ISO Strings
-    createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : null,
-    updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate().toISOString() : null,
+    createdAt: data.createdAt?.toDate
+      ? data.createdAt.toDate().toISOString()
+      : null,
+    updatedAt: data.updatedAt?.toDate
+      ? data.updatedAt.toDate().toISOString()
+      : null,
   };
 };
 
@@ -77,36 +81,40 @@ export async function updateCourse(
     learningOutcomes?: string[];
     resources?: any[];
     faq?: any[];
-  }>
+  }>,
 ) {
-  const ref = doc(db, 'courses', courseId);
+  const ref = doc(db, "courses", courseId);
   await updateDoc(ref, { ...data, updatedAt: serverTimestamp() });
 }
 
 export async function deleteCourse(courseId: string) {
   if (
-    typeof window !== 'undefined' &&
-    !confirm('Delete course? This will orphan all modules/lessons.')
+    typeof window !== "undefined" &&
+    !confirm("Delete course? This will orphan all modules/lessons.")
   )
     return;
-  await deleteDoc(doc(db, 'courses', courseId));
+  await deleteDoc(doc(db, "courses", courseId));
 }
 
 // --- MODULE OPERATIONS ---
 
 export async function getAdminModules(courseId: string) {
   const q = query(
-    collection(db, 'modules'),
-    where('courseId', '==', courseId),
-    orderBy('order', 'asc')
+    collection(db, "modules"),
+    where("courseId", "==", courseId),
+    orderBy("order", "asc"),
   );
   const snap = await getDocs(q);
   // ✅ Applied sanitization
   return snap.docs.map(sanitizeData);
 }
 
-export async function createModule(courseId: string, title: string, order: number) {
-  await addDoc(collection(db, 'modules'), {
+export async function createModule(
+  courseId: string,
+  title: string,
+  order: number,
+) {
+  await addDoc(collection(db, "modules"), {
     courseId,
     title,
     order,
@@ -123,9 +131,9 @@ export async function deleteModule(moduleId: string) {
 
 export async function getAdminLessons(courseId: string) {
   const q = query(
-    collection(db, 'lessons'),
-    where('courseId', '==', courseId),
-    orderBy('order', 'asc')
+    collection(db, "lessons"),
+    where("courseId", "==", courseId),
+    orderBy("order", "asc"),
   );
   const snap = await getDocs(q);
   // ✅ Applied sanitization
@@ -142,9 +150,9 @@ export async function createLesson(
     duration?: string;
     questions?: any[];
     notes?: any[];
-  }
+  },
 ) {
-  await addDoc(collection(db, 'lessons'), {
+  await addDoc(collection(db, "lessons"), {
     courseId,
     moduleId,
     ...data,
@@ -168,6 +176,6 @@ export async function updateLesson(lessonId: string, data: any) {
       ...cleanData,
       updatedAt: serverTimestamp(),
     },
-    { merge: true }
+    { merge: true },
   );
 }

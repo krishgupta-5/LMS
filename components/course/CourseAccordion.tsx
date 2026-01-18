@@ -3,14 +3,23 @@
 import { useState } from 'react';
 
 type Module = { id: string; title: string };
-type Lesson = { id: string; title: string; moduleId: string; duration?: string; order?: number };
+type Lesson = {
+  id: string;
+  title: string;
+  moduleId: string;
+  duration?: string;
+  order?: number;
+};
 
 interface CourseAccordionProps {
   modules: Module[];
   lessons: Lesson[];
 }
 
-export default function CourseAccordion({ modules, lessons }: CourseAccordionProps) {
+export default function CourseAccordion({
+  modules,
+  lessons,
+}: CourseAccordionProps) {
   const [openModuleId, setOpenModuleId] = useState<string | null>(null);
 
   const toggleModule = (id: string) => {
@@ -30,8 +39,8 @@ export default function CourseAccordion({ modules, lessons }: CourseAccordionPro
             key={module.id}
             className={`rounded-2xl border transition-all overflow-hidden ${
               isOpen
-                ? 'border-white/20 bg-white/[0.05]'
-                : 'border-white/5 bg-[#0A0A0A] hover:border-white/10'
+                ? "border-white/20 bg-white/[0.05]"
+                : "border-white/5 bg-[#0A0A0A] hover:border-white/10"
             }`}
           >
             {/* MODULE HEADER */}
@@ -43,26 +52,33 @@ export default function CourseAccordion({ modules, lessons }: CourseAccordionPro
                 <div
                   className={`h-10 w-10 shrink-0 rounded-full flex items-center justify-center font-mono text-lg font-bold transition-colors ${
                     isOpen
-                      ? 'bg-white text-black'
-                      : 'bg-white/5 text-gray-500 group-hover:text-white'
+                      ? "bg-white text-black"
+                      : "bg-white/5 text-gray-500 group-hover:text-white"
                   }`}
                 >
-                  {(index + 1).toString().padStart(2, '0')}
+                  {(index + 1).toString().padStart(2, "0")}
                 </div>
                 <div>
                   <h4
-                    className={`text-xl font-bold transition-colors ${isOpen ? 'text-white' : 'text-gray-300'}`}
+                    className={`text-xl font-bold transition-colors ${isOpen ? "text-white" : "text-gray-300"}`}
                   >
                     {module.title}
                   </h4>
-                  <p className="text-sm text-gray-500 mt-1">{moduleLessons.length} Lessons</p>
+                  <p className="text-sm text-gray-500 mt-1">
+                    {moduleLessons.length} Lessons
+                  </p>
                 </div>
               </div>
 
               <div
-                className={`h-8 w-8 rounded-full flex items-center justify-center transition-transform duration-300 ${isOpen ? 'rotate-180 bg-white/10 text-white' : 'text-gray-500'}`}
+                className={`h-8 w-8 rounded-full flex items-center justify-center transition-transform duration-300 ${isOpen ? "rotate-180 bg-white/10 text-white" : "text-gray-500"}`}
               >
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg
+                  className="h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"

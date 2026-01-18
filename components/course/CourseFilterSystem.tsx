@@ -75,8 +75,8 @@ export default function CourseFilterSystem({ courses }: { courses: any[] }) {
             <h3 className="text-xl font-bold text-white">No courses found</h3>
           </div>
         ) : (
-          filteredCourses.map(course => {
-            const imageSrc = course.thumbnailUrl || '/course-placeholder.jpeg';
+          filteredCourses.map((course) => {
+            const imageSrc = course.thumbnailUrl || "/course-placeholder.jpeg";
 
             return (
               <a key={course.id} href={`/courses/${course.id}`} className="group block h-full">

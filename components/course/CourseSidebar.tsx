@@ -45,7 +45,9 @@ export default function CourseSidebar({
 
         <div className="space-y-6">
           {modules.map((module, mIdx) => {
-            const moduleLessons = sortedLessons.filter(l => l.moduleId === module.id);
+            const moduleLessons = sortedLessons.filter(
+              (l) => l.moduleId === module.id,
+            );
             if (moduleLessons.length === 0) return null;
 
             return (
@@ -81,8 +83,8 @@ export default function CourseSidebar({
                             isCompleted
                               ? 'bg-green-500 text-black' // Green Tick Style
                               : isActive
-                                ? 'bg-blue-500 text-black'
-                                : 'bg-white/5 text-gray-600 group-hover:bg-white/10'
+                                ? "bg-blue-500 text-black"
+                                : "bg-white/5 text-gray-600 group-hover:bg-white/10"
                           }`}
                         >
                           {isCompleted ? (

@@ -38,7 +38,11 @@ export default function CourseDetailActions({
       // 2. Logic: If they have completed lessons, resume from last accessed. If no completed lessons, go to first lesson.
       let targetLesson: string;
 
-      if (progress && progress.completedLessons && progress.completedLessons.length > 0) {
+      if (
+        progress &&
+        progress.completedLessons &&
+        progress.completedLessons.length > 0
+      ) {
         // Existing user with progress - go to last accessed lesson
         targetLesson = progress.lastAccessedLesson || firstLessonId;
       } else {
@@ -74,7 +78,11 @@ export default function CourseDetailActions({
         disabled={loading || !firstLessonId}
         className="h-12 px-8 text-base shadow-[0_0_20px_-5px_rgba(249,115,22,0.4)] hover:shadow-[0_0_30px_-5px_rgba(249,115,22,0.6)]"
       >
-        {loading ? 'Loading...' : isEnrolled ? 'Continue Learning' : 'Start Learning Now'}
+        {loading
+          ? "Loading..."
+          : isEnrolled
+            ? "Continue Learning"
+            : "Start Learning Now"}
       </Button>
       {!isEnrolled && (
         <p className="text-center text-xs text-muted-foreground">Join 10,000+ others enrolled</p>

@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
-import { motion } from 'framer-motion';
+import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   Github,
   Twitter,
@@ -12,48 +12,48 @@ import {
   Linkedin,
   Instagram,
   GraduationCap,
-} from 'lucide-react';
+} from "lucide-react";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   const featuresLinks = [
-    { name: 'Courses', href: '/courses' },
-    { name: 'Practice Arena', href: '/practice' },
-    { name: 'Community', href: '/community' },
+    { name: "Courses", href: "/courses" },
+    { name: "Practice Arena", href: "/practice" },
+    { name: "Community", href: "/community" },
   ];
 
   const quickLinks = [
-    { name: 'Terms & Conditions', href: '/policies/terms' },
-    { name: 'Privacy Policy', href: '/policies/privacy' },
-    { name: 'Refund Policy', href: '/policies/refund' },
-    { name: 'Support', href: 'mailto:support@babualms.com', external: true },
+    { name: "Terms & Conditions", href: "/policies/terms" },
+    { name: "Privacy Policy", href: "/policies/privacy" },
+    { name: "Refund Policy", href: "/policies/refund" },
+    { name: "Support", href: "mailto:support@babualms.com", external: true },
   ];
 
   const socialLinks = [
     {
-      name: 'YouTube',
-      href: 'https://www.youtube.com/@CodingwithCTOBhaiya',
+      name: "YouTube",
+      href: "https://www.youtube.com/@CodingwithCTOBhaiya",
       icon: <Youtube className="h-5 w-5" />,
     },
     {
-      name: 'Discord',
-      href: 'https://discord.com/invite/bbJXxFcauK',
+      name: "Discord",
+      href: "https://discord.com/invite/bbJXxFcauK",
       icon: <DiscordIcon className="h-5 w-5" />,
     },
     {
-      name: 'LinkedIn',
-      href: 'https://linkedin.com/in/anuj-kumar-9a188968',
+      name: "LinkedIn",
+      href: "https://linkedin.com/in/anuj-kumar-9a188968",
       icon: <Linkedin className="h-5 w-5" />,
     },
     {
-      name: 'GitHub',
-      href: 'https://github.com/team-codebug',
+      name: "GitHub",
+      href: "https://github.com/team-codebug",
       icon: <Github className="h-5 w-5" />,
     },
     {
-      name: 'Instagram',
-      href: 'https://www.instagram.com/cto_bhaiya_',
+      name: "Instagram",
+      href: "https://www.instagram.com/cto_bhaiya_",
       icon: <Instagram className="h-5 w-5" />,
     },
   ];
@@ -76,6 +76,15 @@ export default function Footer() {
                     className="h-7 w-7 object-contain opacity-90"
                   />
                 </div>
+                <motion.div
+                  className="absolute inset-0 rounded-full bg-red-500/20 -z-0"
+                  animate={{ scale: [1, 1.4, 1], opacity: [0.5, 0.2, 0.5] }}
+                  transition={{
+                    duration: 3,
+                    repeat: Infinity,
+                    repeatType: "loop",
+                  }}
+                />
               </div>
               <span className="font-bold text-2xl tracking-tight group-hover:text-white transition-colors">
                 Babua <span className="text-red-500">LMS</span>
@@ -83,8 +92,8 @@ export default function Footer() {
             </Link>
 
             <p className="text-gray-500 max-w-sm leading-relaxed text-sm font-medium">
-              We are an open-source community dedicated to helping students and professionals master
-              full-stack development without the fluff.
+              We are an open-source community dedicated to helping students and
+              professionals master full-stack development without the fluff.
             </p>
 
             <div className="flex items-center gap-3 pt-4">
@@ -170,7 +179,7 @@ export default function Footer() {
             <span>Made with</span>
             <Heart className="h-3.5 w-3.5 mx-1.5 text-red-500 fill-current animate-pulse" />
             <span>
-              by{' '}
+              by{" "}
               <a
                 href="https://github.com/team-codebug"
                 target="_blank"

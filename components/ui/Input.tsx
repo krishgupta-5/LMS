@@ -23,11 +23,13 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           {...props}
         />
         {/* [FIX] Render the hint if provided, unless there is an error (error takes priority) */}
-        {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
+        {hint && !error && (
+          <p className="text-xs text-muted-foreground">{hint}</p>
+        )}
         {error && <p className="text-xs text-red-500">{error}</p>}
       </div>
     );
-  }
+  },
 );
 
 Input.displayName = 'Input';

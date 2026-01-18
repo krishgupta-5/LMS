@@ -6,7 +6,10 @@ type ButtonProps = {
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
   className?: string;
-} & Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'onClick' | 'disabled'>;
+} & Pick<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "type" | "onClick" | "disabled"
+>;
 
 export default function Button({
   children,
@@ -29,10 +32,12 @@ export default function Button({
 
   const variants = {
     primary:
-      'bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 ring-1 ring-white/20',
-    secondary: 'border border-white/10 bg-white/5 text-white hover:bg-white/10 backdrop-blur-sm',
-    ghost: 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-    outline: 'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
+      "bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 ring-1 ring-white/20",
+    secondary:
+      "border border-white/10 bg-white/5 text-white hover:bg-white/10 backdrop-blur-sm",
+    ghost: "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+    outline:
+      "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
   } as const;
 
   return (

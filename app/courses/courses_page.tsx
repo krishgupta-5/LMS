@@ -4,18 +4,22 @@ import React, { useRef, useState, useMemo, useEffect } from 'react';
 import { motion, useInView, AnimatePresence, Variants } from 'framer-motion';
 import Link from 'next/link';
 import Footer from '@/components/layout/Footer';
-import { Calendar, Clock, Zap, BookOpen, Search, Image as ImageIcon } from 'lucide-react';
+import { Calendar, Clock, Zap, BookOpen, Search, Image as ImageIcon, Filter } from 'lucide-react';
 import { getAllCourses } from '@/services/admin.service';
 
 // --- Animation Variants ---
 const fadeInUp: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
-  exit: { opacity: 0, y: -20, transition: { duration: 0.3 } },
+  hidden: { opacity: 0, y: 15 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.4, ease: "easeInOut" },
+  },
+  exit: { opacity: 0, y: -10, transition: { duration: 0.2 } },
 };
 
 const stagger: Variants = {
-  visible: { transition: { staggerChildren: 0.1 } },
+  visible: { transition: { staggerChildren: 0.05 } },
 };
 
 // --- Mock Data ---
@@ -71,6 +75,7 @@ export default function CohortPageUI({ courses }: { courses?: any[] }) {
 
   const headerRef = useRef(null);
   const isHeaderInView = useInView(headerRef, { once: true, amount: 0.3 });
+  const gridRef = useRef(null);
 
   const [selectedCategory, setSelectedCategory] = useState('All');
   const categories = ['All', 'Full Stack', 'DSA', 'System Design'];
@@ -78,106 +83,117 @@ export default function CohortPageUI({ courses }: { courses?: any[] }) {
   const filteredCourses = useMemo(() => {
     if (selectedCategory === 'All') return coursesArray;
 
-    return coursesArray.filter(course => {
-      if (course.category && course.category === selectedCategory) return true;
+    return coursesArray.filter((course) => {
+      if (course.category && course.category === selectedCategory) {
+        return true;
+      }
+      const title = (course.title || "").toLowerCase();
+      const desc = (course.description || "").toLowerCase();
+      const tags = Array.isArray(course.tags)
+        ? course.tags.join(" ").toLowerCase()
+        : "";
+      const text = `${title} ${desc} ${tags}`;
 
-      const title = (course.title || '').toLowerCase();
-      const desc = (course.description || '').toLowerCase();
-      const text = `${title} ${desc}`;
-
-      if (selectedCategory === 'Full Stack')
+      if (selectedCategory === "Full Stack") {
         return (
-          text.includes('full stack') ||
-          text.includes('mern') ||
-          text.includes('react') ||
-          text.includes('web')
+          text.includes("full stack") ||
+          text.includes("mern") ||
+          text.includes("react") ||
+          text.includes("web")
         );
-      if (selectedCategory === 'DSA')
+      }
+      if (selectedCategory === "DSA") {
         return (
-          text.includes('dsa') || text.includes('algorithm') || text.includes('data structure')
+          text.includes("dsa") ||
+          text.includes("algorithm") ||
+          text.includes("data structure")
         );
-      if (selectedCategory === 'System Design')
-        return text.includes('system') || text.includes('design') || text.includes('architecture');
+      }
+      if (selectedCategory === "System Design") {
+        return (
+          text.includes("system") ||
+          text.includes("design") ||
+          text.includes("architecture")
+        );
+      }
 
       return false;
     });
   }, [coursesArray, selectedCategory]);
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans selection:bg-red-500/30 flex flex-col relative overflow-x-hidden">
-      <div className="fixed inset-0 pointer-events-none z-0 bg-black" />
+    <div className="min-h-screen bg-[#09090b] text-white font-sans selection:bg-red-500/30 flex flex-col">
+      {/* Background Effect */}
+      <div className="fixed top-[-20%] left-1/2 -translate-x-1/2 h-[600px] w-[1000px] bg-red-600/10 blur-[150px] rounded-full pointer-events-none -z-10" />
 
-      <main className="relative z-10 flex-grow pt-28 pb-12">
-        {/* --- HERO SECTION --- */}
-        <section ref={headerRef} className="px-6 mb-10 text-center">
+      <main className="relative z-10 flex-grow">
+        {/* --- Hero Section --- */}
+        <section ref={headerRef} className="py-16 md:py-20 px-4 text-center">
           <motion.div
             initial="hidden"
             animate={isHeaderInView ? 'visible' : 'hidden'}
             variants={stagger}
             className="max-w-4xl mx-auto flex flex-col items-center"
           >
-            <motion.div variants={fadeInUp} className="mb-4">
-              <div className="inline-flex items-center gap-3 px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/50 backdrop-blur-md">
-                <div className="flex relative w-1.5 h-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500"></span>
-                </div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-300">
-                  Live Cohorts
-                </span>
+            <motion.div
+              variants={fadeInUp}
+              className="inline-flex items-center gap-2 mb-6 bg-zinc-900/50 border border-zinc-800 rounded-full py-2 px-4 backdrop-blur-md shadow-sm"
+            >
+              <div className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
               </div>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-zinc-300 font-semibold">
+                Live Learning Cohorts
+              </span>
             </motion.div>
 
             <motion.h1
               variants={fadeInUp}
-              className="text-4xl md:text-6xl lg:text-7xl font-black italic tracking-tighter uppercase leading-none mb-4"
+              className="text-5xl sm:text-7xl font-black italic tracking-tighter uppercase leading-none mb-6"
             >
-              Babua <span className="text-red-600">Cohorts</span>
+              BABUA <span className="text-red-500">COHORTS</span>
             </motion.h1>
 
             <motion.p
               variants={fadeInUp}
-              className="text-sm md:text-base text-zinc-500 max-w-xl leading-relaxed font-medium"
+              className="text-lg text-zinc-400 max-w-2xl mx-auto mb-8 leading-relaxed font-medium"
             >
-              Join a structured, live-learning environment designed for depth. Build discipline,
-              code with peers, and receive real-world guidance.
+              Join a structured, live-learning environment. Build discipline,
+              code with peers, and get real-world guidance.
             </motion.p>
           </motion.div>
         </section>
 
-        {/* --- FILTERS --- */}
-        <section className="sticky top-20 z-40 mb-10 px-4">
-          <div className="flex justify-center">
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="bg-black/90 backdrop-blur-xl border border-zinc-800 p-1 rounded-full shadow-2xl flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full"
-            >
-              {categories.map(cat => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-5 py-2 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all duration-300 whitespace-nowrap ${
-                    selectedCategory === cat
-                      ? 'bg-white text-black shadow-lg scale-105'
-                      : 'text-zinc-500 hover:text-zinc-200 hover:bg-zinc-900'
+        {/* --- Filter Tabs (Centered) --- */}
+        <section className="px-4 mb-10 sticky top-[80px] z-40 flex justify-center pointer-events-none">
+          <div className="bg-zinc-900/80 backdrop-blur-xl border border-white/10 p-1.5 rounded-2xl flex items-center gap-1 shadow-2xl overflow-x-auto no-scrollbar max-w-full pointer-events-auto">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap ${selectedCategory === cat
+                  ? "bg-red-600 text-white shadow-lg shadow-red-900/20 scale-105"
+                  : "text-zinc-500 hover:text-white hover:bg-white/5"
                   }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </motion.div>
+              >
+                {cat}
+              </button>
+            ))}
           </div>
         </section>
 
-        {/* --- GRID SECTION --- */}
-        <section className="px-6 md:px-8 lg:px-12">
-          <div className="max-w-7xl mx-auto min-h-[40vh]">
+        {/* --- Cohort Grid Section --- */}
+        <section
+          id="cohort-list"
+          ref={gridRef}
+          className="pb-24 px-4 min-h-[400px]"
+        >
+          <div className="max-w-7xl mx-auto">
+            {/* Show loading state only initially if no data */}
             {loading && dbCourses.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 gap-4">
-                <div className="w-5 h-5 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
-                <p className="text-zinc-500 text-[10px] font-mono uppercase">Loading Data...</p>
+              <div className="text-center py-20 text-zinc-500">
+                Loading courses...
               </div>
             ) : (
               <AnimatePresence mode="wait">
@@ -191,64 +207,71 @@ export default function CohortPageUI({ courses }: { courses?: any[] }) {
                     variants={stagger}
                     className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
                   >
-                    {filteredCourses.map(cohort => (
+                    {filteredCourses.map((cohort) => (
                       <motion.div
                         layout
                         key={cohort.id}
                         variants={fadeInUp}
-                        className="group relative flex flex-col h-[400px] bg-[#09090b] border border-zinc-800 hover:border-zinc-600 rounded-xl overflow-hidden transition-all duration-500 hover:shadow-2xl hover:-translate-y-1"
+                        className="group relative bg-zinc-900/40 border border-zinc-800 hover:border-red-500/40 rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-red-900/10 hover:-translate-y-1 flex flex-col"
                       >
-                        {/* THUMBNAIL - INCREASED HEIGHT (h-64) */}
-                        <div className="relative w-full h-64 bg-zinc-900 overflow-hidden">
-                          {cohort.thumbnailUrl ? (
-                            <img
-                              src={cohort.thumbnailUrl}
-                              alt={cohort.title}
-                              className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-zinc-900 group-hover:bg-zinc-800 transition-colors">
-                              <ImageIcon className="w-8 h-8 text-zinc-700" />
-                            </div>
-                          )}
+                        <div className="absolute top-4 right-4 z-10">
+                          <span
+                            className={`inline-flex items-center px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-sm backdrop-blur-sm
+                            ${cohort.status === "Enrolling Now" ||
+                                cohort.status === "Active"
+                                ? "bg-red-500/10 text-red-400 border border-red-500/20"
+                                : cohort.status === "Coming Soon"
+                                  ? "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20"
+                                  : "bg-zinc-800/80 text-zinc-400 border border-zinc-700"
+                              }`}
+                          >
+                            {(cohort.status === "Enrolling Now" ||
+                              cohort.status === "Active") && (
+                                <span className="w-1.5 h-1.5 rounded-full bg-red-500 mr-2 animate-pulse"></span>
+                              )}
+                            {cohort.status || "Active"}
+                          </span>
                         </div>
 
-                        {/* Card Content */}
-                        <div className="px-4 pt-1 pb-3 flex flex-col flex-grow relative z-10 -mt-2">
-                          {/* Floating Icon */}
-                          <div className="w-8 h-8 -mt-5 mb-1 rounded-lg bg-black border border-zinc-800 flex items-center justify-center relative z-20 shadow-xl group-hover:border-red-500/40 transition-colors duration-500">
-                            <Zap className="w-3.5 h-3.5 text-zinc-400 group-hover:text-red-500 transition-colors" />
+                        <div className="p-6 sm:p-7 flex flex-col h-full relative">
+                          <div className="absolute inset-0 bg-gradient-to-br from-red-500/0 via-red-500/0 to-red-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+                          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-900 border border-zinc-700/50 flex items-center justify-center mb-5 group-hover:border-red-500/30 group-hover:from-zinc-800 group-hover:to-red-900/20 transition-all shadow-inner">
+                            <Zap className="w-6 h-6 text-red-500" />
                           </div>
 
-                          {/* Title */}
-                          <h3 className="text-lg font-bold mb-2 text-white group-hover:text-red-500 transition-colors duration-300 leading-tight">
+                          <h3 className="text-xl font-bold mb-3 text-white group-hover:text-red-400 transition-colors line-clamp-2 leading-tight">
                             {cohort.title}
                           </h3>
 
-                          {/* Description */}
-                          <p className="text-sm text-zinc-400 line-clamp-2 mb-4 leading-relaxed">
-                            {cohort.description}
-                          </p>
-
-                          {/* Metadata */}
-                          <div className="mt-auto pt-2 border-t border-zinc-800 flex items-center justify-between text-xs text-zinc-300 font-medium">
-                            <div className="flex items-center gap-1.5">
-                              <Calendar className="w-3.5 h-3.5 text-zinc-500" />
-                              <span>{cohort.startDate || '2025-11-07'}</span>
+                          <div className="grid grid-cols-2 gap-y-3 gap-x-2 text-xs text-zinc-400 mb-6 mt-auto pt-4 border-t border-zinc-800/50 border-dashed">
+                            <div className="flex flex-col gap-1">
+                              <span className="text-zinc-600 font-bold uppercase tracking-wider text-[10px]">
+                                Start Date
+                              </span>
+                              <div className="flex items-center gap-1.5 text-zinc-300 font-medium">
+                                <Calendar className="w-3.5 h-3.5" />
+                                {cohort.startDate || "TBA"}
+                              </div>
                             </div>
-                            <div className="flex items-center gap-1.5">
-                              <Clock className="w-3.5 h-3.5 text-zinc-500" />
-                              <span>{cohort.duration || '30+ HRS'}</span>
+                            <div className="flex flex-col gap-1">
+                              <span className="text-zinc-600 font-bold uppercase tracking-wider text-[10px]">
+                                Duration
+                              </span>
+                              {/* ✅ DURATION DISPLAY */}
+                              <div className="flex items-center gap-1.5 text-zinc-300 font-medium">
+                                <Clock className="w-3.5 h-3.5" />
+                                {cohort.duration || "Self-Paced"}
+                              </div>
                             </div>
                           </div>
 
                           <Link
                             href={`/courses/${cohort.id}`}
-                            className="mt-3 w-full flex items-center justify-center gap-2 bg-zinc-900 hover:bg-white text-zinc-400 hover:text-black border border-zinc-800 hover:border-transparent font-semibold uppercase tracking-wide text-sm py-2.5 rounded-lg transition-all duration-300"
+                            className="mt-auto block w-full text-center bg-zinc-950 hover:bg-red-600 border border-zinc-800 hover:border-red-500 text-zinc-300 hover:text-white font-bold uppercase tracking-widest text-xs py-3.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 group-hover:shadow-lg group-hover:shadow-red-900/20"
                           >
-                            <span className="relative z-10 flex items-center gap-2">
-                              View Details <BookOpen className="w-3.5 h-3.5" />
-                            </span>
+                            <BookOpen className="w-4 h-4" />
+                            View Cohort
                           </Link>
                         </div>
                       </motion.div>
@@ -257,24 +280,29 @@ export default function CohortPageUI({ courses }: { courses?: any[] }) {
                 ) : (
                   <motion.div
                     key="no-results"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    className="flex flex-col items-center justify-center py-20 px-4 text-center rounded-3xl"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    className="flex flex-col items-center justify-center py-24 text-center border border-dashed border-zinc-800 rounded-3xl bg-zinc-900/20"
                   >
-                    <div className="w-12 h-12 bg-zinc-900/50 rounded-full flex items-center justify-center mb-4 border border-zinc-800">
-                      <Search className="w-5 h-5 text-zinc-700" />
+                    <div className="w-16 h-16 bg-zinc-900 rounded-full flex items-center justify-center mb-4 border border-zinc-800">
+                      <Filter className="w-8 h-8 text-zinc-600" />
                     </div>
-                    <h3 className="text-lg font-bold text-white mb-2">No cohorts found</h3>
-                    <p className="text-zinc-500 text-xs mb-6 max-w-xs mx-auto leading-relaxed">
-                      No cohorts match{' '}
-                      <span className="text-red-500 font-bold">"{selectedCategory}"</span>.
+                    <h3 className="text-xl font-bold text-zinc-300 mb-2">
+                      No matching cohorts
+                    </h3>
+                    <p className="text-zinc-500 max-w-sm">
+                      We couldn't find any cohorts in the{" "}
+                      <span className="text-red-400 font-bold">
+                        "{selectedCategory}"
+                      </span>{" "}
+                      category.
                     </p>
                     <button
-                      onClick={() => setSelectedCategory('All')}
-                      className="text-[10px] font-bold bg-white text-black hover:bg-zinc-200 px-5 py-2.5 rounded-full uppercase tracking-widest transition-all"
+                      onClick={() => setSelectedCategory("All")}
+                      className="mt-6 text-red-500 text-sm font-bold uppercase tracking-wider hover:text-red-400 transition-colors"
                     >
-                      Clear Filters
+                      View All Cohorts
                     </button>
                   </motion.div>
                 )}

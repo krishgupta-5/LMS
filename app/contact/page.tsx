@@ -6,14 +6,16 @@ export default function ContactPage() {
   return (
     <AppShell>
       <Container className="pt-2 sm:pt-4 pb-20 max-w-4xl">
-        <h1 className="text-4xl font-black text-white mb-8 uppercase">Contact Us</h1>
+        <h1 className="text-4xl font-black text-white mb-8 uppercase">
+          Contact Us
+        </h1>
 
         <div className="grid md:grid-cols-2 gap-12">
           {/* Contact Info */}
           <div className="space-y-6 text-gray-400">
             <p>
-              Have questions about Babua Plus or our courses? Reach out to us. We usually respond
-              within 24 hours.
+              Have questions about Babua Plus or our courses? Reach out to us.
+              We usually respond within 24 hours.
             </p>
 
             <div className="space-y-2">
