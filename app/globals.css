@@ -16,7 +16,7 @@
   --border: 0 0% 15%;
   --ring: 32 95% 53%;
   --radius: 0.75rem;
-  --font-family: "Space Grotesk", sans-serif;
+  --font-family: 'Space Grotesk', sans-serif;
 }
 
 /* Prevent horizontal scrolling globally */
@@ -46,17 +46,7 @@ body {
 
   /* Gradient mask for horizontal scroll indicators */
   .mask-gradient-right {
-<<<<<<< HEAD
     mask-image: linear-gradient(to left, transparent 0%, black 5%, black 95%, transparent 100%);
-=======
-    mask-image: linear-gradient(
-      to left,
-      transparent 0%,
-      black 5%,
-      black 95%,
-      transparent 100%
-    );
->>>>>>> 9e3037a (Update codebase with recent changes)
     -webkit-mask-image: linear-gradient(
       to left,
       transparent 0%,
