@@ -60,36 +60,6 @@ function calculateStreak(dates: Date[]): number {
 
 // --- XP System Functions ---
 
-// Add XP for video watching (20 XP) - INCREMENTS COMMON XP
-export async function addVideoWatchXP(userId: string, videoTitle: string = 'Video Watch') {
-  const dateKey = new Date().toISOString().split('T')[0];
-  const activityRef = doc(db, 'users', userId, 'activity_log', dateKey);
-
-  await setDoc(
-    activityRef,
-    {
-      count: increment(1),
-      events: arrayUnion({
-        type: 'video',
-        title: videoTitle,
-        time: new Date().toISOString(),
-      }),
-      timestamp: serverTimestamp(),
-    },
-    { merge: true }
-  );
-
-  const userStatsRef = doc(db, 'user_stats', userId);
-  await setDoc(
-    userStatsRef,
-    {
-      xp: increment(20), // Increment common XP
-      lastActive: serverTimestamp(),
-    },
-    { merge: true }
-  );
-}
-
 // Add XP for marking video (20 XP) - INCREMENTS COMMON XP
 export async function addMarkedVideoXP(userId: string, videoTitle: string = 'Marked Video') {
   const dateKey = new Date().toISOString().split('T')[0];

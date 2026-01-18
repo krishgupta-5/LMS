@@ -15,14 +15,11 @@ import {
   AlertCircle,
   Send,
   Crown,
-  Lock,
   Calendar,
   Code,
   ExternalLink,
   Video,
   Users,
-  Link as LinkIcon,
-  Power,
   Heart,
 } from 'lucide-react';
 import { useAlert } from '@/components/ui/Alert';
@@ -62,16 +59,39 @@ export default function CommunityPage() {
         const eventSnap = await getDocs(eventQuery);
         setEvents(eventSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
 
-        // 5. Fetch Leaderboard
+        // 5. ✅ FETCH LEADERBOARD (UPDATED TO FETCH NAMES CORRECTLY)
         const usersQuery = query(collection(db, 'user_stats'), orderBy('xp', 'desc'), limit(10));
         const userSnap = await getDocs(usersQuery);
-        setLeaderboard(
-          userSnap.docs.map((doc, i) => ({
-            rank: i + 1,
-            displayName: doc.data().displayName || 'User',
-            xp: doc.data().xp || 0,
-          }))
+
+        // Fetch user profiles in parallel if name is missing in stats
+        const leaderboardData = await Promise.all(
+          userSnap.docs.map(async (statDoc, i) => {
+            const statData = statDoc.data();
+            let displayName = statData.displayName;
+
+            // Fallback: Check 'users' collection if name is missing in stats
+            if (!displayName) {
+              try {
+                const userProfileSnap = await getDoc(doc(db, 'users', statDoc.id));
+                if (userProfileSnap.exists()) {
+                  const userData = userProfileSnap.data();
+                  displayName = userData.displayName || userData.name;
+                }
+              } catch (err) {
+                console.log('Error fetching user profile:', err);
+              }
+            }
+
+            return {
+              rank: i + 1,
+              displayName: displayName || 'Anonymous User', // Final fallback
+              xp: statData.xp || 0,
+            };
+          })
         );
+
+        setLeaderboard(leaderboardData);
+
       } catch (error) {
         console.error(error);
       } finally {
@@ -347,13 +367,12 @@ export default function CommunityPage() {
                       <div className="flex items-center justify-between mb-6">
                         <span
                           className={`inline-flex items-center gap-2 px-3 py-1 rounded border text-[10px] font-bold uppercase tracking-widest
-                                ${
-                                  ann.type === 'alert'
-                                    ? 'bg-red-500/10 border-red-500/20 text-red-500'
-                                    : ann.type === 'success'
-                                      ? 'bg-green-500/10 border-green-500/20 text-green-500'
-                                      : 'bg-blue-500/10 border-blue-500/20 text-blue-500'
-                                }`}
+                                ${ann.type === 'alert'
+                              ? 'bg-red-500/10 border-red-500/20 text-red-500'
+                              : ann.type === 'success'
+                                ? 'bg-green-500/10 border-green-500/20 text-green-500'
+                                : 'bg-blue-500/10 border-blue-500/20 text-blue-500'
+                            }`}
                         >
                           <AlertCircle className="w-3 h-3" /> {ann.type || 'Update'}
                         </span>
@@ -466,13 +485,13 @@ export default function CommunityPage() {
                         ? { icon: '🤖', color: 'text-blue-400 bg-blue-500/10 border-blue-500/20' }
                         : c.type === 'design'
                           ? {
-                              icon: '🎨',
-                              color: 'text-purple-400 bg-purple-500/10 border-purple-500/20',
-                            }
+                            icon: '🎨',
+                            color: 'text-purple-400 bg-purple-500/10 border-purple-500/20',
+                          }
                           : {
-                              icon: '🌐',
-                              color: 'text-green-400 bg-green-500/10 border-green-500/20',
-                            };
+                            icon: '🌐',
+                            color: 'text-green-400 bg-green-500/10 border-green-500/20',
+                          };
 
                     return (
                       <div

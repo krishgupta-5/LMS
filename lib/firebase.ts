@@ -1,5 +1,5 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
+import { getFirestore, initializeFirestore } from 'firebase/firestore'; // ✅ Changed import
 import { getAuth } from 'firebase/auth';
 
 const firebaseConfig = {
@@ -14,8 +14,12 @@ const firebaseConfig = {
 // Singleton pattern for Next.js to avoid "App already initialized" errors
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
-// Initialize Services
-const db = getFirestore(app);
+// ✅ Initialize Services with Long Polling enforced
+// This fixes the "Could not reach Cloud Firestore backend" error
+const db = initializeFirestore(app, {
+  experimentalForceLongPolling: true,
+});
+
 const auth = getAuth(app);
 
 export { db, auth };

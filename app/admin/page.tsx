@@ -779,8 +779,8 @@ export default function AdminDashboard() {
     try {
       setIsSubmitting(true);
       if (xpAction === 'give')
-        await giveUserXP(selectedUser.uid, Number(xpAmount), xpReason || 'Admin bonus');
-      else await removeUserXP(selectedUser.uid, Number(xpAmount), xpReason || 'Admin penalty');
+        await giveUserXP(selectedUser.uid, Number(xpAmount));
+      else await removeUserXP(selectedUser.uid, Number(xpAmount));
       fetchAllData();
       setShowXPModal(false);
       setXpAmount('');
@@ -1809,11 +1809,10 @@ export default function AdminDashboard() {
                         </h3>
                         <button
                           onClick={handleToggleResultsLive}
-                          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
-                            resultsLive
+                          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${resultsLive
                               ? 'bg-green-600 text-white hover:bg-green-700'
                               : 'bg-zinc-700 text-zinc-400 hover:bg-zinc-600'
-                          }`}
+                            }`}
                         >
                           <div
                             className={`w-2 h-2 rounded-full ${resultsLive ? 'bg-green-400 animate-pulse' : 'bg-zinc-500'}`}
@@ -1982,9 +1981,9 @@ export default function AdminDashboard() {
                           setCommunityConfig(prev =>
                             prev
                               ? {
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, description: e.target.value },
-                                }
+                                ...prev,
+                                spotlight: { ...prev.spotlight, description: e.target.value },
+                              }
                               : null
                           )
                         }
@@ -1998,9 +1997,9 @@ export default function AdminDashboard() {
                           setCommunityConfig(prev =>
                             prev
                               ? {
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, demoLink: e.target.value },
-                                }
+                                ...prev,
+                                spotlight: { ...prev.spotlight, demoLink: e.target.value },
+                              }
                               : null
                           )
                         }
@@ -2012,9 +2011,9 @@ export default function AdminDashboard() {
                           setCommunityConfig(prev =>
                             prev
                               ? {
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, sourceLink: e.target.value },
-                                }
+                                ...prev,
+                                spotlight: { ...prev.spotlight, sourceLink: e.target.value },
+                              }
                               : null
                           )
                         }
@@ -2335,11 +2334,10 @@ export default function AdminDashboard() {
                   </div>
                   <button
                     onClick={() => handlePageVisibilityToggle('dashboard')}
-                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${
-                      pageVisibility.dashboard
+                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${pageVisibility.dashboard
                         ? 'bg-green-600 hover:bg-green-700 text-white'
                         : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
-                    }`}
+                      }`}
                   >
                     {pageVisibility.dashboard ? '✓ Live' : 'Coming Soon'}
                   </button>
@@ -2360,11 +2358,10 @@ export default function AdminDashboard() {
                   </div>
                   <button
                     onClick={() => handlePageVisibilityToggle('community')}
-                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${
-                      pageVisibility.community
+                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${pageVisibility.community
                         ? 'bg-green-600 hover:bg-green-700 text-white'
                         : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
-                    }`}
+                      }`}
                   >
                     {pageVisibility.community ? '✓ Live' : 'Coming Soon'}
                   </button>
@@ -2385,11 +2382,10 @@ export default function AdminDashboard() {
                   </div>
                   <button
                     onClick={() => handlePageVisibilityToggle('bpl')}
-                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${
-                      pageVisibility.bpl
+                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${pageVisibility.bpl
                         ? 'bg-green-600 hover:bg-green-700 text-white'
                         : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
-                    }`}
+                      }`}
                   >
                     {pageVisibility.bpl ? '✓ Live' : 'Coming Soon'}
                   </button>

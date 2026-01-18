@@ -1,15 +1,12 @@
 import {
   collection,
-  addDoc,
   getDocs,
   doc,
-  deleteDoc,
-  updateDoc,
   query,
   where,
   serverTimestamp,
-  arrayUnion,
   increment,
+  runTransaction,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
@@ -93,33 +90,32 @@ export async function markProblemAsSolved(
   attempts?: number
 ): Promise<void> {
   try {
-    const solvedProblem: SolvedProblem = {
-      problemId,
-      userId,
-      solvedAt: new Date().toISOString(),
-      timeTaken,
-      attempts,
-    };
-
-    // Add to user's solved problems collection
-    await addDoc(collection(db, 'users', userId, 'solved_problems'), {
-      problemId,
-      solvedAt: serverTimestamp(),
-      timeTaken,
-      attempts,
-      timestamp: serverTimestamp(),
-    });
-
-    // Update user stats (XP, streak, etc.)
+    // Award XP only once per problem
+    const solvedRef = doc(db, 'users', userId, 'solved_problems', problemId);
     const userStatsRef = doc(db, 'user_stats', userId);
     const xpReward = calculateXP(problemId);
 
-    // This would typically be handled by a more sophisticated XP system
-    // For now, we'll add basic XP for solving problems
-    await updateDoc(userStatsRef, {
-      xp: increment(xpReward),
-      lastActive: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+    await runTransaction(db, async tx => {
+      const solvedSnap = await tx.get(solvedRef);
+      if (solvedSnap.exists()) return;
+
+      tx.set(solvedRef, {
+        problemId,
+        solvedAt: serverTimestamp(),
+        timeTaken,
+        attempts,
+        timestamp: serverTimestamp(),
+      });
+
+      tx.set(
+        userStatsRef,
+        {
+          xp: increment(xpReward),
+          lastActive: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
     });
 
     console.log(`Problem ${problemId} marked as solved for user ${userId}`);
@@ -141,7 +137,7 @@ function calculateXP(problemId: string): number {
   };
 
   // Default to Medium difficulty if we can't determine it
-  return baseXP * (difficultyMultiplier['Medium'] || 2);
+  return baseXP * (difficultyMultiplier['Easy'] || 1);
 }
 
 // Get problem statistics

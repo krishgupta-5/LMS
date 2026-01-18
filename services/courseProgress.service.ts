@@ -5,11 +5,10 @@ import {
   getDocs,
   setDoc,
   updateDoc,
-  deleteDoc,
   serverTimestamp,
   collection,
   onSnapshot,
-  increment,
+  arrayUnion, // ✅ CRITICAL IMPORT
   QuerySnapshot,
   DocumentData,
 } from 'firebase/firestore';
@@ -25,166 +24,65 @@ export interface CourseProgressRecord {
   updatedAt: any;
 }
 
-export interface LessonProgress {
-  lessonId: string;
-  isCompleted: boolean;
-  completedAt: any;
-  timeSpent?: number; // in minutes
-}
+// 1. Mark lesson as completed (The function that was failing)
+export const markLessonCompleted = async (userId: string, courseId: string, lessonId: string) => {
+  console.log('🎯 Marking lesson as completed:', { userId, courseId, lessonId });
 
-// Update course enrollment status
-export const updateCourseEnrollment = async (userId: string, courseId: string) => {
+  if (!userId || !courseId || !lessonId) return;
+
   const courseRef = doc(db, 'users', userId, 'courseProgress', courseId);
   const courseSnap = await getDoc(courseRef);
 
   if (!courseSnap.exists()) {
-    await setDoc(courseRef, {
-      courseId,
-      isEnrolled: true,
-      startedAt: serverTimestamp(),
-      completedLessons: [],
-      totalLessons: 0,
-      progressPercentage: 0,
-      updatedAt: serverTimestamp(),
-    });
-  } else {
-    await updateDoc(courseRef, {
-      isEnrolled: true,
-      updatedAt: serverTimestamp(),
-    });
-  }
-};
-
-// Update lesson completion status
-export const updateLessonProgress = async (userId: string, courseId: string, lessonId: string) => {
-  const courseRef = doc(db, 'users', userId, 'courseProgress', courseId);
-  const courseSnap = await getDoc(courseRef);
-
-  if (!courseSnap.exists()) {
-    // First time accessing this course
+    // Create new document if it doesn't exist
     await setDoc(courseRef, {
       courseId,
       isEnrolled: true,
       startedAt: serverTimestamp(),
       lastAccessedLesson: lessonId,
-      completedLessons: [lessonId],
+      completedLessons: [lessonId], // Start array with this lesson
       totalLessons: 0,
       progressPercentage: 0,
       updatedAt: serverTimestamp(),
     });
   } else {
-    const courseData = courseSnap.data();
-    const completedLessons = courseData.completedLessons || [];
-
-    if (!completedLessons.includes(lessonId)) {
-      completedLessons.push(lessonId);
-    }
-
+    // ✅ ATOMIC UPDATE: Safely add lessonId to the array
     await updateDoc(courseRef, {
+      completedLessons: arrayUnion(lessonId),
       lastAccessedLesson: lessonId,
-      completedLessons,
       updatedAt: serverTimestamp(),
     });
   }
 };
 
-// Get course progress data
-export const getCourseProgress = async (
-  userId: string,
-  courseId: string
-): Promise<CourseProgressRecord | null> => {
-  const courseRef = doc(db, 'users', userId, 'courseProgress', courseId);
-  const courseSnap = await getDoc(courseRef);
-
-  if (!courseSnap.exists()) {
-    return null;
-  }
-
-  const data = courseSnap.data();
-  return {
-    courseId: data.courseId,
-    isEnrolled: data.isEnrolled || false,
-    startedAt: data.startedAt,
-    lastAccessedLesson: data.lastAccessedLesson,
-    completedLessons: data.completedLessons || [],
-    totalLessons: data.totalLessons || 0,
-    progressPercentage: data.progressPercentage || 0,
-    updatedAt: data.updatedAt,
-  } as CourseProgressRecord;
-};
-
-// Get all course progress for a user
-export const getAllCourseProgress = async (
-  userId: string
-): Promise<Record<string, CourseProgressRecord>> => {
-  const coursesRef = collection(db, 'users', userId, 'courseProgress');
-  const coursesSnap = await getDocs(coursesRef);
-
-  const courseProgress: Record<string, CourseProgressRecord> = {};
-  coursesSnap.forEach(doc => {
-    const data = doc.data();
-    courseProgress[doc.id] = {
-      courseId: data.courseId,
-      isEnrolled: data.isEnrolled || false,
-      startedAt: data.startedAt,
-      lastAccessedLesson: data.lastAccessedLesson,
-      completedLessons: data.completedLessons || [],
-      totalLessons: data.totalLessons || 0,
-      progressPercentage: data.progressPercentage || 0,
-      updatedAt: data.updatedAt,
-    } as CourseProgressRecord;
-  });
-
-  return courseProgress;
-};
-
-// Subscribe to course progress updates
+// 2. Subscribe to updates (Used by Dashboard)
 export const subscribeToCourseProgress = (
   userId: string,
   callback: (data: Record<string, CourseProgressRecord>) => void
 ) => {
   if (typeof window === 'undefined') return () => {};
 
-  console.log('🔍 Setting up course progress subscription for user:', userId);
   const q = collection(db, 'users', userId, 'courseProgress');
-  console.log('📁 Course progress collection path:', `users/${userId}/courseProgress`);
 
   return onSnapshot(
     q,
     (snapshot: QuerySnapshot<DocumentData>) => {
-      console.log('📊 Course progress snapshot received:', {
-        size: snapshot.size,
-        documents: snapshot.size,
-        metadata: snapshot.metadata,
-        empty: snapshot.empty,
-      });
-
       const courseProgressData: Record<string, CourseProgressRecord> = {};
 
-      if (snapshot.empty) {
-        console.log('⚠️ Course progress collection is empty');
-      } else {
-        snapshot.forEach((doc: any) => {
-          console.log('📝 Processing course progress document:', {
-            id: doc.id,
-            data: doc.data(),
-            exists: doc.exists(),
-          });
-          const data = doc.data();
-          courseProgressData[doc.id] = {
-            courseId: data.courseId,
-            isEnrolled: data.isEnrolled || false,
-            startedAt: data.startedAt,
-            lastAccessedLesson: data.lastAccessedLesson,
-            completedLessons: data.completedLessons || [],
-            totalLessons: data.totalLessons || 0,
-            progressPercentage: data.progressPercentage || 0,
-            updatedAt: data.updatedAt,
-          } as CourseProgressRecord;
-        });
-      }
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        courseProgressData[doc.id] = {
+          courseId: data.courseId || doc.id,
+          isEnrolled: data.isEnrolled || false,
+          startedAt: data.startedAt,
+          lastAccessedLesson: data.lastAccessedLesson,
+          completedLessons: data.completedLessons || [],
+          totalLessons: data.totalLessons || 0,
+          progressPercentage: data.progressPercentage || 0,
+          updatedAt: data.updatedAt,
+        } as CourseProgressRecord;
+      });
 
-      console.log('✅ Final processed course progress data:', courseProgressData);
       callback(courseProgressData);
     },
     error => {
@@ -193,50 +91,7 @@ export const subscribeToCourseProgress = (
   );
 };
 
-// Mark lesson as completed (called when user completes a lesson)
-export const markLessonCompleted = async (userId: string, courseId: string, lessonId: string) => {
-  console.log('🎯 Marking lesson as completed:', {
-    userId,
-    courseId,
-    lessonId,
-  });
-
-  const courseRef = doc(db, 'users', userId, 'courseProgress', courseId);
-  const courseSnap = await getDoc(courseRef);
-
-  if (!courseSnap.exists()) {
-    // First time accessing this course - create initial progress
-    console.log('📝 Creating initial course progress for course:', courseId);
-    await setDoc(courseRef, {
-      courseId,
-      isEnrolled: true,
-      startedAt: serverTimestamp(),
-      lastAccessedLesson: lessonId,
-      completedLessons: [lessonId],
-      totalLessons: 0,
-      progressPercentage: 0,
-      updatedAt: serverTimestamp(),
-    });
-  } else {
-    // Update existing course progress
-    console.log('📝 Updating existing course progress for course:', courseId);
-    const courseData = courseSnap.data();
-    const completedLessons = courseData.completedLessons || [];
-
-    if (!completedLessons.includes(lessonId)) {
-      completedLessons.push(lessonId);
-    }
-
-    await updateDoc(courseRef, {
-      ...courseData,
-      lastAccessedLesson: lessonId,
-      completedLessons,
-      updatedAt: serverTimestamp(),
-    });
-  }
-};
-
-// Update course progress percentage (called when course data changes)
+// 3. Update Progress Percentage
 export const updateCourseProgressPercentage = async (
   userId: string,
   courseId: string,
@@ -257,4 +112,45 @@ export const updateCourseProgressPercentage = async (
       updatedAt: serverTimestamp(),
     });
   }
+};
+
+// 4. Update Enrollment
+export const updateCourseEnrollment = async (userId: string, courseId: string) => {
+  const courseRef = doc(db, 'users', userId, 'courseProgress', courseId);
+  const courseSnap = await getDoc(courseRef);
+
+  if (!courseSnap.exists()) {
+    await setDoc(courseRef, {
+      courseId,
+      isEnrolled: true,
+      startedAt: serverTimestamp(),
+      completedLessons: [],
+      totalLessons: 0,
+      progressPercentage: 0,
+      updatedAt: serverTimestamp(),
+    });
+  }
+};
+
+// 5. Get Single Course Progress
+export const getCourseProgress = async (
+  userId: string,
+  courseId: string
+): Promise<CourseProgressRecord | null> => {
+  const courseRef = doc(db, 'users', userId, 'courseProgress', courseId);
+  const courseSnap = await getDoc(courseRef);
+
+  if (!courseSnap.exists()) return null;
+
+  const data = courseSnap.data();
+  return {
+    courseId: data.courseId,
+    isEnrolled: data.isEnrolled || false,
+    startedAt: data.startedAt,
+    lastAccessedLesson: data.lastAccessedLesson,
+    completedLessons: data.completedLessons || [],
+    totalLessons: data.totalLessons || 0,
+    progressPercentage: data.progressPercentage || 0,
+    updatedAt: data.updatedAt,
+  } as CourseProgressRecord;
 };

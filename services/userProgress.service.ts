@@ -10,6 +10,7 @@ import {
   collection,
   onSnapshot,
   increment,
+  runTransaction,
 } from 'firebase/firestore';
 
 export interface ProgressRecord {
@@ -45,6 +46,33 @@ const updateActivityLog = async (userId: string) => {
   }
 };
 
+// --- EXPORTED FUNCTIONS ---
+
+// 1. ✅ Subscribe to Progress (Fixes the Build Error)
+export const subscribeToProgress = (
+  userId: string,
+  callback: (data: Record<string, ProgressRecord>) => void
+) => {
+  if (typeof window === 'undefined') return () => {};
+
+  // Listens to "questionProgress" where practice problems are stored
+  const q = collection(db, 'users', userId, 'questionProgress');
+
+  return onSnapshot(q, (snapshot: any) => {
+    const progressData: Record<string, ProgressRecord> = {};
+    snapshot.forEach((doc: any) => {
+      const data = doc.data();
+      progressData[doc.id] = {
+        ...data,
+        // Safely convert Firestore timestamp to string if needed
+        nextReviewAt: data.nextReviewAt?.toDate ? data.nextReviewAt.toDate().toISOString() : null,
+      } as ProgressRecord;
+    });
+    callback(progressData);
+  });
+};
+
+// 2. Update/Mark Problem as Solved
 export const updateProblemProgress = async (
   userId: string,
   problemId: string,
@@ -55,7 +83,7 @@ export const updateProblemProgress = async (
 
   const now = new Date();
 
-  // 1. Update Question Progress Collection
+  // Update Question Progress Collection
   if (docSnap.exists()) {
     const data = docSnap.data();
     const currentStage = data.revisionStage || 0;
@@ -89,33 +117,38 @@ export const updateProblemProgress = async (
     });
   }
 
-  // 2. ✅ Update Activity Log (For Heatmap & Weekly Graph)
+  // Update Activity Log (For Heatmap & Weekly Graph)
   await updateActivityLog(userId);
+
+  // Award XP only once per problem
+  const solvedRef = doc(db, 'users', userId, 'solved_problems', problemId);
+  const userStatsRef = doc(db, 'user_stats', userId);
+  await runTransaction(db, async tx => {
+    const solvedSnap = await tx.get(solvedRef);
+    if (solvedSnap.exists()) return;
+
+    tx.set(solvedRef, {
+      problemId,
+      problemTitle,
+      solvedAt: serverTimestamp(),
+      timestamp: serverTimestamp(),
+    });
+
+    tx.set(
+      userStatsRef,
+      {
+        xp: increment(10),
+        lastActive: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+  });
 };
 
+// 3. Remove Progress (Uncheck box)
 export const removeProblemProgress = async (userId: string, problemId: string) => {
   const docRef = doc(db, 'users', userId, 'questionProgress', problemId);
   await deleteDoc(docRef);
   // Note: We usually don't decrement activity log to preserve history of "work done"
-};
-
-export const subscribeToProgress = (
-  userId: string,
-  callback: (data: Record<string, ProgressRecord>) => void
-) => {
-  if (typeof window === 'undefined') return () => {};
-
-  const q = collection(db, 'users', userId, 'questionProgress');
-
-  return onSnapshot(q, (snapshot: any) => {
-    const progressData: Record<string, ProgressRecord> = {};
-    snapshot.forEach((doc: any) => {
-      const data = doc.data();
-      progressData[doc.id] = {
-        ...data,
-        nextReviewAt: data.nextReviewAt?.toDate ? data.nextReviewAt.toDate().toISOString() : null,
-      } as ProgressRecord;
-    });
-    callback(progressData);
-  });
 };
