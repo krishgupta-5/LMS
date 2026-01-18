@@ -985,44 +985,6 @@ export default function AdminDashboard() {
                         />
                       </div>
 
-                      {/* Quick Thumbnail Selector */}
-                      <div className="space-y-2">
-                        <label className="text-xs font-bold text-zinc-400 uppercase">
-                          Quick Select from Local
-                        </label>
-                        <div className="grid grid-cols-6 gap-2 max-h-32 overflow-y-auto p-2 bg-zinc-800/50 rounded-lg">
-                          {[...Array(30)].map((_, i) => (
-                            <button
-                              key={i}
-                              type="button"
-                              onClick={() => setThumbnailUrl(`/thumbnail/${i + 1}.jpeg`)}
-                              className={`relative group rounded overflow-hidden border-2 transition-all ${
-                                thumbnailUrl === `/thumbnail/${i + 1}.jpeg`
-                                  ? 'border-red-500'
-                                  : 'border-zinc-600 hover:border-zinc-500'
-                              }`}
-                            >
-                              <img
-                                src={`/thumbnail/${i + 1}.jpeg`}
-                                alt={`Thumbnail ${i + 1}`}
-                                className="w-full h-12 object-cover"
-                                onError={e => {
-                                  (e.target as HTMLImageElement).style.display = 'none';
-                                }}
-                              />
-                              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                                <span className="text-xs text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                                  {i + 1}
-                                </span>
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                        <p className="text-xs text-zinc-500">
-                          Click any image to select, or add your own to /public/thumbnail/ folder
-                        </p>
-                      </div>
-
                       <Input
                         label="Trailer Video URL"
                         value={videoUrl}
@@ -2542,49 +2504,6 @@ export default function AdminDashboard() {
                       }
                       placeholder="/thumbnail/1.jpeg or https://..."
                     />
-                  </div>
-
-                  {/* Quick Thumbnail Selector for Edit */}
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-zinc-400 uppercase">
-                      Quick Select from Local
-                    </label>
-                    <div className="grid grid-cols-6 gap-2 max-h-32 overflow-y-auto p-2 bg-zinc-800/50 rounded-lg">
-                      {[...Array(30)].map((_, i) => (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() =>
-                            setEditingCourse({
-                              ...editingCourse,
-                              thumbnailUrl: `/thumbnail/${i + 1}.jpeg`,
-                            })
-                          }
-                          className={`relative group rounded overflow-hidden border-2 transition-all ${
-                            editingCourse.thumbnailUrl === `/thumbnail/${i + 1}.jpeg`
-                              ? 'border-red-500'
-                              : 'border-zinc-600 hover:border-zinc-500'
-                          }`}
-                        >
-                          <img
-                            src={`/thumbnail/${i + 1}.jpeg`}
-                            alt={`Thumbnail ${i + 1}`}
-                            className="w-full h-12 object-cover"
-                            onError={e => {
-                              (e.target as HTMLImageElement).style.display = 'none';
-                            }}
-                          />
-                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                            <span className="text-xs text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                              {i + 1}
-                            </span>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                    <p className="text-xs text-zinc-500">
-                      Click any image to select, or add your own to /public/thumbnail/ folder
-                    </p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
