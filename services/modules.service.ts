@@ -11,7 +11,9 @@ export type Module = {
   isPublished?: boolean;
 };
 
-export async function listModulesByCourseId(courseId: string): Promise<Module[]> {
+export async function listModulesByCourseId(
+  courseId: string,
+): Promise<Module[]> {
   const ref = collection(db, "modules");
   const q = query(ref, where("courseId", "==", courseId));
   const snap = await withFirestoreRetry(() => getDocs(q));
@@ -26,7 +28,7 @@ export async function listModulesByCourseId(courseId: string): Promise<Module[]>
 }
 
 export async function listPublishedModulesByCourseId(
-  courseId: string
+  courseId: string,
 ): Promise<Module[]> {
   const modules = await listModulesByCourseId(courseId);
   return modules.filter((m) => m.isPublished !== false);

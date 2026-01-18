@@ -1,13 +1,13 @@
-import { 
-  doc, 
-  setDoc, 
-  updateDoc, 
-  getDoc, 
+import {
+  doc,
+  setDoc,
+  updateDoc,
+  getDoc,
   getDocs,
   collection,
   serverTimestamp,
   increment,
-  arrayUnion
+  arrayUnion,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
@@ -41,11 +41,11 @@ class TimeTrackingService {
 
     this.userId = userId;
     const now = new Date();
-    const dateKey = now.toISOString().split('T')[0];
+    const dateKey = now.toISOString().split("T")[0];
 
     this.currentSession = {
       startTime: now.toISOString(),
-      date: dateKey
+      date: dateKey,
     };
 
     // Update last active timestamp
@@ -68,8 +68,12 @@ class TimeTrackingService {
 
     if (this.currentSession && this.userId) {
       const endTime = new Date();
-      const duration = Math.round((endTime.getTime() - new Date(this.currentSession.startTime).getTime()) / 60000);
-      
+      const duration = Math.round(
+        (endTime.getTime() -
+          new Date(this.currentSession.startTime).getTime()) /
+          60000,
+      );
+
       this.currentSession.endTime = endTime.toISOString();
       this.currentSession.duration = duration;
 
@@ -89,19 +93,32 @@ class TimeTrackingService {
     const timeStatsRef = doc(db, "users", this.userId, "time_stats", dateKey);
 
     try {
-      await setDoc(timeStatsRef, {
-        totalTime: increment(1),
-        lastActive: serverTimestamp(),
-        date: dateKey
-      }, { merge: true });
+      await setDoc(
+        timeStatsRef,
+        {
+          totalTime: increment(1),
+          lastActive: serverTimestamp(),
+          date: dateKey,
+        },
+        { merge: true },
+      );
 
       // Also update daily activity log
-      const activityRef = doc(db, "users", this.userId, "activity_log", dateKey);
-      await setDoc(activityRef, {
-        count: increment(1),
-        timestamp: serverTimestamp()
-      }, { merge: true });
-
+      const activityRef = doc(
+        db,
+        "users",
+        this.userId,
+        "activity_log",
+        dateKey,
+      );
+      await setDoc(
+        activityRef,
+        {
+          count: increment(1),
+          timestamp: serverTimestamp(),
+        },
+        { merge: true },
+      );
     } catch (error) {
       console.error("Error tracking minute:", error);
     }
@@ -122,16 +139,19 @@ class TimeTrackingService {
         startTime: session.startTime,
         endTime: session.endTime,
         duration: session.duration,
-        date: session.date
+        date: session.date,
       });
 
-      await setDoc(timeStatsRef, {
-        totalTime: increment(session.duration || 0),
-        sessions: arrayUnion(session),
-        lastActive: serverTimestamp(),
-        date: dateKey
-      }, { merge: true });
-
+      await setDoc(
+        timeStatsRef,
+        {
+          totalTime: increment(session.duration || 0),
+          sessions: arrayUnion(session),
+          lastActive: serverTimestamp(),
+          date: dateKey,
+        },
+        { merge: true },
+      );
     } catch (error) {
       console.error("Error saving session:", error);
     }
@@ -141,9 +161,13 @@ class TimeTrackingService {
   private async updateLastActive(userId: string) {
     try {
       const userStatsRef = doc(db, "user_stats", userId);
-      await setDoc(userStatsRef, {
-        lastActive: serverTimestamp()
-      }, { merge: true });
+      await setDoc(
+        userStatsRef,
+        {
+          lastActive: serverTimestamp(),
+        },
+        { merge: true },
+      );
     } catch (error) {
       console.error("Error updating last active:", error);
     }
@@ -151,10 +175,10 @@ class TimeTrackingService {
 
   // Get total time spent today
   async getTodayTime(userId: string): Promise<number> {
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date().toISOString().split("T")[0];
     const timeStatsRef = doc(db, "users", userId, "time_stats", today);
     const timeStatsSnap = await getDoc(timeStatsRef);
-    
+
     if (!timeStatsSnap.exists()) return 0;
     return timeStatsSnap.data()?.totalTime || 0;
   }
@@ -163,19 +187,19 @@ class TimeTrackingService {
   async getWeeklyTime(userId: string): Promise<number[]> {
     const weeklyData: number[] = [];
     const today = new Date();
-    
+
     for (let i = 6; i >= 0; i--) {
       const date = new Date(today);
       date.setDate(date.getDate() - i);
-      const dateKey = date.toISOString().split('T')[0];
-      
+      const dateKey = date.toISOString().split("T")[0];
+
       const timeStatsRef = doc(db, "users", userId, "time_stats", dateKey);
       const timeStatsSnap = await getDoc(timeStatsRef);
-      
+
       const totalTime = timeStatsSnap.data()?.totalTime || 0;
       weeklyData.push(totalTime);
     }
-    
+
     return weeklyData;
   }
 
@@ -183,12 +207,12 @@ class TimeTrackingService {
   async getTotalTime(userId: string): Promise<number> {
     const timeStatsCollection = collection(db, "users", userId, "time_stats");
     const timeStatsSnap = await getDocs(timeStatsCollection);
-    
+
     let totalTime = 0;
-    timeStatsSnap.forEach(doc => {
+    timeStatsSnap.forEach((doc) => {
       totalTime += doc.data()?.totalTime || 0;
     });
-    
+
     return totalTime;
   }
 
@@ -197,7 +221,7 @@ class TimeTrackingService {
     const totalTime = await this.getTotalTime(userId);
     const timeStatsCollection = collection(db, "users", userId, "time_stats");
     const timeStatsSnap = await getDocs(timeStatsCollection);
-    
+
     const daysActive = timeStatsSnap.size;
     return daysActive > 0 ? Math.round(totalTime / daysActive) : 0;
   }
@@ -207,9 +231,14 @@ class TimeTrackingService {
 export const timeTrackingService = new TimeTrackingService();
 
 // Export functions for use in components
-export const startTimeTracking = (userId: string) => timeTrackingService.startTracking(userId);
+export const startTimeTracking = (userId: string) =>
+  timeTrackingService.startTracking(userId);
 export const stopTimeTracking = () => timeTrackingService.stopTracking();
-export const getTodayTime = (userId: string) => timeTrackingService.getTodayTime(userId);
-export const getWeeklyTime = (userId: string) => timeTrackingService.getWeeklyTime(userId);
-export const getTotalTime = (userId: string) => timeTrackingService.getTotalTime(userId);
-export const getAverageDailyTime = (userId: string) => timeTrackingService.getAverageDailyTime(userId);
+export const getTodayTime = (userId: string) =>
+  timeTrackingService.getTodayTime(userId);
+export const getWeeklyTime = (userId: string) =>
+  timeTrackingService.getWeeklyTime(userId);
+export const getTotalTime = (userId: string) =>
+  timeTrackingService.getTotalTime(userId);
+export const getAverageDailyTime = (userId: string) =>
+  timeTrackingService.getAverageDailyTime(userId);

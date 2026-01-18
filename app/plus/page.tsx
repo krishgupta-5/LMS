@@ -3,13 +3,14 @@ import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
 import Footer from "@/components/layout/Footer";
-import Link from "next/link"; 
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
 export default function BabuaPlusPage() {
   // Reusable Dark Button Style
-  const darkButtonStyle = "w-full bg-white/5 border border-white/10 text-white hover:bg-white/10 font-medium py-3 rounded-lg transition-all shadow-[0_0_20px_-10px_rgba(255,255,255,0.1)]";
+  const darkButtonStyle =
+    "w-full bg-white/5 border border-white/10 text-white hover:bg-white/10 font-medium py-3 rounded-lg transition-all shadow-[0_0_20px_-10px_rgba(255,255,255,0.1)]";
 
   return (
     <AppShell>
@@ -41,36 +42,40 @@ export default function BabuaPlusPage() {
           {/* --- FIXED SECTION ENDS HERE --- */}
 
           <p className="text-xl text-gray-400 leading-relaxed max-w-2xl mx-auto">
-            Practical guidance for students and early professionals.  
-            Get help with interviews, resumes, job applications, and career clarity —
+            Practical guidance for students and early professionals. Get help
+            with interviews, resumes, job applications, and career clarity —
             only when you need it.
           </p>
         </div>
 
         {/* GRID */}
         <div className="grid gap-6 lg:grid-cols-2 max-w-6xl mx-auto mb-24">
-          
           {/* 1. MOCK INTERVIEWS */}
           <Card className="p-8 border-white/10 bg-[#0A0A0A] hover:border-yellow-500/30 transition-all group relative overflow-hidden">
             <div className="absolute top-0 right-0 p-32 bg-yellow-600/5 blur-[80px] group-hover:bg-yellow-600/10 transition-colors pointer-events-none"></div>
             <div className="relative z-10 h-full flex flex-col">
-              <div className="h-12 w-12 rounded-lg bg-yellow-500/10 flex items-center justify-center text-2xl mb-6">🎯</div>
-              <h3 className="text-2xl font-bold text-white mb-2">Mock Interviews</h3>
+              <div className="h-12 w-12 rounded-lg bg-yellow-500/10 flex items-center justify-center text-2xl mb-6">
+                🎯
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-2">
+                Mock Interviews
+              </h3>
               <p className="text-gray-400 mb-6 flex-1">
                 Practice real interviews in a safe, low-pressure environment.
-                Get clear feedback on problem-solving, communication, and approach
-                so you feel confident in actual interviews.
+                Get clear feedback on problem-solving, communication, and
+                approach so you feel confident in actual interviews.
               </p>
               <div className="flex items-center justify-between mt-auto border-t border-white/5 pt-6 gap-4">
                 <span className="text-2xl font-bold text-white whitespace-nowrap">
                   ₹99
-                  <span className="text-sm text-gray-500 font-normal"> / session</span>
+                  <span className="text-sm text-gray-500 font-normal">
+                    {" "}
+                    / session
+                  </span>
                 </span>
                 {/* Linked to Booking Page */}
                 <Link href="/plus/book/mock-interview" className="w-full">
-                    <button className={darkButtonStyle}>
-                    Book Now
-                    </button>
+                  <button className={darkButtonStyle}>Book Now</button>
                 </Link>
               </div>
             </div>
@@ -80,23 +85,28 @@ export default function BabuaPlusPage() {
           <Card className="p-8 border-white/10 bg-[#0A0A0A] hover:border-amber-500/30 transition-all group relative overflow-hidden">
             <div className="absolute top-0 right-0 p-32 bg-amber-600/5 blur-[80px] group-hover:bg-amber-600/10 transition-colors pointer-events-none"></div>
             <div className="relative z-10 h-full flex flex-col">
-              <div className="h-12 w-12 rounded-lg bg-amber-500/10 flex items-center justify-center text-2xl mb-6">📝</div>
-              <h3 className="text-2xl font-bold text-white mb-2">Resume & Project Review</h3>
+              <div className="h-12 w-12 rounded-lg bg-amber-500/10 flex items-center justify-center text-2xl mb-6">
+                📝
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-2">
+                Resume & Project Review
+              </h3>
               <p className="text-gray-400 mb-6 flex-1">
-                Not sure why you’re not getting callbacks?
-                We review your resume and projects line-by-line and explain
-                what recruiters expect and what you should improve.
+                Not sure why you’re not getting callbacks? We review your resume
+                and projects line-by-line and explain what recruiters expect and
+                what you should improve.
               </p>
               <div className="flex items-center justify-between mt-auto border-t border-white/5 pt-6 gap-4">
                 <span className="text-2xl font-bold text-white whitespace-nowrap">
                   ₹99
-                  <span className="text-sm text-gray-500 font-normal"> / review</span>
+                  <span className="text-sm text-gray-500 font-normal">
+                    {" "}
+                    / review
+                  </span>
                 </span>
                 {/* Linked to Booking Page */}
                 <Link href="/plus/book/resume-review" className="w-full">
-                    <button className={darkButtonStyle}>
-                    Book Now
-                    </button>
+                  <button className={darkButtonStyle}>Book Now</button>
                 </Link>
               </div>
             </div>
@@ -115,9 +125,9 @@ export default function BabuaPlusPage() {
                   Weekly Career Guidance
                 </h3>
                 <p className="text-lg text-gray-300 mb-8">
-                  Ongoing support for students who feel stuck or confused.
-                  Get clarity on what to study, how to apply, and how to grow —
-                  one step at a time.
+                  Ongoing support for students who feel stuck or confused. Get
+                  clarity on what to study, how to apply, and how to grow — one
+                  step at a time.
                 </p>
 
                 <div className="grid sm:grid-cols-2 gap-4 mb-8">
@@ -125,10 +135,11 @@ export default function BabuaPlusPage() {
                     "Weekly live guidance & doubt-solving sessions",
                     "Clear career roadmap for students & freshers",
                     "Private community for accountability & support",
-                    "Resume, interview & job-apply help every week"
+                    "Resume, interview & job-apply help every week",
                   ].map((item, i) => (
                     <div key={i} className="flex gap-3 text-sm text-gray-300">
-                      <span className="text-yellow-500 font-bold">✓</span> {item}
+                      <span className="text-yellow-500 font-bold">✓</span>{" "}
+                      {item}
                     </div>
                   ))}
                 </div>
@@ -136,12 +147,18 @@ export default function BabuaPlusPage() {
                 <div className="flex flex-wrap items-center gap-6">
                   {/* Linked to Booking Page */}
                   <Link href="/plus/book/weekly-guidance">
-                      <Button size="lg" className="bg-yellow-500 text-black hover:bg-yellow-400 border-0 font-bold h-12 px-8">
-                        Subscribe Now
-                      </Button>
+                    <Button
+                      size="lg"
+                      className="bg-yellow-500 text-black hover:bg-yellow-400 border-0 font-bold h-12 px-8"
+                    >
+                      Subscribe Now
+                    </Button>
                   </Link>
                   <span className="text-lg font-bold text-white">
-                    ₹299 <span className="text-sm font-normal text-gray-500">/ month • Cancel anytime</span>
+                    ₹299{" "}
+                    <span className="text-sm font-normal text-gray-500">
+                      / month • Cancel anytime
+                    </span>
                   </span>
                 </div>
               </div>
@@ -150,8 +167,12 @@ export default function BabuaPlusPage() {
                 <div className="absolute inset-0 bg-yellow-500/5 blur-3xl"></div>
                 <div className="text-center relative z-10">
                   <div className="text-6xl mb-4">👑</div>
-                  <div className="text-2xl font-bold text-white uppercase tracking-widest">Babua</div>
-                  <div className="text-xs text-yellow-500 font-bold uppercase tracking-[0.3em]">Guidance</div>
+                  <div className="text-2xl font-bold text-white uppercase tracking-widest">
+                    Babua
+                  </div>
+                  <div className="text-xs text-yellow-500 font-bold uppercase tracking-[0.3em]">
+                    Guidance
+                  </div>
                 </div>
               </div>
             </div>
@@ -161,23 +182,28 @@ export default function BabuaPlusPage() {
           <Card className="p-8 border-white/10 bg-[#0A0A0A] hover:border-green-500/30 transition-all group relative overflow-hidden">
             <div className="absolute top-0 right-0 p-32 bg-green-600/5 blur-[80px] group-hover:bg-green-600/10 transition-colors pointer-events-none"></div>
             <div className="relative z-10 h-full flex flex-col">
-              <div className="h-12 w-12 rounded-lg bg-green-500/10 flex items-center justify-center text-2xl mb-6">💼</div>
-              <h3 className="text-2xl font-bold text-white mb-2">Live Job Apply Sessions</h3>
+              <div className="h-12 w-12 rounded-lg bg-green-500/10 flex items-center justify-center text-2xl mb-6">
+                💼
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-2">
+                Live Job Apply Sessions
+              </h3>
               <p className="text-gray-400 mb-6 flex-1">
-                Watch real job applications being done live.
-                Learn how to write cover letters, cold DMs, and follow-ups
-                that actually get replies.
+                Watch real job applications being done live. Learn how to write
+                cover letters, cold DMs, and follow-ups that actually get
+                replies.
               </p>
               <div className="flex items-center justify-between mt-auto border-t border-white/5 pt-6 gap-4">
                 <span className="text-2xl font-bold text-white whitespace-nowrap">
                   ₹199
-                  <span className="text-sm text-gray-500 font-normal"> / session</span>
+                  <span className="text-sm text-gray-500 font-normal">
+                    {" "}
+                    / session
+                  </span>
                 </span>
                 {/* Linked to Booking Page */}
                 <Link href="/plus/book/live-job-apply" className="w-full">
-                    <button className={darkButtonStyle}>
-                    Book Now
-                    </button>
+                  <button className={darkButtonStyle}>Book Now</button>
                 </Link>
               </div>
             </div>
@@ -187,31 +213,40 @@ export default function BabuaPlusPage() {
           <Card className="p-8 border-white/10 bg-[#0A0A0A] hover:border-red-500/30 transition-all group relative overflow-hidden">
             <div className="absolute top-0 right-0 p-32 bg-red-600/5 blur-[80px] group-hover:bg-red-600/10 transition-colors pointer-events-none"></div>
             <div className="relative z-10 h-full flex flex-col">
-              <div className="h-12 w-12 rounded-lg bg-red-500/10 flex items-center justify-center text-2xl mb-6">🏆</div>
-              <h3 className="text-2xl font-bold text-white mb-2">Sponsored Hackathons</h3>
+              <div className="h-12 w-12 rounded-lg bg-red-500/10 flex items-center justify-center text-2xl mb-6">
+                🏆
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-2">
+                Sponsored Hackathons
+              </h3>
               <p className="text-gray-400 mb-6 flex-1">
                 Build real projects, collaborate with peers, and get noticed.
-                Hackathons help you learn faster and stand out beyond just resumes.
+                Hackathons help you learn faster and stand out beyond just
+                resumes.
               </p>
-              
+
               <div className="mt-auto border-t border-white/5 pt-6">
                 <div className="flex items-center justify-between mb-4">
-                    <span className="text-sm text-gray-400 font-bold uppercase tracking-wider">Entry Fee</span>
-                    <span className="text-2xl font-bold text-white">₹59</span>
+                  <span className="text-sm text-gray-400 font-bold uppercase tracking-wider">
+                    Entry Fee
+                  </span>
+                  <span className="text-2xl font-bold text-white">₹59</span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                    <div className="text-left">
-                        <p className="text-xs text-red-400 font-bold uppercase tracking-widest mb-1">Total Prize Pool</p>
-                        <p className="text-2xl sm:text-3xl font-black text-white leading-none">₹1,00,000+</p>
-                    </div>
-                    <div className="w-32 sm:w-40">
-                        {/* Redirects to BPL page, NOT booking page */}
-                        <Link href="/bpl">
-                            <button className={darkButtonStyle}>
-                                View BPL
-                            </button>
-                        </Link>
-                    </div>
+                  <div className="text-left">
+                    <p className="text-xs text-red-400 font-bold uppercase tracking-widest mb-1">
+                      Total Prize Pool
+                    </p>
+                    <p className="text-2xl sm:text-3xl font-black text-white leading-none">
+                      ₹1,00,000+
+                    </p>
+                  </div>
+                  <div className="w-32 sm:w-40">
+                    {/* Redirects to BPL page, NOT booking page */}
+                    <Link href="/bpl">
+                      <button className={darkButtonStyle}>View BPL</button>
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
@@ -219,8 +254,8 @@ export default function BabuaPlusPage() {
         </div>
 
         <p className="text-center text-sm text-gray-500 max-w-xl mx-auto">
-          Babua Plus is built to make career guidance accessible.
-          Pay only when you need help — no pressure, no false promises.
+          Babua Plus is built to make career guidance accessible. Pay only when
+          you need help — no pressure, no false promises.
         </p>
       </Container>
 

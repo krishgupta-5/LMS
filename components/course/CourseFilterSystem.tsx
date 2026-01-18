@@ -78,8 +78,7 @@ export default function CourseFilterSystem({ courses }: { courses: any[] }) {
           </div>
         ) : (
           filteredCourses.map((course) => {
-            const imageSrc =
-              course.thumbnailUrl || "/course-placeholder.jpeg";
+            const imageSrc = course.thumbnailUrl || "/course-placeholder.jpeg";
 
             return (
               <a

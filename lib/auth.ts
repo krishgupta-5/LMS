@@ -45,8 +45,6 @@ export function logout() {
 
 /* ---------------- AUTH STATE ---------------- */
 
-export function subscribeToAuthChanges(
-  callback: (user: User | null) => void
-) {
+export function subscribeToAuthChanges(callback: (user: User | null) => void) {
   return onAuthStateChanged(auth, callback);
 }

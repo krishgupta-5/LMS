@@ -1,14 +1,14 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { 
-  User, 
-  onAuthStateChanged, 
-  GoogleAuthProvider, 
-  signInWithPopup, 
-  signOut 
+import {
+  User,
+  onAuthStateChanged,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
 } from "firebase/auth";
-import { auth } from "@/lib/firebase"; 
+import { auth } from "@/lib/firebase";
 
 // 1. Define the shape of our Context
 type AuthContextType = {
@@ -32,7 +32,11 @@ const AuthContext = createContext<AuthContextType>({
 export const useAuth = () => useContext(AuthContext);
 
 // 4. Create the Provider Component
-export default function AuthProvider({ children }: { children: React.ReactNode }) {
+export default function AuthProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -53,7 +57,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     } catch (error: any) {
       console.error("Login Error:", error);
       // Ignore popup closed by user error
-      if (error.code !== 'auth/popup-closed-by-user') {
+      if (error.code !== "auth/popup-closed-by-user") {
         // Could add toast notification here if needed
       }
     }
@@ -70,7 +74,9 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
 
   // 5. Wrap children with the Provider
   return (
-    <AuthContext.Provider value={{ uid: user?.uid || null, user, loading, login, logout }}>
+    <AuthContext.Provider
+      value={{ uid: user?.uid || null, user, loading, login, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

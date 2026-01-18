@@ -8,9 +8,9 @@ export const metadata = {
   title: "Babua LMS",
   description: "Free, practical tech education",
   icons: {
-    icon: '/favicon-graduation.svg',
-    shortcut: '/favicon-graduation.svg',
-    apple: '/favicon-graduation.svg',
+    icon: "/favicon-graduation.svg",
+    shortcut: "/favicon-graduation.svg",
+    apple: "/favicon-graduation.svg",
   },
 };
 
@@ -23,10 +23,20 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin=""
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
+          rel="stylesheet"
+        />
       </head>
-      <body className="bg-background text-foreground antialiased" suppressHydrationWarning>
+      <body
+        className="bg-background text-foreground antialiased"
+        suppressHydrationWarning
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -36,9 +46,7 @@ export default function RootLayout({
           <AuthProvider>
             <ToastProvider>
               <ConditionalNavbar />
-              <main>
-                {children}
-              </main>
+              <main>{children}</main>
               <ToastContainer />
             </ToastProvider>
           </AuthProvider>
