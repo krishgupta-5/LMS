@@ -9,7 +9,8 @@ import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { createCourse, deleteCourse, getAllCourses, updateCourse } from '@/services/admin.service';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { db } from '@/lib/firebase';
 import {
   collection,
@@ -18,6 +19,8 @@ import {
   deleteDoc,
   updateDoc,
   doc,
+  getDoc,
+  setDoc,
   query,
   orderBy,
   serverTimestamp,
@@ -48,17 +51,28 @@ import {
   UserX,
   Crown,
   Star,
-  Award,
   Activity,
   ShieldCheck,
   AlertCircle,
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
+  Flag,
+  LayoutList,
+  Zap,
+  Upload,
+  Trophy as TrophyIcon,
+  Timer,
+  Pencil,
+  UserPlus,
+  Power,
+  Sparkles,
+  Rocket,
+  LayoutDashboard,
+  Sword,
 } from 'lucide-react';
 import {
   getAllUsers,
-  getUserById,
   updateUserRole,
   banUser,
   unbanUser,
@@ -68,6 +82,14 @@ import {
   getUserStatistics,
   type User,
 } from '@/services/users.service';
+import {
+  getHackathonConfig,
+  updateHackathonConfig,
+  getTimelineEvents,
+  updateTimelineEvents,
+  type HackathonConfig,
+  type TimelineEvent,
+} from '@/services/hackathon.service';
 
 // 🔒 SECURITY
 const ADMIN_EMAILS = ['krishgupta0072@gmail.com', 'sahilmishra03032005@gmail.com'];
@@ -76,6 +98,35 @@ const ADMIN_EMAILS = ['krishgupta0072@gmail.com', 'sahilmishra03032005@gmail.com
 type Resource = { title: string; type: string; link: string; desc: string };
 type FAQ = { question: string; answer: string };
 type ToastType = { message: string; type: 'success' | 'error'; id: number };
+
+// Leaderboard Type Definition
+interface LeaderboardTeam {
+  rank: number;
+  teamName: string;
+  members: string;
+  score: number;
+  projectLink?: string;
+}
+
+// Community Types
+interface ProjectSpotlight {
+  title: string;
+  description: string;
+  demoLink: string;
+  sourceLink: string;
+}
+
+interface NewCourse {
+  title: string;
+  level: string;
+  type: 'ai' | 'design' | 'web';
+}
+
+interface CommunityConfig {
+  isActive: boolean;
+  spotlight: ProjectSpotlight;
+  courses: NewCourse[];
+}
 
 export default function AdminDashboard() {
   const auth = useAuth();
@@ -94,9 +145,19 @@ export default function AdminDashboard() {
   } | null>(null);
 
   // --- TABS STATE ---
-  const [activeTab, setActiveTab] = useState<'courses' | 'announcements' | 'events' | 'users'>(
-    'courses'
-  );
+  const [activeTab, setActiveTab] = useState<
+    'courses' | 'users' | 'hackathon' | 'community' | 'visibility'
+  >('courses');
+
+  // --- HACKATHON SUB-TABS STATE ---
+  const [activeHackathonTab, setActiveHackathonTab] = useState<
+    'timeline' | 'join' | 'submit' | 'leaderboard' | 'current'
+  >('current');
+
+  // --- COMMUNITY SUB-TABS STATE ---
+  const [activeCommunityTab, setActiveCommunityTab] = useState<
+    'spotlight' | 'new_courses' | 'announcements' | 'events'
+  >('spotlight');
 
   // --- COURSES STATE ---
   const [courses, setCourses] = useState<any[]>([]);
@@ -152,7 +213,6 @@ export default function AdminDashboard() {
   const [usersLoading, setUsersLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const [userDetails, setUserDetails] = useState<User | null>(null); // Kept for logic, though modal removed from view
   const [statistics, setStatistics] = useState<any>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const ITEMS_PER_PAGE = 7;
@@ -163,9 +223,40 @@ export default function AdminDashboard() {
   const [xpReason, setXpReason] = useState('');
   const [xpAction, setXpAction] = useState<'give' | 'remove'>('give');
 
-  // --- FILTER STATE ---
-  const [roleFilter, setRoleFilter] = useState<'all' | 'user' | 'admin'>('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'banned'>('all');
+  // --- HACKATHON STATE ---
+  const [hackathonConfig, setHackathonConfig] = useState<HackathonConfig | null>(null);
+  const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
+  const [leaderboardTeams, setLeaderboardTeams] = useState<LeaderboardTeam[]>([]);
+  const [resultsLive, setResultsLive] = useState(false);
+
+  // Timeline Edit State
+  const [timelineForm, setTimelineForm] = useState<TimelineEvent>({
+    title: '',
+    date: '',
+    desc: '',
+    status: 'upcoming',
+  });
+  const [editingTimelineIndex, setEditingTimelineIndex] = useState<number | null>(null);
+
+  // Leaderboard Edit State
+  const [leaderboardForm, setLeaderboardForm] = useState<LeaderboardTeam>({
+    rank: 0,
+    teamName: '',
+    members: '',
+    score: 0,
+    projectLink: '',
+  });
+
+  // Community State
+  const [communityConfig, setCommunityConfig] = useState<CommunityConfig | null>(null);
+  const [courseForm, setCourseForm] = useState<NewCourse>({ title: '', level: '', type: 'web' });
+
+  // --- PAGE VISIBILITY STATE ---
+  const [pageVisibility, setPageVisibility] = useState({
+    dashboard: true,
+    community: true,
+    bpl: true,
+  });
 
   // --- HELPERS ---
   const showToast = (message: string, type: 'success' | 'error') => {
@@ -192,73 +283,250 @@ export default function AdminDashboard() {
   };
 
   // --- FETCH DATA ---
-  const fetchCourses = async () => {
+  const fetchAllData = async () => {
     try {
-      const res = await getAllCourses();
-      setCourses(res);
-    } catch (error) {
-      console.error('Failed to fetch courses:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+      const [
+        coursesRes,
+        annSnap,
+        eventSnap,
+        usersData,
+        userStats,
+        hackConfig,
+        timeline,
+        lbSnap,
+        communitySnap,
+        visibilitySnap,
+      ] = await Promise.all([
+        getAllCourses(),
+        getDocs(query(collection(db, 'announcements'), orderBy('timestamp', 'desc'))),
+        getDocs(query(collection(db, 'events'), orderBy('timestamp', 'desc'))),
+        getAllUsers(),
+        getUserStatistics(),
+        getHackathonConfig(),
+        getTimelineEvents(),
+        getDoc(doc(db, 'hackathon', 'results')),
+        getDoc(doc(db, 'community', 'metadata')),
+        getDoc(doc(db, 'pageVisibility', 'settings')),
+      ]);
 
-  const fetchAnnouncements = async () => {
-    try {
-      const q = query(collection(db, 'announcements'), orderBy('timestamp', 'desc'));
-      const snapshot = await getDocs(q);
-      setAnnouncements(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const fetchEvents = async () => {
-    try {
-      const q = query(collection(db, 'events'), orderBy('timestamp', 'desc'));
-      const snapshot = await getDocs(q);
-      setEvents(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const fetchUsers = async () => {
-    try {
-      setUsersLoading(true);
-      const [usersData, stats] = await Promise.all([getAllUsers(), getUserStatistics()]);
+      setCourses(coursesRes);
+      setAnnouncements(annSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+      setEvents(eventSnap.docs.map(d => ({ id: d.id, ...d.data() })));
       setUsers(usersData);
       setFilteredUsers(usersData);
-      setStatistics(stats);
-    } catch (error) {
-      console.error('Failed to fetch users:', error);
-    } finally {
+      setStatistics(userStats);
+      setHackathonConfig(hackConfig);
+      setTimelineEvents(timeline);
+      if (lbSnap.exists()) setLeaderboardTeams(lbSnap.data().teams || []);
+
+      // Community Data
+      if (communitySnap.exists()) {
+        setCommunityConfig(communitySnap.data() as CommunityConfig);
+      } else {
+        const defaultComm: CommunityConfig = {
+          isActive: true,
+          spotlight: {
+            title: 'Babua LMS Dashboard',
+            description: 'A clean, scalable LMS built with Next.js.',
+            demoLink: '',
+            sourceLink: '',
+          },
+          courses: [],
+        };
+        await setDoc(doc(db, 'community', 'metadata'), defaultComm);
+        setCommunityConfig(defaultComm);
+      }
+
+      // Page Visibility Data
+      if (visibilitySnap.exists()) {
+        setPageVisibility(visibilitySnap.data() as typeof pageVisibility);
+      } else {
+        const defaultVisibility = {
+          dashboard: true,
+          community: true,
+          bpl: true,
+        };
+        await setDoc(doc(db, 'pageVisibility', 'settings'), defaultVisibility);
+        setPageVisibility(defaultVisibility);
+      }
+
+      setLoading(false);
       setUsersLoading(false);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // --- HACKATHON HANDLERS ---
+  const handleHackathonConfigUpdate = async (updates: Partial<HackathonConfig>) => {
+    try {
+      await updateHackathonConfig(updates);
+      setHackathonConfig(prev => (prev ? { ...prev, ...updates } : null));
+      showToast('Settings updated successfully', 'success');
+    } catch (error) {
+      console.error('Failed to update hackathon config:', error);
+      showToast('Failed to update settings', 'error');
+    }
+  };
+
+  const handleToggleResultsLive = async () => {
+    try {
+      const newResultsLive = !resultsLive;
+      const docRef = doc(db, 'hackathon', 'results');
+      await setDoc(docRef, { resultsLive: newResultsLive }, { merge: true });
+      setResultsLive(newResultsLive);
+      showToast(`Results ${newResultsLive ? 'published' : 'hidden'} successfully`, 'success');
+    } catch (error) {
+      console.error('Failed to toggle results visibility:', error);
+      showToast('Failed to update results visibility', 'error');
+    }
+  };
+
+  // --- TIMELINE HANDLERS ---
+  const handleTimelineSave = async () => {
+    if (!timelineForm.title || !timelineForm.date) {
+      showToast('Title and Date are required', 'error');
+      return;
+    }
+
+    try {
+      const newEvents = [...timelineEvents];
+
+      if (editingTimelineIndex !== null) {
+        newEvents[editingTimelineIndex] = timelineForm;
+      } else {
+        newEvents.push(timelineForm);
+      }
+      // Sort by date automatically
+      newEvents.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      await updateTimelineEvents(newEvents);
+      setTimelineEvents(newEvents);
+      setTimelineForm({ title: '', date: '', desc: '', status: 'upcoming' });
+      setEditingTimelineIndex(null);
+      showToast(editingTimelineIndex !== null ? 'Event updated' : 'Event added', 'success');
+    } catch (error) {
+      showToast('Failed to save event', 'error');
+    }
+  };
+
+  const handleEditTimelineEvent = (event: TimelineEvent, index: number) => {
+    setTimelineForm(event);
+    setEditingTimelineIndex(index);
+    document
+      .getElementById('timeline-form-card')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  const handleCancelTimelineEdit = () => {
+    setTimelineForm({ title: '', date: '', desc: '', status: 'upcoming' });
+    setEditingTimelineIndex(null);
+  };
+
+  const handleDeleteTimelineEvent = async (indexToDelete: number) => {
+    if (!confirm('Are you sure you want to delete this event?')) return;
+    try {
+      const newEvents = timelineEvents.filter((_, index) => index !== indexToDelete);
+      await updateTimelineEvents(newEvents);
+      setTimelineEvents(newEvents);
+      if (editingTimelineIndex === indexToDelete) handleCancelTimelineEdit();
+      showToast('Event removed', 'success');
+    } catch (error) {
+      showToast('Failed to remove event', 'error');
+    }
+  };
+
+  // --- LEADERBOARD HANDLERS ---
+  const handleSaveLeaderboardTeam = async () => {
+    if (!leaderboardForm.teamName || leaderboardForm.rank <= 0) {
+      showToast('Team Name and Rank are required', 'error');
+      return;
+    }
+
+    try {
+      const newTeams = [...leaderboardTeams, leaderboardForm];
+      // Sort by rank
+      newTeams.sort((a, b) => a.rank - b.rank);
+
+      const docRef = doc(db, 'hackathon', 'results');
+      await setDoc(docRef, { teams: newTeams }, { merge: true });
+
+      setLeaderboardTeams(newTeams);
+      setLeaderboardForm({ rank: 0, teamName: '', members: '', score: 0, projectLink: '' });
+      showToast('Team added to leaderboard', 'success');
+    } catch (error) {
+      showToast('Failed to save team', 'error');
+    }
+  };
+
+  const handleDeleteLeaderboardTeam = async (index: number) => {
+    if (!confirm('Remove team?')) return;
+    try {
+      const newTeams = leaderboardTeams.filter((_, i) => i !== index);
+      const docRef = doc(db, 'hackathon', 'results');
+      await setDoc(docRef, { teams: newTeams }, { merge: true });
+      setLeaderboardTeams(newTeams);
+      showToast('Team removed', 'success');
+    } catch (error) {
+      showToast('Failed to remove team', 'error');
+    }
+  };
+
+  // Community Handlers
+  const updateCommunityMetadata = async (newData: Partial<CommunityConfig>) => {
+    try {
+      const updatedConfig = { ...communityConfig, ...newData } as CommunityConfig;
+      await setDoc(doc(db, 'community', 'metadata'), updatedConfig);
+      setCommunityConfig(updatedConfig);
+      showToast('Community updated', 'success');
+    } catch (error) {
+      showToast('Failed to update', 'error');
+    }
+  };
+
+  const handleAddCourse = async () => {
+    if (!courseForm.title) return;
+    const newCourses = [...(communityConfig?.courses || []), courseForm];
+    await updateCommunityMetadata({ courses: newCourses });
+    setCourseForm({ title: '', level: '', type: 'web' });
+  };
+
+  const handleDeleteCourse = async (index: number) => {
+    const newCourses = communityConfig?.courses.filter((_, i) => i !== index);
+    await updateCommunityMetadata({ courses: newCourses });
+  };
+
+  // --- PAGE VISIBILITY HANDLERS ---
+  const handlePageVisibilityToggle = async (page: keyof typeof pageVisibility) => {
+    try {
+      const newVisibility = { ...pageVisibility, [page]: !pageVisibility[page] };
+      await setDoc(doc(db, 'pageVisibility', 'settings'), newVisibility);
+      setPageVisibility(newVisibility);
+      showToast(
+        `${page.charAt(0).toUpperCase() + page.slice(1)} ${newVisibility[page] ? 'activated' : 'set to coming soon'}`,
+        'success'
+      );
+    } catch (error) {
+      showToast('Failed to update page visibility', 'error');
     }
   };
 
   useEffect(() => {
-    fetchCourses();
-    fetchAnnouncements();
-    fetchEvents();
-    fetchUsers();
+    fetchAllData();
   }, []);
 
-  // --- COURSE HANDLERS ---
+  // --- COURSE / USER / EVENT HANDLERS ---
   const addOutcome = () => {
     if (currOutcome.trim()) {
       setOutcomes([...outcomes, currOutcome]);
       setCurrOutcome('');
     }
   };
-
   const addResource = () => {
     if (resForm.title && resForm.link) {
       setResources([...resources, resForm]);
       setResForm({ title: '', type: 'github', link: '', desc: '' });
     }
   };
-
   const addFaq = () => {
     if (faqForm.question && faqForm.answer) {
       setFaqs([...faqs, faqForm]);
@@ -271,14 +539,11 @@ export default function AdminDashboard() {
     if (!newTitle || !startDate) return showToast('Title and Date required', 'error');
     setIsSubmitting(true);
     const start = new Date(startDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const status = start > today ? 'Coming Soon' : 'Active';
+    const status = start > new Date() ? 'Coming Soon' : 'Active';
     const prerequisitesArray = prereqsInput
       .split('\n')
       .map(l => l.trim())
       .filter(l => l.length > 0);
-
     await createCourse({
       title: newTitle,
       description: newDesc,
@@ -295,7 +560,6 @@ export default function AdminDashboard() {
       resources,
       faq: faqs,
     });
-
     setNewTitle('');
     setNewDesc('');
     setStartDate('');
@@ -306,20 +570,17 @@ export default function AdminDashboard() {
     setFaqs([]);
     setIsSubmitting(false);
     showToast('Course created successfully', 'success');
-    fetchCourses();
+    fetchAllData();
   };
 
   const handleUpdateCourse = async () => {
     if (!editingCourse) return;
     const start = new Date(editingCourse.startDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const status = start > today ? 'Coming Soon' : 'Active';
+    const status = start > new Date() ? 'Coming Soon' : 'Active';
     const prereqs = editingCourse.prerequisitesInput
       .split('\n')
       .map((l: string) => l.trim())
       .filter((l: string) => l.length > 0);
-
     await updateCourse(editingCourse.id, {
       title: editingCourse.title || '',
       description: editingCourse.description || '',
@@ -336,7 +597,7 @@ export default function AdminDashboard() {
     });
     setEditingCourse(null);
     showToast('Course updated successfully', 'success');
-    fetchCourses();
+    fetchAllData();
   };
 
   const handleEditClick = (course: any) => {
@@ -356,42 +617,27 @@ export default function AdminDashboard() {
     });
   };
 
-  // --- ANNOUNCEMENT HANDLERS ---
   const handleAnnouncementSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!annForm.title || !annForm.message) return;
     setIsSubmitting(true);
-
     try {
       if (editingAnnId) {
-        const docRef = doc(db, 'announcements', editingAnnId);
-        await updateDoc(docRef, { ...annForm });
+        await updateDoc(doc(db, 'announcements', editingAnnId), { ...annForm });
         setEditingAnnId(null);
         showToast('Announcement updated', 'success');
       } else {
-        await addDoc(collection(db, 'announcements'), {
-          ...annForm,
-          timestamp: serverTimestamp(),
-        });
+        await addDoc(collection(db, 'announcements'), { ...annForm, timestamp: serverTimestamp() });
         showToast('Announcement posted', 'success');
       }
-
-      setAnnForm({
-        title: '',
-        message: '',
-        type: 'info',
-        link: '',
-        linkLabel: '',
-      });
-      fetchAnnouncements();
+      setAnnForm({ title: '', message: '', type: 'info', link: '', linkLabel: '' });
+      fetchAllData();
     } catch (error) {
-      console.error(error);
       showToast('Failed to post announcement', 'error');
     } finally {
       setIsSubmitting(false);
     }
   };
-
   const handleEditAnnouncement = (ann: any) => {
     setAnnForm({
       title: ann.title || '',
@@ -402,161 +648,132 @@ export default function AdminDashboard() {
     });
     setEditingAnnId(ann.id);
   };
-
   const handleDeleteAnnouncement = async (id: string) => {
     setConfirmModal({
       isOpen: true,
       title: 'Delete Announcement',
-      message: 'Are you sure you want to delete this announcement?',
+      message: 'Are you sure?',
       actionLabel: 'Delete',
       isDestructive: true,
       onConfirm: async () => {
         await deleteDoc(doc(db, 'announcements', id));
-        fetchAnnouncements();
-        showToast('Announcement deleted', 'success');
+        fetchAllData();
+        showToast('Deleted', 'success');
         setConfirmModal(null);
       },
     });
   };
-
   const handleCancelAnnEdit = () => {
     setEditingAnnId(null);
-    setAnnForm({
-      title: '',
-      message: '',
-      type: 'info',
-      link: '',
-      linkLabel: '',
-    });
+    setAnnForm({ title: '', message: '', type: 'info', link: '', linkLabel: '' });
   };
-
-  // --- EVENT HANDLERS ---
   const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!eventForm.title || !eventForm.time) return;
     setIsSubmitting(true);
-    await addDoc(collection(db, 'events'), {
-      ...eventForm,
-      timestamp: serverTimestamp(),
-    });
-    setEventForm({
-      title: '',
-      host: '',
-      time: '',
-      type: 'live_class',
-      link: '',
-    });
+    await addDoc(collection(db, 'events'), { ...eventForm, timestamp: serverTimestamp() });
+    setEventForm({ title: '', host: '', time: '', type: 'live_class', link: '' });
     setIsSubmitting(false);
     showToast('Event scheduled', 'success');
-    fetchEvents();
+    fetchAllData();
   };
-
   const handleDeleteEvent = async (id: string) => {
     setConfirmModal({
       isOpen: true,
       title: 'Delete Event',
-      message: 'Are you sure you want to delete this event?',
+      message: 'Are you sure?',
       actionLabel: 'Delete',
       isDestructive: true,
       onConfirm: async () => {
         await deleteDoc(doc(db, 'events', id));
-        fetchEvents();
-        showToast('Event deleted', 'success');
+        fetchAllData();
+        showToast('Deleted', 'success');
         setConfirmModal(null);
       },
     });
   };
-
-  // --- USER HANDLERS ---
   const handleToggleRole = async (user: User) => {
     const newRole = user.role === 'admin' ? 'user' : 'admin';
-    const actionName = newRole === 'admin' ? 'Promote to Admin' : 'Demote to User';
-
     setConfirmModal({
       isOpen: true,
-      title: `${actionName}?`,
-      message: `Are you sure you want to change ${user.displayName}'s role to ${newRole.toUpperCase()}?`,
-      actionLabel: 'Confirm Change',
+      title: 'Change Role?',
+      message: `Promote/Demote ${user.displayName}?`,
+      actionLabel: 'Confirm',
       isDestructive: false,
       onConfirm: async () => {
         try {
           setIsSubmitting(true);
           await updateUserRole(user.uid, newRole);
-          fetchUsers();
-          showToast(`Role updated to ${newRole}`, 'success');
+          fetchAllData();
+          showToast(`Role updated`, 'success');
           setConfirmModal(null);
         } catch (error) {
-          showToast('Failed to update role', 'error');
+          showToast('Failed', 'error');
         } finally {
           setIsSubmitting(false);
         }
       },
     });
   };
-
   const handleBanToggle = async (user: User) => {
     if (user.banned) {
       setConfirmModal({
         isOpen: true,
         title: 'Unban User',
-        message: `Are you sure you want to unban ${user.displayName}?`,
+        message: 'Unban this user?',
         actionLabel: 'Unban',
         isDestructive: false,
         onConfirm: async () => {
           try {
             setIsSubmitting(true);
             await unbanUser(user.uid);
-            fetchUsers();
-            showToast('User unbanned', 'success');
+            fetchAllData();
+            showToast('Unbanned', 'success');
             setConfirmModal(null);
           } catch (e) {
-            showToast('Failed to unban', 'error');
+            showToast('Failed', 'error');
           } finally {
             setIsSubmitting(false);
           }
         },
       });
     } else {
-      const reason = prompt('Enter ban reason (optional):');
-      if (reason === null) return;
-
+      const reason = prompt('Ban reason:');
+      if (!reason) return;
       try {
         setIsSubmitting(true);
         await banUser(user.uid, reason);
-        fetchUsers();
-        showToast('User banned', 'success');
+        fetchAllData();
+        showToast('Banned', 'success');
       } catch (e) {
-        showToast('Failed to ban', 'error');
+        showToast('Failed', 'error');
       } finally {
         setIsSubmitting(false);
       }
     }
   };
-
   const handleDeleteUser = async (userId: string) => {
     setConfirmModal({
       isOpen: true,
       title: 'Delete User',
-      message:
-        '⚠️ DANGER: This will permanently delete this user and all their data. This action cannot be undone.',
-      actionLabel: 'Delete User',
+      message: 'Permanently delete?',
+      actionLabel: 'Delete',
       isDestructive: true,
       onConfirm: async () => {
         try {
           setIsSubmitting(true);
           await deleteUser(userId);
-          fetchUsers();
-          showToast('User deleted permanently', 'success');
+          fetchAllData();
+          showToast('Deleted', 'success');
           setConfirmModal(null);
         } catch (error) {
-          showToast('Failed to delete user', 'error');
+          showToast('Failed', 'error');
         } finally {
           setIsSubmitting(false);
         }
       },
     });
   };
-
   const handleXPAction = async () => {
     if (!selectedUser || !xpAmount) return;
     try {
@@ -564,61 +781,50 @@ export default function AdminDashboard() {
       if (xpAction === 'give')
         await giveUserXP(selectedUser.uid, Number(xpAmount), xpReason || 'Admin bonus');
       else await removeUserXP(selectedUser.uid, Number(xpAmount), xpReason || 'Admin penalty');
-
-      fetchUsers();
+      fetchAllData();
       setShowXPModal(false);
       setXpAmount('');
       setXpReason('');
-
-      showToast(`XP ${xpAction === 'give' ? 'awarded' : 'removed'} successfully`, 'success');
-    } catch (error) {
-      showToast('Failed to update XP', 'error');
+      showToast('XP Updated', 'success');
+    } catch {
+      showToast('Failed', 'error');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // --- HELPERS ---
+  // Filtering logic
+  const [roleFilter, setRoleFilter] = useState<'all' | 'user' | 'admin'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'banned'>('all');
   const getRoleBadge = (role: string) => {
-    const styles = {
+    const styles: Record<string, string> = {
       admin: 'bg-red-500/10 text-red-500 border-red-500/20',
       user: 'bg-zinc-500/10 text-zinc-400 border-zinc-500/20',
     };
-    const icons = {
-      admin: <Crown className="w-3 h-3 mr-1" />,
-      user: <Users className="w-3 h-3 mr-1" />,
-    };
-    const roleKey = role === 'moderator' ? 'user' : (role as keyof typeof styles);
-
     return (
       <span
-        className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider border ${styles[roleKey] || styles.user}`}
+        className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider border ${styles[role] || styles.user}`}
       >
-        {icons[roleKey as keyof typeof icons] || icons.user} {role}
+        {role === 'admin' ? <Crown className="w-3 h-3 mr-1" /> : <Users className="w-3 h-3 mr-1" />}{' '}
+        {role}
       </span>
     );
   };
 
   useEffect(() => {
     let filtered = users;
-    if (searchTerm) {
+    if (searchTerm)
       filtered = filtered.filter(
-        user =>
-          user.displayName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.email.toLowerCase().includes(searchTerm.toLowerCase())
+        u =>
+          u.displayName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          u.email.toLowerCase().includes(searchTerm.toLowerCase())
       );
-    }
-    if (roleFilter !== 'all') {
-      filtered = filtered.filter(user => user.role === roleFilter);
-    }
-    if (statusFilter !== 'all') {
-      filtered = filtered.filter(user => (statusFilter === 'active' ? !user.banned : user.banned));
-    }
+    if (roleFilter !== 'all') filtered = filtered.filter(u => u.role === roleFilter);
+    if (statusFilter !== 'all')
+      filtered = filtered.filter(u => (statusFilter === 'active' ? !u.banned : u.banned));
     setFilteredUsers(filtered);
     setCurrentPage(1);
   }, [users, searchTerm, roleFilter, statusFilter]);
-
-  // --- PAGINATION ---
   const indexOfLastItem = currentPage * ITEMS_PER_PAGE;
   const indexOfFirstItem = indexOfLastItem - ITEMS_PER_PAGE;
   const currentUsers = filteredUsers.slice(indexOfFirstItem, indexOfLastItem);
@@ -640,18 +846,50 @@ export default function AdminDashboard() {
     return (
       <AppShell>
         <Container className="pt-32 text-center">
-          <h1 className="text-3xl font-bold text-red-500 mb-2">Access Denied</h1>
-          <a href="/">
-            <Button>Go Home</Button>
-          </a>
+          <div className="max-w-md mx-auto">
+            <Shield className="w-16 h-16 text-red-500 mx-auto mb-6" />
+            <h1 className="text-3xl font-bold text-red-500 mb-4">Access Denied</h1>
+            <div className="bg-zinc-900 border border-zinc-700 rounded-lg p-6 mb-6">
+              <p className="text-zinc-300 mb-2">
+                {user ? (
+                  <>
+                    Logged in as: <span className="text-white font-mono">{user.email}</span>
+                  </>
+                ) : (
+                  <>Not logged in</>
+                )}
+              </p>
+              <p className="text-zinc-400 text-sm">
+                This area is restricted to administrators only.
+              </p>
+            </div>
+            <div className="flex gap-4 justify-center">
+              <Link href="/">
+                <Button
+                  variant="primary"
+                  className="bg-yellow-500 text-black hover:bg-yellow-400 shadow-lg shadow-yellow-500/20 ring-1 ring-yellow-400/20"
+                >
+                  Go Home
+                </Button>
+              </Link>
+              {user && (
+                <Link href="/auth/login">
+                  <Button
+                    variant="secondary"
+                    className="border border-zinc-600 bg-zinc-800/50 text-white hover:bg-zinc-700 backdrop-blur-sm"
+                  >
+                    Switch Account
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </div>
         </Container>
       </AppShell>
     );
 
   return (
     <AppShell>
-      <div className="fixed top-0 left-0 right-0 h-full bg-black -z-50" />
-
       {/* --- TOASTS --- */}
       <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none">
         {toasts.map(toast => (
@@ -680,17 +918,13 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* --- TABS --- */}
-        <div className="flex gap-2 mb-8 bg-zinc-900/50 p-1.5 rounded-xl w-fit border border-zinc-800">
-          {['courses', 'announcements', 'events', 'users'].map(tab => (
+        {/* --- MAIN TABS --- */}
+        <div className="flex gap-2 mb-8 bg-zinc-900/50 p-1.5 rounded-xl w-fit border border-zinc-800 overflow-x-auto">
+          {['courses', 'users', 'hackathon', 'community', 'visibility'].map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab as any)}
-              className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
-                activeTab === tab
-                  ? 'bg-red-600 text-white shadow-lg shadow-red-900/20'
-                  : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/5'
-              }`}
+              className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap ${activeTab === tab ? 'bg-red-600 text-white shadow-lg shadow-red-900/20' : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/5'}`}
             >
               {tab}
             </button>
@@ -701,14 +935,12 @@ export default function AdminDashboard() {
           {/* ======================= COURSES TAB ======================= */}
           {activeTab === 'courses' && (
             <>
-              {/* LEFT: CREATE COURSE */}
               <div className="lg:col-span-5">
                 <Card className="p-6 border-zinc-800 bg-zinc-900 sticky top-24 shadow-xl max-h-[85vh] overflow-y-auto custom-scrollbar">
                   <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
                     <Plus className="w-5 h-5 text-red-500" /> Create Course
                   </h3>
                   <form onSubmit={handleCreateCourse} className="space-y-6">
-                    {/* Basic Info */}
                     <div className="space-y-4 border-b border-zinc-800 pb-4">
                       <Input
                         label="Course Title"
@@ -743,20 +975,22 @@ export default function AdminDashboard() {
                         onChange={e => setNewDesc(e.target.value)}
                       />
                     </div>
-                    {/* Media */}
                     <div className="space-y-4 border-b border-zinc-800 pb-4">
-                      <Input
-                        label="Thumbnail URL"
-                        value={thumbnailUrl}
-                        onChange={e => setThumbnailUrl(e.target.value)}
-                      />
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-white">Thumbnail URL</label>
+                        <Input
+                          value={thumbnailUrl}
+                          onChange={e => setThumbnailUrl(e.target.value)}
+                          placeholder="/thumbnail/1.jpeg or https://..."
+                        />
+                      </div>
+
                       <Input
                         label="Trailer Video URL"
                         value={videoUrl}
                         onChange={e => setVideoUrl(e.target.value)}
                       />
                     </div>
-                    {/* Prerequisites */}
                     <div className="space-y-2 border-b border-zinc-800 pb-4">
                       <label className="text-xs font-bold text-zinc-400 uppercase">
                         Prerequisites
@@ -767,7 +1001,6 @@ export default function AdminDashboard() {
                         onChange={e => setPrereqsInput(e.target.value)}
                       />
                     </div>
-                    {/* Outcomes */}
                     <div className="space-y-2 border-b border-zinc-800 pb-4">
                       <label className="text-xs font-bold text-zinc-400 uppercase">Outcomes</label>
                       <div className="flex gap-2">
@@ -786,7 +1019,7 @@ export default function AdminDashboard() {
                             key={i}
                             className="text-xs bg-zinc-800 p-1 px-2 rounded flex justify-between"
                           >
-                            {o}
+                            {o}{' '}
                             <button
                               type="button"
                               onClick={() => setOutcomes(outcomes.filter((_, idx) => idx !== i))}
@@ -798,7 +1031,6 @@ export default function AdminDashboard() {
                         ))}
                       </div>
                     </div>
-                    {/* Resources */}
                     <div className="space-y-3 border-b border-zinc-800 pb-4">
                       <h4 className="text-xs font-bold text-red-500 uppercase tracking-widest flex items-center gap-2">
                         <FileText className="w-3 h-3" /> Resources
@@ -846,8 +1078,7 @@ export default function AdminDashboard() {
                             className="text-xs bg-zinc-800 p-2 rounded flex justify-between items-center border border-zinc-700/50 text-zinc-300"
                           >
                             <span className="flex items-center gap-2">
-                              {getResourceIcon(r.type)}
-                              <b>{r.title}</b>
+                              {getResourceIcon(r.type)} <b>{r.title}</b>
                             </span>
                             <button
                               type="button"
@@ -860,7 +1091,6 @@ export default function AdminDashboard() {
                         ))}
                       </div>
                     </div>
-                    {/* FAQ */}
                     <div className="space-y-3 border-b border-zinc-800 pb-4">
                       <h4 className="text-xs font-bold text-red-500 uppercase tracking-widest flex items-center gap-2">
                         <HelpCircle className="w-3 h-3" /> FAQ
@@ -909,8 +1139,6 @@ export default function AdminDashboard() {
                   </form>
                 </Card>
               </div>
-
-              {/* RIGHT: COURSE LIST */}
               <div className="lg:col-span-7 space-y-6">
                 <h3 className="text-lg font-bold text-white mb-4">
                   Existing Courses ({courses.length})
@@ -955,7 +1183,7 @@ export default function AdminDashboard() {
                         onClick={async () => {
                           if (confirm('Delete?')) {
                             await deleteCourse(course.id);
-                            fetchCourses();
+                            fetchAllData();
                           }
                         }}
                         className="p-2.5 bg-zinc-800 hover:bg-red-900/20 text-zinc-300 hover:text-red-500 rounded-lg border border-zinc-700 hover:border-red-900/50 transition-colors"
@@ -969,243 +1197,9 @@ export default function AdminDashboard() {
             </>
           )}
 
-          {/* ======================= ANNOUNCEMENTS TAB ======================= */}
-          {activeTab === 'announcements' && (
-            <>
-              {/* LEFT: CREATE/EDIT ANNOUNCEMENT */}
-              <div className="lg:col-span-5">
-                <Card className="p-6 border-zinc-800 bg-zinc-900 sticky top-24 shadow-xl">
-                  <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                      <Megaphone className="w-5 h-5 text-red-500" />
-                      {editingAnnId ? 'Edit Announcement' : 'Post Announcement'}
-                    </h3>
-                    {editingAnnId && (
-                      <button
-                        onClick={handleCancelAnnEdit}
-                        className="text-xs text-zinc-500 hover:text-white"
-                      >
-                        Cancel
-                      </button>
-                    )}
-                  </div>
-                  <form onSubmit={handleAnnouncementSubmit} className="space-y-6">
-                    <Input
-                      label="Title"
-                      placeholder="e.g. System Maintenance"
-                      value={annForm.title}
-                      onChange={e => setAnnForm({ ...annForm, title: e.target.value })}
-                      required
-                    />
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold text-zinc-400 uppercase">Message</label>
-                      <textarea
-                        className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none min-h-[100px]"
-                        value={annForm.message}
-                        onChange={e => setAnnForm({ ...annForm, message: e.target.value })}
-                        required
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold text-zinc-400 uppercase">Type</label>
-                      <select
-                        className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none"
-                        value={annForm.type}
-                        onChange={e => setAnnForm({ ...annForm, type: e.target.value })}
-                      >
-                        <option value="info">Info (Blue)</option>
-                        <option value="alert">Alert (Red)</option>
-                        <option value="success">Success (Green)</option>
-                      </select>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <Input
-                        label="Link URL"
-                        placeholder="https://..."
-                        value={annForm.link}
-                        onChange={e => setAnnForm({ ...annForm, link: e.target.value })}
-                      />
-                      <Input
-                        label="Link Text"
-                        placeholder="e.g. Join Now"
-                        value={annForm.linkLabel}
-                        onChange={e => setAnnForm({ ...annForm, linkLabel: e.target.value })}
-                      />
-                    </div>
-                    <Button type="submit" disabled={isSubmitting} fullWidth>
-                      {isSubmitting
-                        ? 'Saving...'
-                        : editingAnnId
-                          ? 'Update Announcement'
-                          : 'Post Announcement'}
-                    </Button>
-                  </form>
-                </Card>
-              </div>
-
-              {/* RIGHT: ANNOUNCEMENT LIST */}
-              <div className="lg:col-span-7 space-y-4">
-                {announcements.map(ann => (
-                  <div
-                    key={ann.id}
-                    className="p-5 rounded-2xl bg-zinc-900 border border-zinc-800 flex justify-between items-start gap-4 hover:border-zinc-700 transition-colors"
-                  >
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-1">
-                        <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider ${
-                            ann.type === 'alert'
-                              ? 'bg-red-500/10 text-red-500 border border-red-500/20'
-                              : ann.type === 'success'
-                                ? 'bg-green-500/10 text-green-500 border border-green-500/20'
-                                : 'bg-blue-500/10 text-blue-500 border border-blue-500/20'
-                          }`}
-                        >
-                          {ann.type}
-                        </span>
-                        <h4 className="text-white font-bold">{ann.title}</h4>
-                      </div>
-                      <p className="text-sm text-zinc-400 whitespace-pre-line">{ann.message}</p>
-                      {ann.link && (
-                        <a
-                          href={ann.link}
-                          target="_blank"
-                          className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 mt-2 font-bold uppercase tracking-wider"
-                        >
-                          <LinkIcon className="w-3 h-3" /> {ann.linkLabel || 'View Link'}
-                        </a>
-                      )}
-                    </div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleEditAnnouncement(ann)}
-                        className="text-zinc-500 hover:text-white bg-zinc-800 p-2 rounded-lg"
-                      >
-                        <Edit className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteAnnouncement(ann.id)}
-                        className="text-zinc-500 hover:text-red-500 bg-zinc-800 p-2 rounded-lg"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-                {announcements.length === 0 && (
-                  <div className="text-zinc-500 text-center py-10">No announcements yet.</div>
-                )}
-              </div>
-            </>
-          )}
-
-          {/* ======================= EVENTS TAB ======================= */}
-          {activeTab === 'events' && (
-            <>
-              {/* LEFT: CREATE EVENT */}
-              <div className="lg:col-span-5">
-                <Card className="p-6 border-zinc-800 bg-zinc-900 sticky top-24 shadow-xl">
-                  <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
-                    <Calendar className="w-5 h-5 text-red-500" /> Schedule Event
-                  </h3>
-                  <form onSubmit={handleCreateEvent} className="space-y-6">
-                    <Input
-                      label="Event Title"
-                      placeholder="e.g. Weekly QA"
-                      value={eventForm.title}
-                      onChange={e => setEventForm({ ...eventForm, title: e.target.value })}
-                      required
-                    />
-                    <Input
-                      label="Host Name"
-                      placeholder="e.g. CTO Bhaiya"
-                      value={eventForm.host}
-                      onChange={e => setEventForm({ ...eventForm, host: e.target.value })}
-                      required
-                    />
-                    <Input
-                      label="Time Display"
-                      placeholder="e.g. Tomorrow, 8:00 PM"
-                      value={eventForm.time}
-                      onChange={e => setEventForm({ ...eventForm, time: e.target.value })}
-                      required
-                    />
-                    <Input
-                      label="Join Link"
-                      placeholder="https://..."
-                      value={eventForm.link}
-                      onChange={e => setEventForm({ ...eventForm, link: e.target.value })}
-                    />
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold text-zinc-400 uppercase">Type</label>
-                      <select
-                        className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none"
-                        value={eventForm.type}
-                        onChange={e => setEventForm({ ...eventForm, type: e.target.value })}
-                      >
-                        <option value="live_class">Live Class</option>
-                        <option value="meeting">Meeting</option>
-                      </select>
-                    </div>
-                    <Button type="submit" disabled={isSubmitting} fullWidth>
-                      {isSubmitting ? 'Scheduling...' : 'Schedule Event'}
-                    </Button>
-                  </form>
-                </Card>
-              </div>
-
-              {/* RIGHT: EVENT LIST */}
-              <div className="lg:col-span-7 space-y-4">
-                {events.map(ev => (
-                  <div
-                    key={ev.id}
-                    className="p-5 rounded-2xl bg-zinc-900 border border-zinc-800 flex justify-between items-center gap-4"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div
-                        className={`w-12 h-12 rounded-xl flex items-center justify-center border ${
-                          ev.type === 'live_class'
-                            ? 'bg-red-500/10 border-red-500/20 text-red-500'
-                            : 'bg-blue-500/10 border-blue-500/20 text-blue-500'
-                        }`}
-                      >
-                        {ev.type === 'live_class' ? (
-                          <Video className="w-6 h-6" />
-                        ) : (
-                          <Users className="w-6 h-6" />
-                        )}
-                      </div>
-                      <div>
-                        <h4 className="text-white font-bold">{ev.title}</h4>
-                        <div className="flex items-center gap-3 text-xs text-zinc-400 mt-1">
-                          <span className="flex items-center gap-1">
-                            <Users className="w-3 h-3" /> {ev.host}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3" /> {ev.time}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => handleDeleteEvent(ev.id)}
-                      className="text-zinc-500 hover:text-red-500"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))}
-                {events.length === 0 && (
-                  <div className="text-zinc-500 text-center py-10">No upcoming events.</div>
-                )}
-              </div>
-            </>
-          )}
-
           {/* ======================= USERS TAB ======================= */}
           {activeTab === 'users' && (
             <div className="lg:col-span-12 space-y-6">
-              {/* --- STATS GRID --- */}
               {statistics && (
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                   {[
@@ -1255,8 +1249,6 @@ export default function AdminDashboard() {
                   ))}
                 </div>
               )}
-
-              {/* --- TOOLBAR --- */}
               <div className="flex flex-col md:flex-row gap-4 p-4 bg-zinc-900/50 border border-zinc-800 rounded-xl backdrop-blur-sm sticky top-24 z-30">
                 <div className="flex-1 relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
@@ -1289,8 +1281,6 @@ export default function AdminDashboard() {
                   </select>
                 </div>
               </div>
-
-              {/* --- USERS TABLE --- */}
               {usersLoading ? (
                 <div className="space-y-4">
                   {[...Array(5)].map((_, i) => (
@@ -1305,7 +1295,6 @@ export default function AdminDashboard() {
                 </div>
               ) : (
                 <>
-                  {/* Desktop Table */}
                   <div className="hidden md:block overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/30">
                     <table className="w-full text-left text-sm">
                       <thead className="bg-zinc-900/80 text-zinc-400 uppercase text-xs font-bold tracking-wider">
@@ -1398,8 +1387,6 @@ export default function AdminDashboard() {
                       </tbody>
                     </table>
                   </div>
-
-                  {/* Mobile Card View */}
                   <div className="md:hidden space-y-4">
                     {currentUsers.map(user => (
                       <Card key={user.uid} className="p-5 border-zinc-800 bg-zinc-900">
@@ -1447,8 +1434,6 @@ export default function AdminDashboard() {
                       </Card>
                     ))}
                   </div>
-
-                  {/* Pagination Controls */}
                   {totalPages > 1 && (
                     <div className="flex justify-center items-center gap-4 mt-8">
                       <button
@@ -1475,6 +1460,990 @@ export default function AdminDashboard() {
               )}
             </div>
           )}
+
+          {/* ======================= HACKATHON TAB ======================= */}
+          {activeTab === 'hackathon' && (
+            <div className="lg:col-span-12">
+              <div className="flex gap-2 mb-8 border-b border-zinc-800 pb-4 overflow-x-auto">
+                {['timeline', 'join', 'submit', 'leaderboard', 'current'].map(ht => (
+                  <button
+                    key={ht}
+                    onClick={() => setActiveHackathonTab(ht as any)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 whitespace-nowrap ${activeHackathonTab === ht ? 'bg-zinc-800 text-white border border-zinc-700' : 'text-zinc-500 hover:text-zinc-300'}`}
+                  >
+                    {ht === 'timeline' && <LayoutList className="w-3 h-3" />}
+                    {ht === 'join' && <Zap className="w-3 h-3" />}
+                    {ht === 'submit' && <Upload className="w-3 h-3" />}
+                    {ht === 'leaderboard' && <TrophyIcon className="w-3 h-3" />}
+                    {ht === 'current' && <Flag className="w-3 h-3" />}
+                    {ht.replace('-', ' ')}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid gap-8">
+                {/* --- 1. CURRENT HACKATHON CONFIG --- */}
+                {activeHackathonTab === 'current' && (
+                  <Card className="p-6 border-zinc-800 bg-zinc-900">
+                    <div className="flex justify-between items-start mb-6">
+                      <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                        <Flag className="w-5 h-5 text-red-500" /> Current Hackathon Problem
+                      </h3>
+                    </div>
+                    <div className="space-y-6">
+                      <Input
+                        label="Problem Title"
+                        value={hackathonConfig?.problemTitle || ''}
+                        onChange={e =>
+                          setHackathonConfig(prev =>
+                            prev ? { ...prev, problemTitle: e.target.value } : null
+                          )
+                        }
+                        placeholder="e.g. Build an LMS"
+                      />
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold text-zinc-400 uppercase">
+                          Description
+                        </label>
+                        <textarea
+                          className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none min-h-[100px]"
+                          value={hackathonConfig?.problemDesc || ''}
+                          onChange={e =>
+                            setHackathonConfig(prev =>
+                              prev ? { ...prev, problemDesc: e.target.value } : null
+                            )
+                          }
+                        />
+                      </div>
+
+                      {/* NEW: Requirements Editor */}
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold text-zinc-400 uppercase">
+                          Key Requirements (Bullet Points)
+                        </label>
+                        <div className="text-xs text-zinc-500 mb-2">
+                          Enter each requirement on a new line. These will be displayed as the
+                          checklist.
+                        </div>
+                        <textarea
+                          className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none min-h-[150px] font-mono"
+                          value={hackathonConfig?.problemRequirements?.join('\n') || ''}
+                          onChange={e =>
+                            setHackathonConfig(prev =>
+                              prev
+                                ? { ...prev, problemRequirements: e.target.value.split('\n') }
+                                : null
+                            )
+                          }
+                          placeholder="Requirement 1&#10;Requirement 2&#10;Requirement 3"
+                        />
+                      </div>
+
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <Input
+                          label="Deadline"
+                          type="date"
+                          value={hackathonConfig?.deadline || ''}
+                          onChange={e =>
+                            setHackathonConfig(prev =>
+                              prev ? { ...prev, deadline: e.target.value } : null
+                            )
+                          }
+                        />
+                        <Input
+                          label="PDF Link"
+                          placeholder="https://..."
+                          value={hackathonConfig?.problemPdf || ''}
+                          onChange={e =>
+                            setHackathonConfig(prev =>
+                              prev ? { ...prev, problemPdf: e.target.value } : null
+                            )
+                          }
+                        />
+                      </div>
+                      <Input
+                        label="Team Size"
+                        placeholder="e.g. 2 Members"
+                        value={hackathonConfig?.teamSize || ''}
+                        onChange={e =>
+                          setHackathonConfig(prev =>
+                            prev ? { ...prev, teamSize: e.target.value } : null
+                          )
+                        }
+                      />
+                      <Button
+                        onClick={() =>
+                          hackathonConfig &&
+                          handleHackathonConfigUpdate({
+                            problemTitle: hackathonConfig.problemTitle,
+                            problemDesc: hackathonConfig.problemDesc,
+                            problemRequirements: hackathonConfig.problemRequirements,
+                            deadline: hackathonConfig.deadline,
+                            problemPdf: hackathonConfig.problemPdf,
+                            teamSize: hackathonConfig.teamSize,
+                          })
+                        }
+                        fullWidth
+                      >
+                        Update Problem Statement
+                      </Button>
+                    </div>
+                  </Card>
+                )}
+
+                {/* --- 2. JOIN SETTINGS --- */}
+                {activeHackathonTab === 'join' && (
+                  <Card className="p-6 border-zinc-800 bg-zinc-900">
+                    <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                      <Zap className="w-5 h-5 text-yellow-500" /> Registration Settings
+                    </h3>
+                    <div className="space-y-6">
+                      <div className="flex items-center justify-between bg-zinc-950 p-4 rounded-xl border border-zinc-800">
+                        <div>
+                          <h4 className="font-bold text-white text-sm">Registration Status</h4>
+                          <p className="text-xs text-zinc-500">
+                            Enable or disable new team registrations.
+                          </p>
+                        </div>
+                        <button
+                          onClick={() =>
+                            hackathonConfig &&
+                            handleHackathonConfigUpdate({
+                              isRegistrationOpen: !hackathonConfig.isRegistrationOpen,
+                            })
+                          }
+                          className={`px-4 py-2 rounded-lg text-xs font-bold uppercase transition-colors ${hackathonConfig?.isRegistrationOpen ? 'bg-green-500/10 text-green-500 border border-green-500/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}`}
+                        >
+                          {hackathonConfig?.isRegistrationOpen ? 'OPEN' : 'CLOSED'}
+                        </button>
+                      </div>
+                      <Input
+                        label="Registration Form Link"
+                        placeholder="https://forms.google..."
+                        value={hackathonConfig?.joinLink || ''}
+                        onChange={e =>
+                          setHackathonConfig(prev =>
+                            prev ? { ...prev, joinLink: e.target.value } : null
+                          )
+                        }
+                      />
+                      <Button
+                        onClick={() =>
+                          hackathonConfig &&
+                          handleHackathonConfigUpdate({ joinLink: hackathonConfig.joinLink })
+                        }
+                        fullWidth
+                      >
+                        Save Settings
+                      </Button>
+                    </div>
+                  </Card>
+                )}
+
+                {/* --- 3. SUBMIT SETTINGS --- */}
+                {activeHackathonTab === 'submit' && (
+                  <Card className="p-6 border-zinc-800 bg-zinc-900">
+                    <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                      <Upload className="w-5 h-5 text-blue-500" /> Submission Settings
+                    </h3>
+                    <div className="space-y-6">
+                      <div className="flex items-center justify-between bg-zinc-950 p-4 rounded-xl border border-zinc-800">
+                        <div>
+                          <h4 className="font-bold text-white text-sm">Project Submission</h4>
+                          <p className="text-xs text-zinc-500">
+                            Allow teams to submit their projects.
+                          </p>
+                        </div>
+                        <button
+                          onClick={() =>
+                            hackathonConfig &&
+                            handleHackathonConfigUpdate({
+                              isSubmissionOpen: !hackathonConfig.isSubmissionOpen,
+                            })
+                          }
+                          className={`px-4 py-2 rounded-lg text-xs font-bold uppercase transition-colors ${hackathonConfig?.isSubmissionOpen ? 'bg-green-500/10 text-green-500 border border-green-500/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}`}
+                        >
+                          {hackathonConfig?.isSubmissionOpen ? 'OPEN' : 'CLOSED'}
+                        </button>
+                      </div>
+                      <Input
+                        label="Submission Form Link"
+                        placeholder="https://forms.google..."
+                        value={hackathonConfig?.submitLink || ''}
+                        onChange={e =>
+                          setHackathonConfig(prev =>
+                            prev ? { ...prev, submitLink: e.target.value } : null
+                          )
+                        }
+                      />
+                      <Button
+                        onClick={() =>
+                          hackathonConfig &&
+                          handleHackathonConfigUpdate({ submitLink: hackathonConfig.submitLink })
+                        }
+                        fullWidth
+                      >
+                        Save Settings
+                      </Button>
+                    </div>
+                  </Card>
+                )}
+
+                {/* --- 4. TIMELINE --- */}
+                {activeHackathonTab === 'timeline' && (
+                  <div className="grid lg:grid-cols-2 gap-8">
+                    <div id="timeline-form-card">
+                      <Card className="p-6 border-zinc-800 bg-zinc-900 h-fit">
+                        <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                          <Timer className="w-5 h-5 text-purple-500" />{' '}
+                          {editingTimelineIndex !== null ? 'Edit Event' : 'Add Event'}
+                        </h3>
+                        <div className="space-y-4">
+                          <Input
+                            label="Event Title"
+                            placeholder="e.g. Opening Ceremony"
+                            value={timelineForm.title}
+                            onChange={e =>
+                              setTimelineForm({ ...timelineForm, title: e.target.value })
+                            }
+                          />
+                          <Input
+                            label="Date"
+                            type="date"
+                            value={timelineForm.date}
+                            onChange={e =>
+                              setTimelineForm({ ...timelineForm, date: e.target.value })
+                            }
+                          />
+                          <div className="space-y-2">
+                            <label className="text-xs font-bold text-zinc-400 uppercase">
+                              Status
+                            </label>
+                            <select
+                              className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none"
+                              value={timelineForm.status}
+                              onChange={e =>
+                                setTimelineForm({ ...timelineForm, status: e.target.value as any })
+                              }
+                            >
+                              <option value="upcoming">Upcoming</option>
+                              <option value="active">Active</option>
+                              <option value="completed">Completed</option>
+                            </select>
+                          </div>
+                          <Input
+                            label="Description"
+                            placeholder="Short description..."
+                            value={timelineForm.desc}
+                            onChange={e =>
+                              setTimelineForm({ ...timelineForm, desc: e.target.value })
+                            }
+                          />
+                          <div className="flex gap-2">
+                            {editingTimelineIndex !== null && (
+                              <Button
+                                fullWidth
+                                variant="secondary"
+                                onClick={handleCancelTimelineEdit}
+                              >
+                                Cancel
+                              </Button>
+                            )}
+                            <Button fullWidth onClick={handleTimelineSave}>
+                              {editingTimelineIndex !== null ? 'Update Event' : 'Add Event'}
+                            </Button>
+                          </div>
+                        </div>
+                      </Card>
+                    </div>
+                    <div className="space-y-4">
+                      <h4 className="text-sm font-bold text-zinc-400 uppercase">Existing Events</h4>
+                      <div className="space-y-3">
+                        {timelineEvents.map((event, index) => (
+                          <div
+                            key={index}
+                            className="border border-zinc-800 bg-zinc-900/50 p-4 rounded-xl group relative hover:border-zinc-600 transition-colors"
+                          >
+                            <div className="flex items-center justify-between mb-2 pr-16">
+                              <h5 className="font-bold text-white text-sm">{event.title}</h5>
+                              <span
+                                className={`text-xs px-2 py-1 rounded ${event.status === 'completed' ? 'bg-green-500/10 text-green-500 border border-green-500/20' : event.status === 'active' ? 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/20' : 'bg-zinc-500/10 text-zinc-500 border border-zinc-500/20'}`}
+                              >
+                                {event.status}
+                              </span>
+                            </div>
+                            <p className="text-xs text-zinc-400 mb-2">{event.desc}</p>
+                            <p className="text-xs text-zinc-500">
+                              {new Date(event.date).toLocaleDateString()}
+                            </p>
+                            <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-all">
+                              <button
+                                onClick={() => handleEditTimelineEvent(event, index)}
+                                className="p-2 bg-zinc-900 rounded-lg text-zinc-500 hover:text-white border border-zinc-700 hover:border-white transition-colors"
+                                title="Edit"
+                              >
+                                <Pencil className="w-3 h-3" />
+                              </button>
+                              <button
+                                onClick={() => handleDeleteTimelineEvent(index)}
+                                className="p-2 bg-zinc-900 rounded-lg text-zinc-500 hover:text-red-500 border border-zinc-700 hover:border-red-500 transition-colors"
+                                title="Delete"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* --- 5. LEADERBOARD --- */}
+                {activeHackathonTab === 'leaderboard' && (
+                  <div className="space-y-6">
+                    <Card className="p-6 border-zinc-800 bg-zinc-900">
+                      <div className="flex items-center justify-between mb-6">
+                        <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                          <TrophyIcon className="w-5 h-5 text-yellow-500" /> Manage Winners
+                        </h3>
+                        <button
+                          onClick={handleToggleResultsLive}
+                          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+                            resultsLive
+                              ? 'bg-green-600 text-white hover:bg-green-700'
+                              : 'bg-zinc-700 text-zinc-400 hover:bg-zinc-600'
+                          }`}
+                        >
+                          <div
+                            className={`w-2 h-2 rounded-full ${resultsLive ? 'bg-green-400 animate-pulse' : 'bg-zinc-500'}`}
+                          />
+                          {resultsLive ? 'Results Live' : 'Results Hidden'}
+                        </button>
+                      </div>
+                      <div className="space-y-4">
+                        <div className="grid md:grid-cols-4 gap-4">
+                          <Input
+                            placeholder="Rank (e.g. 1)"
+                            type="number"
+                            value={leaderboardForm.rank || ''}
+                            onChange={e =>
+                              setLeaderboardForm({
+                                ...leaderboardForm,
+                                rank: Number(e.target.value),
+                              })
+                            }
+                          />
+                          <Input
+                            placeholder="Team Name"
+                            value={leaderboardForm.teamName}
+                            onChange={e =>
+                              setLeaderboardForm({ ...leaderboardForm, teamName: e.target.value })
+                            }
+                          />
+                          <Input
+                            placeholder="Score"
+                            type="number"
+                            value={leaderboardForm.score || ''}
+                            onChange={e =>
+                              setLeaderboardForm({
+                                ...leaderboardForm,
+                                score: Number(e.target.value),
+                              })
+                            }
+                          />
+                          <Input
+                            placeholder="Members (e.g. John, Jane)"
+                            value={leaderboardForm.members}
+                            onChange={e =>
+                              setLeaderboardForm({ ...leaderboardForm, members: e.target.value })
+                            }
+                          />
+                        </div>
+                        <div className="flex gap-4 items-end">
+                          <div className="flex-1">
+                            <Input
+                              placeholder="Project Link"
+                              value={leaderboardForm.projectLink}
+                              onChange={e =>
+                                setLeaderboardForm({
+                                  ...leaderboardForm,
+                                  projectLink: e.target.value,
+                                })
+                              }
+                            />
+                          </div>
+                          <Button onClick={handleSaveLeaderboardTeam}>Add Winner</Button>
+                        </div>
+                      </div>
+                    </Card>
+                    <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/30">
+                      <table className="w-full text-left text-sm">
+                        <thead className="bg-zinc-900/80 text-zinc-400 uppercase text-xs font-bold tracking-wider">
+                          <tr>
+                            <th className="px-6 py-4">Rank</th>
+                            <th className="px-6 py-4">Team</th>
+                            <th className="px-6 py-4">Members</th>
+                            <th className="px-6 py-4">Score</th>
+                            <th className="px-6 py-4 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-800">
+                          {leaderboardTeams.length === 0 ? (
+                            <tr>
+                              <td className="px-6 py-4 text-zinc-500" colSpan={5} align="center">
+                                No winners added yet.
+                              </td>
+                            </tr>
+                          ) : (
+                            leaderboardTeams.map((team, index) => (
+                              <tr key={index} className="hover:bg-zinc-900/50">
+                                <td className="px-6 py-4 font-bold text-white">#{team.rank}</td>
+                                <td className="px-6 py-4 text-white">{team.teamName}</td>
+                                <td className="px-6 py-4 text-zinc-400">{team.members}</td>
+                                <td className="px-6 py-4 text-yellow-500 font-mono font-bold">
+                                  {team.score}
+                                </td>
+                                <td className="px-6 py-4 text-right">
+                                  <button
+                                    onClick={() => handleDeleteLeaderboardTeam(index)}
+                                    className="text-zinc-500 hover:text-red-500"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ======================= COMMUNITY TAB ======================= */}
+          {activeTab === 'community' && (
+            <div className="lg:col-span-12">
+              <div className="flex gap-2 mb-8 border-b border-zinc-800 pb-4 overflow-x-auto">
+                <button
+                  onClick={() => setActiveCommunityTab('spotlight')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${activeCommunityTab === 'spotlight' ? 'bg-zinc-800 text-white' : 'text-zinc-500'}`}
+                >
+                  <Star className="w-3 h-3" /> Project Spotlight
+                </button>
+                <button
+                  onClick={() => setActiveCommunityTab('new_courses')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${activeCommunityTab === 'new_courses' ? 'bg-zinc-800 text-white' : 'text-zinc-500'}`}
+                >
+                  <Rocket className="w-3 h-3" /> New Courses
+                </button>
+                <button
+                  onClick={() => setActiveCommunityTab('announcements')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${activeCommunityTab === 'announcements' ? 'bg-zinc-800 text-white' : 'text-zinc-500'}`}
+                >
+                  <Megaphone className="w-3 h-3" /> Announcements
+                </button>
+                <button
+                  onClick={() => setActiveCommunityTab('events')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${activeCommunityTab === 'events' ? 'bg-zinc-800 text-white' : 'text-zinc-500'}`}
+                >
+                  <Calendar className="w-3 h-3" /> Events
+                </button>
+              </div>
+
+              {activeCommunityTab === 'spotlight' && (
+                <Card className="p-6 border-zinc-800 bg-zinc-900">
+                  <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-yellow-500" /> Spotlight Project
+                  </h3>
+                  <div className="space-y-4">
+                    <Input
+                      label="Project Title"
+                      value={communityConfig?.spotlight.title || ''}
+                      onChange={e =>
+                        setCommunityConfig(prev =>
+                          prev
+                            ? { ...prev, spotlight: { ...prev.spotlight, title: e.target.value } }
+                            : null
+                        )
+                      }
+                    />
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold text-zinc-400 uppercase">
+                        Description
+                      </label>
+                      <textarea
+                        className="w-full bg-black border border-zinc-700 rounded-lg p-3 text-white text-sm min-h-[100px]"
+                        value={communityConfig?.spotlight.description || ''}
+                        onChange={e =>
+                          setCommunityConfig(prev =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, description: e.target.value },
+                                }
+                              : null
+                          )
+                        }
+                      />
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <Input
+                        label="Demo Link"
+                        value={communityConfig?.spotlight.demoLink || ''}
+                        onChange={e =>
+                          setCommunityConfig(prev =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, demoLink: e.target.value },
+                                }
+                              : null
+                          )
+                        }
+                      />
+                      <Input
+                        label="Source Code Link"
+                        value={communityConfig?.spotlight.sourceLink || ''}
+                        onChange={e =>
+                          setCommunityConfig(prev =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, sourceLink: e.target.value },
+                                }
+                              : null
+                          )
+                        }
+                      />
+                    </div>
+                    <Button
+                      onClick={() =>
+                        updateCommunityMetadata({ spotlight: communityConfig?.spotlight })
+                      }
+                      fullWidth
+                    >
+                      Update Spotlight
+                    </Button>
+                  </div>
+                </Card>
+              )}
+
+              {activeCommunityTab === 'new_courses' && (
+                <div className="space-y-6">
+                  <Card className="p-6 border-zinc-800 bg-zinc-900">
+                    <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                      <Rocket className="w-5 h-5 text-purple-500" /> Add New Course Highlight
+                    </h3>
+                    <div className="grid md:grid-cols-3 gap-4 items-end">
+                      <Input
+                        placeholder="Course Title"
+                        value={courseForm.title}
+                        onChange={e => setCourseForm({ ...courseForm, title: e.target.value })}
+                      />
+                      <Input
+                        placeholder="Level (e.g. Beginner)"
+                        value={courseForm.level}
+                        onChange={e => setCourseForm({ ...courseForm, level: e.target.value })}
+                      />
+                      <div className="flex gap-2">
+                        <select
+                          className="bg-black border border-zinc-700 rounded-lg px-3 py-2.5 text-white text-sm flex-1"
+                          value={courseForm.type}
+                          onChange={e =>
+                            setCourseForm({ ...courseForm, type: e.target.value as any })
+                          }
+                        >
+                          <option value="web">Web Dev (Green)</option>
+                          <option value="ai">AI / ML (Blue)</option>
+                          <option value="design">Design (Purple)</option>
+                        </select>
+                        <Button onClick={handleAddCourse}>Add</Button>
+                      </div>
+                    </div>
+                  </Card>
+
+                  <div className="space-y-3">
+                    {communityConfig?.courses.map((c, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center justify-between p-4 border border-zinc-800 bg-zinc-900/50 rounded-xl"
+                      >
+                        <div>
+                          <h4 className="font-bold text-white">{c.title}</h4>
+                          <p className="text-xs text-zinc-500">
+                            {c.level} • {c.type.toUpperCase()}
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => handleDeleteCourse(i)}
+                          className="text-zinc-500 hover:text-red-500"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeCommunityTab === 'announcements' && (
+                <div className="grid gap-10 lg:grid-cols-12 items-start">
+                  <div className="lg:col-span-5">
+                    <Card className="p-6 border-zinc-800 bg-zinc-900 sticky top-24 shadow-xl">
+                      <div className="flex justify-between items-center mb-6">
+                        <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                          <Megaphone className="w-5 h-5 text-red-500" />{' '}
+                          {editingAnnId ? 'Edit Announcement' : 'Post Announcement'}
+                        </h3>
+                        {editingAnnId && (
+                          <button
+                            onClick={handleCancelAnnEdit}
+                            className="text-xs text-zinc-500 hover:text-white"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                      </div>
+                      <form onSubmit={handleAnnouncementSubmit} className="space-y-6">
+                        <Input
+                          label="Title"
+                          placeholder="e.g. System Maintenance"
+                          value={annForm.title}
+                          onChange={e => setAnnForm({ ...annForm, title: e.target.value })}
+                          required
+                        />
+                        <div className="space-y-2">
+                          <label className="text-xs font-bold text-zinc-400 uppercase">
+                            Message
+                          </label>
+                          <textarea
+                            className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none min-h-[100px]"
+                            value={annForm.message}
+                            onChange={e => setAnnForm({ ...annForm, message: e.target.value })}
+                            required
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-xs font-bold text-zinc-400 uppercase">Type</label>
+                          <select
+                            className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none"
+                            value={annForm.type}
+                            onChange={e => setAnnForm({ ...annForm, type: e.target.value })}
+                          >
+                            <option value="info">Info (Blue)</option>
+                            <option value="alert">Alert (Red)</option>
+                            <option value="success">Success (Green)</option>
+                          </select>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <Input
+                            label="Link URL"
+                            placeholder="https://..."
+                            value={annForm.link}
+                            onChange={e => setAnnForm({ ...annForm, link: e.target.value })}
+                          />
+                          <Input
+                            label="Link Text"
+                            placeholder="e.g. Join Now"
+                            value={annForm.linkLabel}
+                            onChange={e => setAnnForm({ ...annForm, linkLabel: e.target.value })}
+                          />
+                        </div>
+                        <Button type="submit" disabled={isSubmitting} fullWidth>
+                          {isSubmitting
+                            ? 'Saving...'
+                            : editingAnnId
+                              ? 'Update Announcement'
+                              : 'Post Announcement'}
+                        </Button>
+                      </form>
+                    </Card>
+                  </div>
+                  <div className="lg:col-span-7 space-y-4">
+                    {announcements.map(ann => (
+                      <div
+                        key={ann.id}
+                        className="p-5 rounded-2xl bg-zinc-900 border border-zinc-800 flex justify-between items-start gap-4 hover:border-zinc-700 transition-colors"
+                      >
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-1">
+                            <span
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider ${ann.type === 'alert' ? 'bg-red-500/10 text-red-500 border border-red-500/20' : ann.type === 'success' ? 'bg-green-500/10 text-green-500 border border-green-500/20' : 'bg-blue-500/10 text-blue-500 border border-blue-500/20'}`}
+                            >
+                              {ann.type}
+                            </span>
+                            <h4 className="text-white font-bold">{ann.title}</h4>
+                          </div>
+                          <p className="text-sm text-zinc-400 whitespace-pre-line">{ann.message}</p>
+                          {ann.link && (
+                            <a
+                              href={ann.link}
+                              target="_blank"
+                              className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 mt-2 font-bold uppercase tracking-wider"
+                            >
+                              <LinkIcon className="w-3 h-3" /> {ann.linkLabel || 'View Link'}
+                            </a>
+                          )}
+                        </div>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => handleEditAnnouncement(ann)}
+                            className="text-zinc-500 hover:text-white bg-zinc-800 p-2 rounded-lg"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteAnnouncement(ann.id)}
+                            className="text-zinc-500 hover:text-red-500 bg-zinc-800 p-2 rounded-lg"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                    {announcements.length === 0 && (
+                      <div className="text-zinc-500 text-center py-10">No announcements yet.</div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {activeCommunityTab === 'events' && (
+                <div className="grid gap-10 lg:grid-cols-12 items-start">
+                  <div className="lg:col-span-5">
+                    <Card className="p-6 border-zinc-800 bg-zinc-900 sticky top-24 shadow-xl">
+                      <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                        <Calendar className="w-5 h-5 text-red-500" /> Schedule Event
+                      </h3>
+                      <form onSubmit={handleCreateEvent} className="space-y-6">
+                        <Input
+                          label="Event Title"
+                          placeholder="e.g. Weekly QA"
+                          value={eventForm.title}
+                          onChange={e => setEventForm({ ...eventForm, title: e.target.value })}
+                          required
+                        />
+                        <Input
+                          label="Host Name"
+                          placeholder="e.g. CTO Bhaiya"
+                          value={eventForm.host}
+                          onChange={e => setEventForm({ ...eventForm, host: e.target.value })}
+                          required
+                        />
+                        <Input
+                          label="Time Display"
+                          placeholder="e.g. Tomorrow, 8:00 PM"
+                          value={eventForm.time}
+                          onChange={e => setEventForm({ ...eventForm, time: e.target.value })}
+                          required
+                        />
+                        <Input
+                          label="Join Link"
+                          placeholder="https://..."
+                          value={eventForm.link}
+                          onChange={e => setEventForm({ ...eventForm, link: e.target.value })}
+                        />
+                        <div className="space-y-2">
+                          <label className="text-xs font-bold text-zinc-400 uppercase">Type</label>
+                          <select
+                            className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none"
+                            value={eventForm.type}
+                            onChange={e => setEventForm({ ...eventForm, type: e.target.value })}
+                          >
+                            <option value="live_class">Live Class</option>
+                            <option value="meeting">Meeting</option>
+                          </select>
+                        </div>
+                        <Button type="submit" disabled={isSubmitting} fullWidth>
+                          {isSubmitting ? 'Scheduling...' : 'Schedule Event'}
+                        </Button>
+                      </form>
+                    </Card>
+                  </div>
+                  <div className="lg:col-span-7 space-y-4">
+                    {events.map(ev => (
+                      <div
+                        key={ev.id}
+                        className="p-5 rounded-2xl bg-zinc-900 border border-zinc-800 flex justify-between items-center gap-4"
+                      >
+                        <div className="flex items-center gap-4">
+                          <div
+                            className={`w-12 h-12 rounded-xl flex items-center justify-center border ${ev.type === 'live_class' ? 'bg-red-500/10 border-red-500/20 text-red-500' : 'bg-blue-500/10 border-blue-500/20 text-blue-500'}`}
+                          >
+                            {ev.type === 'live_class' ? (
+                              <Video className="w-6 h-6" />
+                            ) : (
+                              <Users className="w-6 h-6" />
+                            )}
+                          </div>
+                          <div>
+                            <h4 className="text-white font-bold">{ev.title}</h4>
+                            <div className="flex items-center gap-3 text-xs text-zinc-400 mt-1">
+                              <span className="flex items-center gap-1">
+                                <Users className="w-3 h-3" /> {ev.host}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Clock className="w-3 h-3" /> {ev.time}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => handleDeleteEvent(ev.id)}
+                          className="text-zinc-500 hover:text-red-500"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                    {events.length === 0 && (
+                      <div className="text-zinc-500 text-center py-10">No upcoming events.</div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ======================= VISIBILITY TAB ======================= */}
+          {activeTab === 'visibility' && (
+            <div className="lg:col-span-12">
+              <div className="mb-8">
+                <h2 className="text-2xl font-bold text-white mb-2">Page Visibility Control</h2>
+                <p className="text-zinc-400">
+                  Toggle pages between &quot;Coming Soon&quot; and &quot;Live&quot; state
+                </p>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {/* Dashboard Toggle */}
+                <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-blue-500/10 rounded-lg">
+                        <LayoutDashboard className="w-5 h-5 text-blue-500" />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-white">Dashboard</h3>
+                        <p className="text-xs text-zinc-500">Main dashboard page</p>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => handlePageVisibilityToggle('dashboard')}
+                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${
+                      pageVisibility.dashboard
+                        ? 'bg-green-600 hover:bg-green-700 text-white'
+                        : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
+                    }`}
+                  >
+                    {pageVisibility.dashboard ? '✓ Live' : 'Coming Soon'}
+                  </button>
+                </div>
+
+                {/* Community Toggle */}
+                <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-red-500/10 rounded-lg">
+                        <Users className="w-5 h-5 text-red-500" />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-white">Community</h3>
+                        <p className="text-xs text-zinc-500">Community page and features</p>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => handlePageVisibilityToggle('community')}
+                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${
+                      pageVisibility.community
+                        ? 'bg-green-600 hover:bg-green-700 text-white'
+                        : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
+                    }`}
+                  >
+                    {pageVisibility.community ? '✓ Live' : 'Coming Soon'}
+                  </button>
+                </div>
+
+                {/* BPL Toggle */}
+                <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-orange-500/10 rounded-lg">
+                        <TrophyIcon className="w-5 h-5 text-orange-500" />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-white">BPL Hackathon</h3>
+                        <p className="text-xs text-zinc-500">Premier League hackathon</p>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => handlePageVisibilityToggle('bpl')}
+                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${
+                      pageVisibility.bpl
+                        ? 'bg-green-600 hover:bg-green-700 text-white'
+                        : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
+                    }`}
+                  >
+                    {pageVisibility.bpl ? '✓ Live' : 'Coming Soon'}
+                  </button>
+                </div>
+
+                {/* Quick Actions */}
+                <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-zinc-500/10 rounded-lg">
+                        <Zap className="w-5 h-5 text-zinc-500" />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-white">Quick Actions</h3>
+                        <p className="text-xs text-zinc-500">Bulk operations</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <button
+                      onClick={() => {
+                        const allOff = {
+                          dashboard: false,
+                          community: false,
+                          bpl: false,
+                        };
+                        setDoc(doc(db, 'pageVisibility', 'settings'), allOff);
+                        setPageVisibility(allOff);
+                        showToast('All pages set to Coming Soon', 'success');
+                      }}
+                      className="w-full py-2 px-3 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 text-xs font-medium transition-colors"
+                    >
+                      Set All to Coming Soon
+                    </button>
+                    <button
+                      onClick={() => {
+                        const allOn = {
+                          dashboard: true,
+                          community: true,
+                          bpl: true,
+                        };
+                        setDoc(doc(db, 'pageVisibility', 'settings'), allOn);
+                        setPageVisibility(allOn);
+                        showToast('All pages set to Live', 'success');
+                      }}
+                      className="w-full py-2 px-3 rounded-lg bg-green-600/20 hover:bg-green-600/30 text-green-500 text-xs font-medium transition-colors"
+                    >
+                      Set All to Live
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* --- EDIT COURSE MODAL --- */}
@@ -1496,77 +2465,57 @@ export default function AdminDashboard() {
                   <Input
                     label="Title"
                     value={editingCourse.title}
-                    onChange={e =>
-                      setEditingCourse({
-                        ...editingCourse,
-                        title: e.target.value,
-                      })
-                    }
+                    onChange={e => setEditingCourse({ ...editingCourse, title: e.target.value })}
                   />
                   <Input
                     label="Start Date"
                     type="date"
                     value={editingCourse.startDate}
                     onChange={e =>
-                      setEditingCourse({
-                        ...editingCourse,
-                        startDate: e.target.value,
-                      })
+                      setEditingCourse({ ...editingCourse, startDate: e.target.value })
                     }
                   />
                 </div>
                 <Input
                   label="Duration"
                   value={editingCourse.duration}
-                  onChange={e =>
-                    setEditingCourse({
-                      ...editingCourse,
-                      duration: e.target.value,
-                    })
-                  }
+                  onChange={e => setEditingCourse({ ...editingCourse, duration: e.target.value })}
                 />
                 <Input
                   label="Description"
                   value={editingCourse.description}
                   onChange={e =>
-                    setEditingCourse({
-                      ...editingCourse,
-                      description: e.target.value,
-                    })
+                    setEditingCourse({ ...editingCourse, description: e.target.value })
                   }
                 />
                 <Input
                   label="Language"
                   value={editingCourse.language}
-                  onChange={e =>
-                    setEditingCourse({
-                      ...editingCourse,
-                      language: e.target.value,
-                    })
-                  }
+                  onChange={e => setEditingCourse({ ...editingCourse, language: e.target.value })}
                 />
                 {/* Media */}
-                <div className="grid grid-cols-2 gap-4">
-                  <Input
-                    label="Thumbnail"
-                    value={editingCourse.thumbnailUrl}
-                    onChange={e =>
-                      setEditingCourse({
-                        ...editingCourse,
-                        thumbnailUrl: e.target.value,
-                      })
-                    }
-                  />
-                  <Input
-                    label="Trailer Video"
-                    value={editingCourse.launchVideoUrl}
-                    onChange={e =>
-                      setEditingCourse({
-                        ...editingCourse,
-                        launchVideoUrl: e.target.value,
-                      })
-                    }
-                  />
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-white">Thumbnail URL</label>
+                    <Input
+                      value={editingCourse.thumbnailUrl}
+                      onChange={e =>
+                        setEditingCourse({ ...editingCourse, thumbnailUrl: e.target.value })
+                      }
+                      placeholder="/thumbnail/1.jpeg or https://..."
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div></div> {/* Empty div to maintain grid layout */}
+                    <Input
+                      label="Trailer Video"
+                      value={editingCourse.launchVideoUrl}
+                      onChange={e =>
+                        setEditingCourse({ ...editingCourse, launchVideoUrl: e.target.value })
+                      }
+                    />
+                  </div>
                 </div>
                 {/* Prerequisites */}
                 <div className="space-y-2">
@@ -1575,10 +2524,7 @@ export default function AdminDashboard() {
                     className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white min-h-[100px]"
                     value={editingCourse.prerequisitesInput}
                     onChange={e =>
-                      setEditingCourse({
-                        ...editingCourse,
-                        prerequisitesInput: e.target.value,
-                      })
+                      setEditingCourse({ ...editingCourse, prerequisitesInput: e.target.value })
                     }
                   />
                 </div>
@@ -1669,7 +2615,6 @@ export default function AdminDashboard() {
                             { title: t, link: l, type: type, desc: desc },
                           ],
                         });
-                        // Reset inputs
                         (document.getElementById('edit-res-title') as HTMLInputElement).value = '';
                         (document.getElementById('edit-res-link') as HTMLInputElement).value = '';
                         (document.getElementById('edit-res-desc') as HTMLInputElement).value = '';
@@ -1687,8 +2632,7 @@ export default function AdminDashboard() {
                         className="text-xs bg-zinc-900 p-2 rounded flex justify-between items-center border border-zinc-700/50 text-zinc-300"
                       >
                         <span className="flex items-center gap-2">
-                          {getResourceIcon(r.type)}
-                          <b>{r.title}</b>
+                          {getResourceIcon(r.type)} <b>{r.title}</b>
                         </span>
                         <button
                           onClick={() =>
@@ -1782,11 +2726,7 @@ export default function AdminDashboard() {
                 </button>
                 <button
                   onClick={confirmModal.onConfirm}
-                  className={`flex-1 py-3 text-white text-sm font-bold rounded-lg transition-colors ${
-                    confirmModal.isDestructive
-                      ? 'bg-red-600 hover:bg-red-700'
-                      : 'bg-blue-600 hover:bg-blue-700'
-                  }`}
+                  className={`flex-1 py-3 text-white text-sm font-bold rounded-lg transition-colors ${confirmModal.isDestructive ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'}`}
                 >
                   {confirmModal.actionLabel}
                 </button>
@@ -1858,11 +2798,7 @@ export default function AdminDashboard() {
                   <button
                     onClick={handleXPAction}
                     disabled={isSubmitting || !xpAmount}
-                    className={`flex-1 py-3 text-white text-sm font-bold rounded-lg transition-colors ${
-                      xpAction === 'give'
-                        ? 'bg-green-600 hover:bg-green-700'
-                        : 'bg-red-600 hover:bg-red-700'
-                    } disabled:opacity-50 disabled:cursor-not-allowed`}
+                    className={`flex-1 py-3 text-white text-sm font-bold rounded-lg transition-colors ${xpAction === 'give' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'} disabled:opacity-50 disabled:cursor-not-allowed`}
                   >
                     {isSubmitting ? 'Saving...' : 'Confirm'}
                   </button>

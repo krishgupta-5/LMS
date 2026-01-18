@@ -243,21 +243,13 @@ export default function CourseBuilderPage({ params }: { params: any }) {
                     <Input
                       label="Title"
                       value={editingLesson.title}
-                      onChange={e =>
-                        setEditingLesson({
-                          ...editingLesson,
-                          title: e.target.value,
-                        })
-                      }
+                      onChange={e => setEditingLesson({ ...editingLesson, title: e.target.value })}
                     />
                     <Input
                       label="Duration"
                       value={editingLesson.duration}
                       onChange={e =>
-                        setEditingLesson({
-                          ...editingLesson,
-                          duration: e.target.value,
-                        })
+                        setEditingLesson({ ...editingLesson, duration: e.target.value })
                       }
                     />
                   </div>
@@ -265,20 +257,14 @@ export default function CourseBuilderPage({ params }: { params: any }) {
                     label="YouTube URL"
                     value={editingLesson.youtubeUrl || ''}
                     onChange={e =>
-                      setEditingLesson({
-                        ...editingLesson,
-                        youtubeUrl: e.target.value,
-                      })
+                      setEditingLesson({ ...editingLesson, youtubeUrl: e.target.value })
                     }
                   />
                   <Input
                     label="Thumbnail URL"
                     value={editingLesson.thumbnailUrl || GOOGLE_THUMB_BASE}
                     onChange={e =>
-                      setEditingLesson({
-                        ...editingLesson,
-                        thumbnailUrl: e.target.value,
-                      })
+                      setEditingLesson({ ...editingLesson, thumbnailUrl: e.target.value })
                     }
                   />
                   <div className="space-y-2">
@@ -287,10 +273,7 @@ export default function CourseBuilderPage({ params }: { params: any }) {
                       className="w-full bg-black/50 border border-white/10 rounded p-3 text-sm text-white focus:outline-none focus:border-primary"
                       value={editingLesson.description || ''}
                       onChange={e =>
-                        setEditingLesson({
-                          ...editingLesson,
-                          description: e.target.value,
-                        })
+                        setEditingLesson({ ...editingLesson, description: e.target.value })
                       }
                     />
                   </div>
@@ -368,10 +351,7 @@ export default function CourseBuilderPage({ params }: { params: any }) {
                       onChange={e => {
                         const newNotes = [...(editingLesson.notes || [])];
                         if (newNotes.length === 0)
-                          newNotes.push({
-                            title: 'Visual Notes',
-                            source: 'github',
-                          });
+                          newNotes.push({ title: 'Visual Notes', source: 'github' });
                         newNotes[0].url = e.target.value;
                         setEditingLesson({ ...editingLesson, notes: newNotes });
                       }}

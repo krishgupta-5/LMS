@@ -59,7 +59,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-black border-t border-white/5 mt-auto text-gray-400 relative overflow-hidden">
+    <footer className="bg-black mt-auto text-gray-400 relative overflow-hidden">
       <div className="max-w-6xl mx-auto py-12 px-6 relative z-0">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 mb-12">
           {/* Logo & Description */}
@@ -69,18 +69,13 @@ export default function Footer() {
               className="flex items-center gap-3 text-white hover:text-red-500 transition-colors mb-2 w-fit group"
             >
               <div className="relative">
-                <div className="h-10 w-10 rounded-full bg-zinc-800 flex items-center justify-center relative z-10">
-                  <GraduationCap className="h-6 w-6 text-red-500" />
+                <div className="h-10 w-10 rounded-lg bg-zinc-900/50 backdrop-blur-sm border border-zinc-700/50 flex items-center justify-center relative z-10 overflow-hidden">
+                  <img
+                    src="/main-logo.png"
+                    alt="Babua LMS"
+                    className="h-7 w-7 object-contain opacity-90"
+                  />
                 </div>
-                <motion.div
-                  className="absolute inset-0 rounded-full bg-red-500/20 -z-0"
-                  animate={{ scale: [1, 1.4, 1], opacity: [0.5, 0.2, 0.5] }}
-                  transition={{
-                    duration: 3,
-                    repeat: Infinity,
-                    repeatType: 'loop',
-                  }}
-                />
               </div>
               <span className="font-bold text-2xl tracking-tight group-hover:text-white transition-colors">
                 Babua <span className="text-red-500">LMS</span>
@@ -167,7 +162,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="flex flex-col sm:flex-row items-center gap-4 text-xs font-medium text-gray-600">
             <span>&copy; {currentYear} Babua LMS. All rights reserved.</span>
           </div>

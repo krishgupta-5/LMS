@@ -66,8 +66,7 @@ export default function Navbar() {
   }
 
   return (
-    // ✅ CHANGED: Decreased opacity to /30 and increased blur to xl for "Glass" effect
-    <header className="fixed top-0 left-0 right-0 z-50 bg-[#02040a]/30 backdrop-blur-xl border-b border-white/5 transition-all">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-[10px] transition-all">
       <Container className="relative py-3 max-w-6xl">
         <div className="flex items-center justify-between">
           {/* --- LEFT: LOGO --- */}
@@ -76,8 +75,12 @@ export default function Navbar() {
             className="flex items-center gap-2 text-xl font-bold tracking-tight text-white hover:opacity-90 transition-opacity"
             onClick={() => setIsOpen(false)}
           >
-            <div className="h-10 w-10 rounded-full bg-zinc-800 flex items-center justify-center">
-              <GraduationCap className="h-6 w-6 text-red-500" />
+            <div className="h-10 w-10 rounded-lg bg-zinc-900/50 backdrop-blur-sm border border-zinc-700/50 flex items-center justify-center overflow-hidden">
+              <img
+                src="/main-logo.png"
+                alt="Babua LMS"
+                className="h-7 w-7 object-contain opacity-90"
+              />
             </div>
             Babua <span className="text-red-500">LMS</span>
           </Link>
@@ -118,8 +121,7 @@ export default function Navbar() {
         <div
           ref={menuRef}
           className={`
-            /* ✅ CHANGED: Lowered opacity to /80 for glass effect on menu too */
-            absolute top-16 z-40 origin-top rounded-xl border border-white/10 bg-[#0A0A0A]/80 p-2 shadow-2xl shadow-black/50 backdrop-blur-2xl transition-all duration-200 ease-in-out
+            absolute top-16 z-40 origin-top rounded-2xl border border-white/20 bg-black/90 p-3 shadow-2xl shadow-black/80 backdrop-blur-[10px] transition-all duration-200 ease-in-out
             
             /* MOBILE STYLES */
             left-1/2 w-[90vw] max-w-sm -translate-x-1/2

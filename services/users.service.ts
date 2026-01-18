@@ -70,17 +70,27 @@ export async function getAllUsers(): Promise<User[]> {
       statsMap.set(doc.id, doc.data());
     });
 
+    // Get basic user info from users collection (contains email from Google Auth)
+    const usersQuery = query(collection(db, 'users'));
+    const usersSnap = await getDocs(usersQuery);
+    const usersMap = new Map();
+
+    usersSnap.forEach(doc => {
+      usersMap.set(doc.id, doc.data());
+    });
+
     // Get basic user info from Firebase Auth or user_profiles collection
     // Since we're using Firebase Auth, we'll get user data from user_stats and any additional profiles
     const users: User[] = [];
 
     statsSnap.forEach(doc => {
       const stats = doc.data();
+      const userInfo = usersMap.get(doc.id) || {};
       const user: User = {
         uid: doc.id,
-        email: stats.email || 'unknown@example.com',
-        displayName: stats.displayName || 'Anonymous User',
-        photoURL: stats.photoURL || '',
+        email: stats.email || userInfo.email || 'No email',
+        displayName: stats.displayName || userInfo.name || 'Anonymous User',
+        photoURL: stats.photoURL || userInfo.photoURL || '',
         emailVerified: stats.emailVerified || false,
         createdAt: stats.createdAt?.toDate ? stats.createdAt.toDate().toISOString() : null,
         lastLoginAt: stats.lastActive?.toDate ? stats.lastActive.toDate().toISOString() : null,
@@ -115,6 +125,11 @@ export async function getUserById(userId: string): Promise<User | null> {
 
     const stats = userStatsSnap.data();
 
+    // Get user info from users collection (contains Google Auth data)
+    const userRef = doc(db, 'users', userId);
+    const userSnap = await getDoc(userRef);
+    const userInfo = userSnap.exists() ? userSnap.data() : {};
+
     // Get enrolled courses
     const progressQuery = query(collection(db, 'users', userId, 'progress'));
     const progressSnap = await getDocs(progressQuery);
@@ -131,9 +146,9 @@ export async function getUserById(userId: string): Promise<User | null> {
 
     const user: User = {
       uid: userId,
-      email: stats.email || 'unknown@example.com',
-      displayName: stats.displayName || 'Anonymous User',
-      photoURL: stats.photoURL || '',
+      email: stats.email || userInfo.email || 'No email',
+      displayName: stats.displayName || userInfo.name || 'Anonymous User',
+      photoURL: stats.photoURL || userInfo.photoURL || '',
       emailVerified: stats.emailVerified || false,
       createdAt: stats.createdAt?.toDate ? stats.createdAt.toDate().toISOString() : null,
       lastLoginAt: stats.lastActive?.toDate ? stats.lastActive.toDate().toISOString() : null,
@@ -365,84 +380,13 @@ export async function getUserXPDirect(userId: string): Promise<number> {
     const userStatsSnap = await getDoc(userStatsRef);
 
     if (!userStatsSnap.exists()) {
-      // If no stats exist, calculate XP from activities
-      return calculateUserXPFromActivities(userId);
+      return 0;
     }
 
     const stats = userStatsSnap.data();
-    let storedXP = stats.xp || 0;
-
-    // If XP is 0, try to calculate from activities
-    if (storedXP === 0) {
-      const calculatedXP = await calculateUserXPFromActivities(userId);
-      storedXP = calculatedXP;
-
-      // Update the stored XP
-      await updateDoc(userStatsRef, {
-        xp: storedXP,
-        lastActive: serverTimestamp(),
-      });
-    }
-
-    return storedXP;
+    return stats.xp || 0; // Just return current XP
   } catch (error) {
     console.error('Error fetching user XP directly:', error);
-    return 0;
-  }
-}
-
-// Calculate user XP from all activities
-async function calculateUserXPFromActivities(userId: string): Promise<number> {
-  try {
-    let totalXP = 0;
-
-    // Get completed lessons XP
-    const progressQuery = query(collection(db, 'users', userId, 'progress'));
-    const progressSnap = await getDocs(progressQuery);
-
-    progressSnap.forEach(doc => {
-      const data = doc.data();
-      if (data.completedLessons && Array.isArray(data.completedLessons)) {
-        totalXP += data.completedLessons.length * 20; // 20 XP per lesson
-      }
-    });
-
-    // Get solved problems XP
-    const solvedQuery = query(collection(db, 'users', userId, 'solved_problems'));
-    const solvedSnap = await getDocs(solvedQuery);
-    totalXP += solvedSnap.size * 10; // 10 XP per problem
-
-    // Get activity log for additional XP (video watching, etc.)
-    const activityQuery = query(collection(db, 'users', userId, 'activity_log'));
-    const activitySnap = await getDocs(activityQuery);
-
-    activitySnap.forEach(doc => {
-      const data = doc.data();
-      if (data.events && Array.isArray(data.events)) {
-        data.events.forEach((event: any) => {
-          switch (event.type) {
-            case 'video':
-            case 'marked_video':
-              totalXP += 20; // 20 XP per video activity
-              break;
-            case 'hackathon':
-              // Hackathon XP varies by rank
-              if (event.title?.includes('Rank 1')) totalXP += 500;
-              else if (event.title?.includes('Rank 2')) totalXP += 200;
-              else if (event.title?.includes('Rank 3')) totalXP += 100;
-              break;
-            case 'cohort':
-              totalXP += 100; // 100 XP per cohort completion
-              break;
-          }
-        });
-      }
-    });
-
-    console.log(`Calculated XP for user ${userId}: ${totalXP}`);
-    return totalXP;
-  } catch (error) {
-    console.error('Error calculating user XP from activities:', error);
     return 0;
   }
 }
@@ -514,27 +458,11 @@ export async function getUserStats(
     const userStatsSnap = await getDoc(userStatsRef);
 
     if (!userStatsSnap.exists()) {
-      console.log(`No user stats found for ${userId}, calculating from activity`);
-      // Calculate streak from activity if no stats exist
-      return calculateUserStreakAndRank(userId);
+      return { streak: 0, rank: 0 };
     }
 
     const stats = userStatsSnap.data();
-    let streak = stats.streak || 0;
-
-    // If streak is 0, try to calculate from activity
-    if (streak === 0) {
-      const calculatedStats = await calculateUserStreakAndRank(userId);
-      streak = calculatedStats.streak;
-
-      // Update the stored streak
-      await updateDoc(userStatsRef, {
-        streak: streak,
-        lastActive: serverTimestamp(),
-      });
-    }
-
-    console.log(`Found streak for ${userId}: ${streak}`);
+    const streak = stats.streak || 0;
 
     // Calculate rank based on XP
     const allUsersQuery = query(collection(db, 'user_stats'), orderBy('xp', 'desc'));
@@ -542,7 +470,6 @@ export async function getUserStats(
 
     const userDocs = allUsersSnap.docs;
     const rank = userDocs.findIndex(doc => doc.id === userId) + 1;
-    console.log(`Calculated rank for ${userId}: ${rank} out of ${userDocs.length} users`);
 
     return { streak, rank };
   } catch (error) {
@@ -551,100 +478,7 @@ export async function getUserStats(
   }
 }
 
-// Helper function to calculate streak from activity
-async function calculateUserStreakAndRank(
-  userId: string
-): Promise<{ streak: number; rank: number }> {
-  try {
-    // Get activity log for streak calculation
-    const activityRef = collection(db, 'users', userId, 'activity_log');
-    const activitySnap = await getDocs(activityRef);
-
-    const activityDates = activitySnap.docs
-      .map(d => d.data().timestamp?.toDate())
-      .filter(Boolean) as Date[];
-
-    // Calculate streak using the same logic as progress.service
-    const streak = calculateStreak(activityDates);
-
-    // Calculate rank
-    const allUsersQuery = query(collection(db, 'user_stats'), orderBy('xp', 'desc'));
-    const allUsersSnap = await getDocs(allUsersQuery);
-    const userDocs = allUsersSnap.docs;
-    const rank = userDocs.findIndex(doc => doc.id === userId) + 1;
-
-    return { streak, rank: Math.max(1, rank) };
-  } catch (error) {
-    console.error('Error calculating user streak and rank:', error);
-    return { streak: 0, rank: 0 };
-  }
-}
-
-// Streak calculation function (copied from progress.service)
-function calculateStreak(dates: Date[]): number {
-  if (dates.length === 0) return 0;
-
-  const sorted = dates
-    .map(d => new Date(d.toDateString()))
-    .sort((a, b) => b.getTime() - a.getTime());
-  const uniqueDates = Array.from(new Set(sorted.map(d => d.getTime()))).map(t => new Date(t));
-
-  const today = new Date(new Date().toDateString());
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-
-  if (uniqueDates[0].getTime() < yesterday.getTime()) return 0;
-
-  let streak = 0;
-  let currentCheck = uniqueDates[0].getTime() === today.getTime() ? today : yesterday;
-
-  for (const date of uniqueDates) {
-    if (date.getTime() === currentCheck.getTime()) {
-      streak++;
-      currentCheck.setDate(currentCheck.getDate() - 1);
-    } else {
-      break;
-    }
-  }
-  return streak;
-}
-
-// Initialize user stats if they don't exist
-export async function initializeUserStats(
-  userId: string,
-  userData: { displayName?: string; photoURL?: string; email?: string }
-): Promise<void> {
-  try {
-    const userStatsRef = doc(db, 'user_stats', userId);
-    const userStatsSnap = await getDoc(userStatsRef);
-
-    if (!userStatsSnap.exists()) {
-      // Calculate initial XP and streak
-      const initialXP = await calculateUserXPFromActivities(userId);
-      const streakData = await calculateUserStreakAndRank(userId);
-
-      await setDoc(userStatsRef, {
-        displayName: userData.displayName || 'Anonymous User',
-        photoURL: userData.photoURL || '',
-        email: userData.email || '',
-        xp: initialXP,
-        streak: streakData.streak,
-        role: 'user',
-        banned: false,
-        createdAt: serverTimestamp(),
-        lastActive: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-
-      console.log(
-        `Initialized stats for user ${userId} with XP: ${initialXP}, Streak: ${streakData.streak}`
-      );
-    }
-  } catch (error) {
-    console.error('Error initializing user stats:', error);
-    throw error;
-  }
-}
+// Get top users by XP
 export async function getTopUsersByXP(limit: number = 10): Promise<User[]> {
   try {
     const allUsers = await getAllUsers();
