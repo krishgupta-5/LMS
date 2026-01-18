@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server';
-import Razorpay from 'razorpay';
+import { NextResponse } from "next/server";
+import Razorpay from "razorpay";
 
 export const runtime = 'nodejs';
 

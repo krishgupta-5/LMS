@@ -1,16 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { useAuth } from '@/components/layout/AuthProvider';
-import AppShell from '@/components/ui/AppShell';
-import Button from '@/components/ui/Button';
-import Card from '@/components/ui/Card';
-import Container from '@/components/ui/Container';
-import Footer from '@/components/layout/Footer';
-import Link from 'next/link';
-import Script from 'next/script'; // ✅ Added Script for Razorpay
-import { useAlert } from '@/components/ui/Alert';
+import { useState, useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useAuth } from "@/components/layout/AuthProvider";
+import AppShell from "@/components/ui/AppShell";
+import Button from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
+import Container from "@/components/ui/Container";
+import Footer from "@/components/layout/Footer";
+import Link from "next/link";
+import Script from "next/script"; // ✅ Added Script for Razorpay
+import { useAlert } from "@/components/ui/Alert";
 
 // --- CONFIGURATION: Service Details ---
 const SERVICES: Record<
@@ -138,7 +138,7 @@ export default function BookingPage() {
     );
   }
 
-  // ✅ FIXED: Proper Async Razorpay Integration
+  // Payment processing disabled - Razorpay removed
   const handlePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsProcessing(true);
@@ -230,8 +230,6 @@ export default function BookingPage() {
 
   return (
     <AppShell>
-      {/* ✅ Added Script for Razorpay */}
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" />
 
       {/* Background Ambience */}
       <div className="fixed top-0 left-0 right-0 h-full bg-[#02040a] -z-50" />
@@ -323,11 +321,10 @@ export default function BookingPage() {
                             key={day.fullDate}
                             type="button"
                             onClick={() => setSelectedDate(day.fullDate)}
-                            className={`flex-shrink-0 flex flex-col items-center justify-center w-16 h-20 rounded-xl border transition-all ${
-                              isSelected
-                                ? `bg-white text-black border-white shadow-[0_0_15px_rgba(255,255,255,0.3)]`
-                                : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:border-white/20'
-                            }`}
+                            className={`flex-shrink-0 flex flex-col items-center justify-center w-16 h-20 rounded-xl border transition-all ${isSelected
+                              ? `bg-white text-black border-white shadow-[0_0_15px_rgba(255,255,255,0.3)]`
+                              : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:border-white/20'
+                              }`}
                           >
                             <span className="text-xs font-medium uppercase">{day.dayName}</span>
                             <span className="text-xl font-bold">{day.dateNum}</span>
@@ -345,11 +342,10 @@ export default function BookingPage() {
                             key={time}
                             type="button"
                             onClick={() => setSelectedTime(time)}
-                            className={`py-2 px-1 rounded-lg text-xs font-bold border transition-all ${
-                              isSelected
-                                ? `bg-blue-600 border-blue-500 text-white shadow-lg`
-                                : 'bg-[#0A0A0A] border-white/10 text-gray-400 hover:border-white/30'
-                            }`}
+                            className={`py-2 px-1 rounded-lg text-xs font-bold border transition-all ${isSelected
+                              ? `bg-blue-600 border-blue-500 text-white shadow-lg`
+                              : 'bg-[#0A0A0A] border-white/10 text-gray-400 hover:border-white/30'
+                              }`}
                           >
                             {time}
                           </button>
