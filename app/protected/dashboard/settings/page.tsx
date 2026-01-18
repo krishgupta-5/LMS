@@ -1,22 +1,22 @@
-"use client";
+'use client';
 
-import { useAuthGuard } from "@/lib/useAuthGuard";
-import AppShell from "@/components/ui/AppShell";
-import { useEffect, useState } from "react";
-import { signOut, updatePassword } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { useAuthGuard } from '@/lib/useAuthGuard';
+import AppShell from '@/components/ui/AppShell';
+import { useEffect, useState } from 'react';
+import { signOut, updatePassword } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 export default function SettingsPage() {
   const user = useAuthGuard();
-  const [activeTab, setActiveTab] = useState("profile");
+  const [activeTab, setActiveTab] = useState('profile');
   const [loading, setLoading] = useState(false);
   const [passwordData, setPasswordData] = useState({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
   });
-  const [passwordError, setPasswordError] = useState("");
-  const [passwordSuccess, setPasswordSuccess] = useState("");
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState('');
   const [notifications, setNotifications] = useState({
     email: true,
     push: false,
@@ -24,69 +24,69 @@ export default function SettingsPage() {
     weekly: true,
   });
   const [preferences, setPreferences] = useState({
-    theme: "dark",
-    language: "english",
-    autoplay: "true",
-    quality: "auto",
+    theme: 'dark',
+    language: 'english',
+    autoplay: 'true',
+    quality: 'auto',
   });
 
   const handleSignOut = async () => {
     try {
       setLoading(true);
       await signOut(auth);
-      window.location.href = "/auth/login";
+      window.location.href = '/auth/login';
     } catch (error) {
-      console.error("Error signing out:", error);
+      console.error('Error signing out:', error);
     } finally {
       setLoading(false);
     }
   };
 
   const handleNotificationChange = (key: string, value: boolean) => {
-    setNotifications((prev) => ({ ...prev, [key]: value }));
+    setNotifications(prev => ({ ...prev, [key]: value }));
   };
 
   const handlePreferenceChange = (key: string, value: string) => {
-    setPreferences((prev) => ({ ...prev, [key]: value }));
+    setPreferences(prev => ({ ...prev, [key]: value }));
   };
 
   const handlePasswordChange = (key: string, value: string) => {
-    setPasswordData((prev) => ({ ...prev, [key]: value }));
-    setPasswordError("");
-    setPasswordSuccess("");
+    setPasswordData(prev => ({ ...prev, [key]: value }));
+    setPasswordError('');
+    setPasswordSuccess('');
   };
 
   const handlePasswordUpdate = async () => {
     if (!user) return;
 
     if (passwordData.newPassword.length < 6) {
-      setPasswordError("Password must be at least 6 characters long");
+      setPasswordError('Password must be at least 6 characters long');
       return;
     }
 
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      setPasswordError("Passwords do not match");
+      setPasswordError('Passwords do not match');
       return;
     }
 
     setLoading(true);
-    setPasswordError("");
-    setPasswordSuccess("");
+    setPasswordError('');
+    setPasswordSuccess('');
 
     try {
       await updatePassword(user, passwordData.newPassword);
-      setPasswordSuccess("Password updated successfully!");
+      setPasswordSuccess('Password updated successfully!');
       setPasswordData({
-        currentPassword: "",
-        newPassword: "",
-        confirmPassword: "",
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: '',
       });
     } catch (error: any) {
-      console.error("Error updating password:", error);
-      if (error.code === "auth/weak-password") {
-        setPasswordError("Password is too weak");
+      console.error('Error updating password:', error);
+      if (error.code === 'auth/weak-password') {
+        setPasswordError('Password is too weak');
       } else {
-        setPasswordError("Failed to update password");
+        setPasswordError('Failed to update password');
       }
     } finally {
       setLoading(false);
@@ -102,7 +102,7 @@ export default function SettingsPage() {
         <div className="absolute top-[-10%] w-[70vw] h-[70vh] bg-blue-700/10 blur-[130px] rounded-full animate-pulse" />
         <div
           className="absolute top-[5%] w-[50vw] h-[50vh] bg-indigo-600/10 blur-[100px] rounded-full animate-pulse"
-          style={{ animationDelay: "1.5s" }}
+          style={{ animationDelay: '1.5s' }}
         />
       </div>
 
@@ -141,26 +141,24 @@ export default function SettingsPage() {
             {/* Header */}
             <div className="mb-8">
               <h1 className="text-3xl font-bold text-white mb-2">Settings</h1>
-              <p className="text-gray-400">
-                Manage your account settings and preferences
-              </p>
+              <p className="text-gray-400">Manage your account settings and preferences</p>
             </div>
 
             {/* Navigation Tabs */}
             <div className="flex space-x-1 mb-8 bg-[#02040a]/30 p-1 rounded-lg">
               {[
-                { id: "profile", label: "Profile", icon: "👤" },
-                { id: "notifications", label: "Notifications", icon: "🔔" },
-                { id: "preferences", label: "Preferences", icon: "🎨" },
-                { id: "account", label: "Account", icon: "⚙️" },
-              ].map((tab) => (
+                { id: 'profile', label: 'Profile', icon: '👤' },
+                { id: 'notifications', label: 'Notifications', icon: '🔔' },
+                { id: 'preferences', label: 'Preferences', icon: '🎨' },
+                { id: 'account', label: 'Account', icon: '⚙️' },
+              ].map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-md transition-colors ${
                     activeTab === tab.id
-                      ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
-                      : "text-gray-400 hover:text-white hover:bg-white/5"
+                      ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                      : 'text-gray-400 hover:text-white hover:bg-white/5'
                   }`}
                 >
                   <span>{tab.icon}</span>
@@ -171,50 +169,34 @@ export default function SettingsPage() {
 
             {/* Tab Content */}
             <div className="bg-[#02040a]/50 backdrop-blur-sm border border-blue-500/10 rounded-2xl p-6">
-              {activeTab === "profile" && (
+              {activeTab === 'profile' && (
                 <div className="space-y-6">
-                  <h2 className="text-xl font-bold text-white mb-4">
-                    Profile Information
-                  </h2>
-                  <div className="text-gray-400">
-                    Profile settings coming soon...
-                  </div>
+                  <h2 className="text-xl font-bold text-white mb-4">Profile Information</h2>
+                  <div className="text-gray-400">Profile settings coming soon...</div>
                 </div>
               )}
 
-              {activeTab === "notifications" && (
+              {activeTab === 'notifications' && (
                 <div className="space-y-6">
-                  <h2 className="text-xl font-bold text-white mb-4">
-                    Notification Preferences
-                  </h2>
-                  <div className="text-gray-400">
-                    Notification settings coming soon...
-                  </div>
+                  <h2 className="text-xl font-bold text-white mb-4">Notification Preferences</h2>
+                  <div className="text-gray-400">Notification settings coming soon...</div>
                 </div>
               )}
 
-              {activeTab === "preferences" && (
+              {activeTab === 'preferences' && (
                 <div className="space-y-6">
-                  <h2 className="text-xl font-bold text-white mb-4">
-                    Learning Preferences
-                  </h2>
-                  <div className="text-gray-400">
-                    Preference settings coming soon...
-                  </div>
+                  <h2 className="text-xl font-bold text-white mb-4">Learning Preferences</h2>
+                  <div className="text-gray-400">Preference settings coming soon...</div>
                 </div>
               )}
 
-              {activeTab === "account" && (
+              {activeTab === 'account' && (
                 <div className="space-y-6">
-                  <h2 className="text-xl font-bold text-white mb-4">
-                    Account Management
-                  </h2>
+                  <h2 className="text-xl font-bold text-white mb-4">Account Management</h2>
 
                   <div className="space-y-4">
                     <div className="p-4 bg-[#02040a]/30 rounded-lg">
-                      <h3 className="font-medium text-white mb-2">
-                        Email Address
-                      </h3>
+                      <h3 className="font-medium text-white mb-2">Email Address</h3>
                       <p className="text-gray-400 mb-3">{user.email}</p>
                       <button className="text-sm text-blue-400 hover:text-blue-300">
                         Change Email
@@ -226,17 +208,13 @@ export default function SettingsPage() {
 
                       {passwordError && (
                         <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg mb-3">
-                          <p className="text-red-400 text-sm">
-                            {passwordError}
-                          </p>
+                          <p className="text-red-400 text-sm">{passwordError}</p>
                         </div>
                       )}
 
                       {passwordSuccess && (
                         <div className="p-3 bg-green-500/10 border border-green-500/20 rounded-lg mb-3">
-                          <p className="text-green-400 text-sm">
-                            {passwordSuccess}
-                          </p>
+                          <p className="text-green-400 text-sm">{passwordSuccess}</p>
                         </div>
                       )}
 
@@ -248,12 +226,7 @@ export default function SettingsPage() {
                           <input
                             type="password"
                             value={passwordData.currentPassword}
-                            onChange={(e) =>
-                              handlePasswordChange(
-                                "currentPassword",
-                                e.target.value,
-                              )
-                            }
+                            onChange={e => handlePasswordChange('currentPassword', e.target.value)}
                             className="w-full px-4 py-2 bg-[#02040a]/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:outline-none"
                             placeholder="Enter current password"
                           />
@@ -266,12 +239,7 @@ export default function SettingsPage() {
                           <input
                             type="password"
                             value={passwordData.newPassword}
-                            onChange={(e) =>
-                              handlePasswordChange(
-                                "newPassword",
-                                e.target.value,
-                              )
-                            }
+                            onChange={e => handlePasswordChange('newPassword', e.target.value)}
                             className="w-full px-4 py-2 bg-[#02040a]/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:outline-none"
                             placeholder="Enter new password"
                           />
@@ -284,12 +252,7 @@ export default function SettingsPage() {
                           <input
                             type="password"
                             value={passwordData.confirmPassword}
-                            onChange={(e) =>
-                              handlePasswordChange(
-                                "confirmPassword",
-                                e.target.value,
-                              )
-                            }
+                            onChange={e => handlePasswordChange('confirmPassword', e.target.value)}
                             className="w-full px-4 py-2 bg-[#02040a]/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:outline-none"
                             placeholder="Confirm new password"
                           />
@@ -298,21 +261,17 @@ export default function SettingsPage() {
                         <button
                           onClick={handlePasswordUpdate}
                           disabled={
-                            loading ||
-                            !passwordData.newPassword ||
-                            !passwordData.confirmPassword
+                            loading || !passwordData.newPassword || !passwordData.confirmPassword
                           }
                           className="w-full px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          {loading ? "Updating..." : "Update Password"}
+                          {loading ? 'Updating...' : 'Update Password'}
                         </button>
                       </div>
                     </div>
 
                     <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
-                      <h3 className="font-medium text-red-400 mb-2">
-                        Danger Zone
-                      </h3>
+                      <h3 className="font-medium text-red-400 mb-2">Danger Zone</h3>
                       <p className="text-gray-400 mb-3">Irreversible actions</p>
                       <div className="flex gap-3">
                         <button className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg transition-colors">
@@ -323,7 +282,7 @@ export default function SettingsPage() {
                           disabled={loading}
                           className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors disabled:opacity-50"
                         >
-                          {loading ? "Signing out..." : "Sign Out"}
+                          {loading ? 'Signing out...' : 'Sign Out'}
                         </button>
                       </div>
                     </div>

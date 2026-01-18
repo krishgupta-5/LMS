@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import AppShell from "@/components/ui/AppShell";
-import Container from "@/components/ui/Container";
-import Card from "@/components/ui/Card";
-import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
-import { getCourseById } from "@/services/courses.service";
+import { useState, useEffect } from 'react';
+import AppShell from '@/components/ui/AppShell';
+import Container from '@/components/ui/Container';
+import Card from '@/components/ui/Card';
+import Button from '@/components/ui/Button';
+import Input from '@/components/ui/Input';
+import { getCourseById } from '@/services/courses.service';
 import {
   getAdminModules,
   getAdminLessons,
@@ -16,7 +16,7 @@ import {
   deleteLesson,
   updateCourse,
   updateLesson, // [IMPORTANT] Make sure this is imported
-} from "@/services/admin.service";
+} from '@/services/admin.service';
 
 // --- HELPER: Universal Params ---
 function useCourseId(params: any) {
@@ -35,13 +35,13 @@ export default function CourseBuilderPage({ params }: { params: any }) {
   const [lessons, setLessons] = useState<any[]>([]);
 
   // Create UI State
-  const [newModTitle, setNewModTitle] = useState("");
+  const [newModTitle, setNewModTitle] = useState('');
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
-  const [newLessonTitle, setNewLessonTitle] = useState("");
+  const [newLessonTitle, setNewLessonTitle] = useState('');
 
   // --- EDITING STATE ---
   const [editingLesson, setEditingLesson] = useState<any | null>(null);
-  const GOOGLE_THUMB_BASE = "http://googleusercontent.com/profile/picture/";
+  const GOOGLE_THUMB_BASE = 'http://googleusercontent.com/profile/picture/';
 
   // Data Fetching
   const refreshData = async () => {
@@ -65,7 +65,7 @@ export default function CourseBuilderPage({ params }: { params: any }) {
   const handleAddModule = async () => {
     if (!newModTitle || !courseId) return;
     await createModule(courseId, newModTitle, modules.length + 1);
-    setNewModTitle("");
+    setNewModTitle('');
     refreshData();
   };
 
@@ -74,12 +74,12 @@ export default function CourseBuilderPage({ params }: { params: any }) {
     // Create basic lesson first
     await createLesson(courseId, moduleId, {
       title: newLessonTitle,
-      order: lessons.filter((l) => l.moduleId === moduleId).length + 1,
-      duration: "10:00",
+      order: lessons.filter(l => l.moduleId === moduleId).length + 1,
+      duration: '10:00',
       questions: [],
       notes: [],
     });
-    setNewLessonTitle("");
+    setNewLessonTitle('');
     setActiveModuleId(null);
     refreshData();
   };
@@ -97,7 +97,7 @@ export default function CourseBuilderPage({ params }: { params: any }) {
       ...editingLesson,
       questions: [
         ...(editingLesson.questions || []),
-        { title: "", difficulty: "Medium", leetcodeUrl: "" },
+        { title: '', difficulty: 'Medium', leetcodeUrl: '' },
       ],
     });
   };
@@ -114,8 +114,7 @@ export default function CourseBuilderPage({ params }: { params: any }) {
     setEditingLesson({ ...editingLesson, questions: updated });
   };
 
-  if (!course)
-    return <div className="p-20 text-center text-white">Loading...</div>;
+  if (!course) return <div className="p-20 text-center text-white">Loading...</div>;
 
   return (
     <AppShell>
@@ -124,22 +123,17 @@ export default function CourseBuilderPage({ params }: { params: any }) {
         <div className="flex justify-between items-center mb-8 border-b border-white/10 pb-6">
           <h1 className="text-3xl font-bold text-white">{course.title}</h1>
           <Button
-            onClick={() =>
-              updateCourse(courseId!, { isPublished: !course.isPublished })
-            }
+            onClick={() => updateCourse(courseId!, { isPublished: !course.isPublished })}
             variant="secondary"
           >
-            {course.isPublished ? "Unpublish" : "Publish"}
+            {course.isPublished ? 'Unpublish' : 'Publish'}
           </Button>
         </div>
 
         {/* --- MODULES LIST --- */}
         <div className="space-y-6">
-          {modules.map((module) => (
-            <Card
-              key={module.id}
-              className="border-white/10 bg-black/20 overflow-hidden"
-            >
+          {modules.map(module => (
+            <Card key={module.id} className="border-white/10 bg-black/20 overflow-hidden">
               <div className="bg-white/5 p-4 flex justify-between items-center border-b border-white/5">
                 <h3 className="font-bold text-white">Module: {module.title}</h3>
                 <div className="flex gap-2">
@@ -165,19 +159,17 @@ export default function CourseBuilderPage({ params }: { params: any }) {
                   <Input
                     placeholder="New Lesson Title"
                     value={newLessonTitle}
-                    onChange={(e) => setNewLessonTitle(e.target.value)}
+                    onChange={e => setNewLessonTitle(e.target.value)}
                   />
-                  <Button onClick={() => handleCreateLesson(module.id)}>
-                    Add
-                  </Button>
+                  <Button onClick={() => handleCreateLesson(module.id)}>Add</Button>
                 </div>
               )}
 
               {/* LESSONS LIST */}
               <div className="divide-y divide-white/5">
                 {lessons
-                  .filter((l) => l.moduleId === module.id)
-                  .map((lesson) => (
+                  .filter(l => l.moduleId === module.id)
+                  .map(lesson => (
                     <div
                       key={lesson.id}
                       className="p-4 flex justify-between items-center hover:bg-white/5"
@@ -187,12 +179,9 @@ export default function CourseBuilderPage({ params }: { params: any }) {
                           #{lesson.order}
                         </span>
                         <div>
-                          <p className="text-white font-medium">
-                            {lesson.title}
-                          </p>
+                          <p className="text-white font-medium">{lesson.title}</p>
                           <p className="text-xs text-muted-foreground">
-                            {lesson.questions?.length || 0} Questions •{" "}
-                            {lesson.duration}
+                            {lesson.questions?.length || 0} Questions • {lesson.duration}
                           </p>
                         </div>
                       </div>
@@ -206,9 +195,7 @@ export default function CourseBuilderPage({ params }: { params: any }) {
                           ✏️ Edit Details
                         </Button>
                         <button
-                          onClick={() =>
-                            deleteLesson(lesson.id).then(refreshData)
-                          }
+                          onClick={() => deleteLesson(lesson.id).then(refreshData)}
                           className="text-red-500 p-2"
                         >
                           ✕
@@ -225,7 +212,7 @@ export default function CourseBuilderPage({ params }: { params: any }) {
             <Input
               placeholder="New Module Title"
               value={newModTitle}
-              onChange={(e) => setNewModTitle(e.target.value)}
+              onChange={e => setNewModTitle(e.target.value)}
             />
             <Button onClick={handleAddModule}>Add Module</Button>
           </div>
@@ -256,7 +243,7 @@ export default function CourseBuilderPage({ params }: { params: any }) {
                     <Input
                       label="Title"
                       value={editingLesson.title}
-                      onChange={(e) =>
+                      onChange={e =>
                         setEditingLesson({
                           ...editingLesson,
                           title: e.target.value,
@@ -266,7 +253,7 @@ export default function CourseBuilderPage({ params }: { params: any }) {
                     <Input
                       label="Duration"
                       value={editingLesson.duration}
-                      onChange={(e) =>
+                      onChange={e =>
                         setEditingLesson({
                           ...editingLesson,
                           duration: e.target.value,
@@ -276,8 +263,8 @@ export default function CourseBuilderPage({ params }: { params: any }) {
                   </div>
                   <Input
                     label="YouTube URL"
-                    value={editingLesson.youtubeUrl || ""}
-                    onChange={(e) =>
+                    value={editingLesson.youtubeUrl || ''}
+                    onChange={e =>
                       setEditingLesson({
                         ...editingLesson,
                         youtubeUrl: e.target.value,
@@ -287,7 +274,7 @@ export default function CourseBuilderPage({ params }: { params: any }) {
                   <Input
                     label="Thumbnail URL"
                     value={editingLesson.thumbnailUrl || GOOGLE_THUMB_BASE}
-                    onChange={(e) =>
+                    onChange={e =>
                       setEditingLesson({
                         ...editingLesson,
                         thumbnailUrl: e.target.value,
@@ -295,13 +282,11 @@ export default function CourseBuilderPage({ params }: { params: any }) {
                     }
                   />
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-white">
-                      Description
-                    </label>
+                    <label className="text-sm font-medium text-white">Description</label>
                     <textarea
                       className="w-full bg-black/50 border border-white/10 rounded p-3 text-sm text-white focus:outline-none focus:border-primary"
-                      value={editingLesson.description || ""}
-                      onChange={(e) =>
+                      value={editingLesson.description || ''}
+                      onChange={e =>
                         setEditingLesson({
                           ...editingLesson,
                           description: e.target.value,
@@ -333,27 +318,21 @@ export default function CourseBuilderPage({ params }: { params: any }) {
                             <Input
                               placeholder="Title"
                               value={q.title}
-                              onChange={(e) =>
-                                updateQuestion(i, "title", e.target.value)
-                              }
+                              onChange={e => updateQuestion(i, 'title', e.target.value)}
                             />
                           </div>
                           <div className="col-span-5">
                             <Input
                               placeholder="LeetCode URL"
                               value={q.leetcodeUrl}
-                              onChange={(e) =>
-                                updateQuestion(i, "leetcodeUrl", e.target.value)
-                              }
+                              onChange={e => updateQuestion(i, 'leetcodeUrl', e.target.value)}
                             />
                           </div>
                           <div className="col-span-3">
                             <select
                               className="w-full h-10 bg-black/50 border border-white/10 rounded px-2 text-sm text-white"
                               value={q.difficulty}
-                              onChange={(e) =>
-                                updateQuestion(i, "difficulty", e.target.value)
-                              }
+                              onChange={e => updateQuestion(i, 'difficulty', e.target.value)}
                             >
                               <option>Easy</option>
                               <option>Medium</option>
@@ -369,8 +348,7 @@ export default function CourseBuilderPage({ params }: { params: any }) {
                         </button>
                       </div>
                     ))}
-                    {(!editingLesson.questions ||
-                      editingLesson.questions.length === 0) && (
+                    {(!editingLesson.questions || editingLesson.questions.length === 0) && (
                       <p className="text-xs text-muted-foreground italic text-center py-2">
                         No questions added yet.
                       </p>
@@ -380,21 +358,19 @@ export default function CourseBuilderPage({ params }: { params: any }) {
 
                 {/* 3. Notes Manager (Optional, add similar logic if needed) */}
                 <div className="space-y-4 pt-4 border-t border-white/10">
-                  <h3 className="text-sm font-bold text-primary uppercase tracking-wider">
-                    Notes
-                  </h3>
+                  <h3 className="text-sm font-bold text-primary uppercase tracking-wider">Notes</h3>
                   {/* Simplified Notes Input for now - just one main link */}
                   <div className="p-3 bg-white/5 rounded border border-white/5">
                     <Input
                       label="GitHub Notes URL"
                       placeholder="https://github.com/..."
-                      value={editingLesson.notes?.[0]?.url || ""}
-                      onChange={(e) => {
+                      value={editingLesson.notes?.[0]?.url || ''}
+                      onChange={e => {
                         const newNotes = [...(editingLesson.notes || [])];
                         if (newNotes.length === 0)
                           newNotes.push({
-                            title: "Visual Notes",
-                            source: "github",
+                            title: 'Visual Notes',
+                            source: 'github',
                           });
                         newNotes[0].url = e.target.value;
                         setEditingLesson({ ...editingLesson, notes: newNotes });
@@ -406,10 +382,7 @@ export default function CourseBuilderPage({ params }: { params: any }) {
 
               {/* Modal Footer */}
               <div className="p-6 border-t border-white/10 bg-[#111] sticky bottom-0 flex justify-end gap-3">
-                <Button
-                  variant="secondary"
-                  onClick={() => setEditingLesson(null)}
-                >
+                <Button variant="secondary" onClick={() => setEditingLesson(null)}>
                   Cancel
                 </Button>
                 <Button onClick={handleSaveLesson}>Save Changes</Button>

@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import AppShell from "@/components/ui/AppShell";
-import Container from "@/components/ui/Container";
-import Footer from "@/components/layout/Footer";
-import { Trophy, Crown, Medal, Star, Timer } from "lucide-react";
-import { getGlobalLeaderboard } from "@/services/progress.service";
+import { useState, useEffect } from 'react';
+import AppShell from '@/components/ui/AppShell';
+import Container from '@/components/ui/Container';
+import Footer from '@/components/layout/Footer';
+import { Trophy, Crown, Medal, Star, Timer } from 'lucide-react';
+import { getGlobalLeaderboard } from '@/services/progress.service';
 
 export default function LeaderboardPage() {
   const [leaderboardData, setLeaderboardData] = useState<any[]>([]);
@@ -20,7 +20,7 @@ export default function LeaderboardPage() {
         const data = await getGlobalLeaderboard();
         setLeaderboardData(data);
       } catch (error) {
-        console.error("Failed to fetch leaderboard:", error);
+        console.error('Failed to fetch leaderboard:', error);
       } finally {
         setLoading(false);
       }
@@ -31,8 +31,8 @@ export default function LeaderboardPage() {
 
   // Helper class to blur data if results aren't live yet
   const blurClass = resultsLive
-    ? ""
-    : "blur-[8px] select-none opacity-50 grayscale transition-all duration-700";
+    ? ''
+    : 'blur-[8px] select-none opacity-50 grayscale transition-all duration-700';
 
   if (loading) {
     return (
@@ -53,7 +53,7 @@ export default function LeaderboardPage() {
         className="fixed inset-0 z-0 pointer-events-none opacity-20"
         style={{
           backgroundImage: `linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)`,
-          backgroundSize: "40px 40px",
+          backgroundSize: '40px 40px',
         }}
       />
       <div className="fixed top-0 left-0 right-0 h-full bg-[#000000] -z-50" />
@@ -103,12 +103,9 @@ export default function LeaderboardPage() {
               <div className="absolute top-0 inset-x-0 h-1 bg-zinc-500"></div>
               <div className="text-6xl mb-6 mt-2 grayscale opacity-80">
                 {leaderboardData[1]?.photoURL ? (
-                  <img
-                    src={leaderboardData[1].photoURL}
-                    className="w-16 h-16 rounded-full"
-                  />
+                  <img src={leaderboardData[1].photoURL} className="w-16 h-16 rounded-full" />
                 ) : (
-                  "🥈"
+                  '🥈'
                 )}
               </div>
 
@@ -118,10 +115,8 @@ export default function LeaderboardPage() {
                 </span>
               </div>
 
-              <h3
-                className={`text-2xl font-black text-white italic uppercase mb-1 ${blurClass}`}
-              >
-                {leaderboardData[1]?.displayName || "Anonymous"}
+              <h3 className={`text-2xl font-black text-white italic uppercase mb-1 ${blurClass}`}>
+                {leaderboardData[1]?.displayName || 'Anonymous'}
               </h3>
               <p
                 className={`text-xs text-zinc-500 font-bold uppercase tracking-wide mb-6 ${blurClass}`}
@@ -135,9 +130,7 @@ export default function LeaderboardPage() {
                 <span className="text-2xl font-black text-white">
                   {leaderboardData[1]?.xp || 0}
                 </span>
-                <span className="text-[10px] text-zinc-500 font-bold uppercase ml-1">
-                  PTS
-                </span>
+                <span className="text-[10px] text-zinc-500 font-bold uppercase ml-1">PTS</span>
               </div>
             </div>
           </div>
@@ -153,12 +146,9 @@ export default function LeaderboardPage() {
 
               <div className="text-7xl mb-6 mt-6 opacity-100">
                 {leaderboardData[0]?.photoURL ? (
-                  <img
-                    src={leaderboardData[0].photoURL}
-                    className="w-20 h-20 rounded-full"
-                  />
+                  <img src={leaderboardData[0].photoURL} className="w-20 h-20 rounded-full" />
                 ) : (
-                  "🏆"
+                  '🏆'
                 )}
               </div>
 
@@ -168,10 +158,8 @@ export default function LeaderboardPage() {
                 </span>
               </div>
 
-              <h3
-                className={`text-3xl font-black text-white italic uppercase mb-1 ${blurClass}`}
-              >
-                {leaderboardData[0]?.displayName || "Champion"}
+              <h3 className={`text-3xl font-black text-white italic uppercase mb-1 ${blurClass}`}>
+                {leaderboardData[0]?.displayName || 'Champion'}
               </h3>
               <p
                 className={`text-xs text-yellow-500/60 font-bold uppercase tracking-wide mb-8 ${blurClass}`}
@@ -182,9 +170,7 @@ export default function LeaderboardPage() {
               <div
                 className={`inline-block bg-yellow-500 text-black rounded-xl px-6 py-2 shadow-lg shadow-yellow-500/20 ${blurClass}`}
               >
-                <span className="text-4xl font-black italic">
-                  {leaderboardData[0]?.xp || 0}
-                </span>
+                <span className="text-4xl font-black italic">{leaderboardData[0]?.xp || 0}</span>
                 <span className="text-xs font-black uppercase ml-1">PTS</span>
               </div>
             </div>
@@ -196,12 +182,9 @@ export default function LeaderboardPage() {
               <div className="absolute top-0 inset-x-0 h-1 bg-orange-700"></div>
               <div className="text-6xl mb-6 mt-2 grayscale opacity-80">
                 {leaderboardData[2]?.photoURL ? (
-                  <img
-                    src={leaderboardData[2].photoURL}
-                    className="w-16 h-16 rounded-full"
-                  />
+                  <img src={leaderboardData[2].photoURL} className="w-16 h-16 rounded-full" />
                 ) : (
-                  "🥉"
+                  '🥉'
                 )}
               </div>
 
@@ -211,10 +194,8 @@ export default function LeaderboardPage() {
                 </span>
               </div>
 
-              <h3
-                className={`text-2xl font-black text-white italic uppercase mb-1 ${blurClass}`}
-              >
-                {leaderboardData[2]?.displayName || "Anonymous"}
+              <h3 className={`text-2xl font-black text-white italic uppercase mb-1 ${blurClass}`}>
+                {leaderboardData[2]?.displayName || 'Anonymous'}
               </h3>
               <p
                 className={`text-xs text-zinc-500 font-bold uppercase tracking-wide mb-6 ${blurClass}`}
@@ -228,9 +209,7 @@ export default function LeaderboardPage() {
                 <span className="text-2xl font-black text-white">
                   {leaderboardData[2]?.xp || 0}
                 </span>
-                <span className="text-[10px] text-zinc-500 font-bold uppercase ml-1">
-                  PTS
-                </span>
+                <span className="text-[10px] text-zinc-500 font-bold uppercase ml-1">PTS</span>
               </div>
             </div>
           </div>
@@ -262,13 +241,13 @@ export default function LeaderboardPage() {
                         className="w-full h-full rounded-full object-cover"
                       />
                     ) : (
-                      "👤"
+                      '👤'
                     )}
                   </div>
                   <span
                     className={`font-bold text-white text-sm uppercase tracking-wide ${blurClass}`}
                   >
-                    {user.displayName || "Anonymous User"}
+                    {user.displayName || 'Anonymous User'}
                   </span>
                 </div>
                 <div
@@ -276,13 +255,8 @@ export default function LeaderboardPage() {
                 >
                   {Math.floor((user.xp || 0) / 100) + 1}
                 </div>
-                <div
-                  className={`col-span-2 text-right font-black text-white text-lg ${blurClass}`}
-                >
-                  {user.xp || 0}{" "}
-                  <span className="text-[10px] text-zinc-600 font-bold">
-                    XP
-                  </span>
+                <div className={`col-span-2 text-right font-black text-white text-lg ${blurClass}`}>
+                  {user.xp || 0} <span className="text-[10px] text-zinc-600 font-bold">XP</span>
                 </div>
               </div>
             ))}

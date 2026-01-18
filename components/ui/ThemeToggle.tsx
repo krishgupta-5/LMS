@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { useTheme } from "next-themes";
-import Button from "@/components/ui/Button";
+import * as React from 'react';
+import { useTheme } from 'next-themes';
+import Button from '@/components/ui/Button';
 
 const Sun = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -54,7 +54,7 @@ export function ThemeToggle() {
       variant="ghost"
       size="sm"
       fullWidth={false}
-      onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+      onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
       className="relative h-9 w-9 px-0"
     >
       <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />

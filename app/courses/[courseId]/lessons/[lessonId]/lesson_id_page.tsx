@@ -1,15 +1,12 @@
-import AppShell from "@/components/ui/AppShell";
-import { getCourseById } from "@/services/courses.service";
-import {
-  getLessonById,
-  listPublishedLessonsByCourseId,
-} from "@/services/lessons.service";
-import { listPublishedModulesByCourseId } from "@/services/modules.service";
-import LessonPlayerWrapper from "@/components/course/LessonPlayerWrapper";
-import Link from "next/link";
-import { ChevronRight, Home, Layers, MonitorPlay, Zap } from "lucide-react";
+import AppShell from '@/components/ui/AppShell';
+import { getCourseById } from '@/services/courses.service';
+import { getLessonById, listPublishedLessonsByCourseId } from '@/services/lessons.service';
+import { listPublishedModulesByCourseId } from '@/services/modules.service';
+import LessonPlayerWrapper from '@/components/course/LessonPlayerWrapper';
+import Link from 'next/link';
+import { ChevronRight, Home, Layers, MonitorPlay, Zap } from 'lucide-react';
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
 // --- HELPERS ---
 const sanitize = (data: any) => {
@@ -61,12 +58,10 @@ export default async function LessonPage({ params }: LessonPageProps) {
   const modules = rawModules.map(sanitize);
 
   // 4. Sort Logic
-  const moduleOrderMap = new Map(
-    modules.map((m: any) => [m.id, m.order ?? 999]),
-  );
+  const moduleOrderMap = new Map(modules.map((m: any) => [m.id, m.order ?? 999]));
   const sortedLessons = [...allLessons].sort((a: any, b: any) => {
-    const modOrderA = moduleOrderMap.get(a.moduleId ?? "") ?? 999;
-    const modOrderB = moduleOrderMap.get(b.moduleId ?? "") ?? 999;
+    const modOrderA = moduleOrderMap.get(a.moduleId ?? '') ?? 999;
+    const modOrderB = moduleOrderMap.get(b.moduleId ?? '') ?? 999;
     if (modOrderA !== modOrderB) return modOrderA - modOrderB;
     return (a.order ?? 0) - (b.order ?? 0);
   });
@@ -88,10 +83,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
           <div className="max-w-[1920px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
             {/* Left: Breadcrumbs */}
             <nav className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-zinc-500 font-mono">
-              <Link
-                href="/courses"
-                className="hover:text-white transition-colors"
-              >
+              <Link href="/courses" className="hover:text-white transition-colors">
                 <Home className="w-3.5 h-3.5" />
               </Link>
 
@@ -121,9 +113,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
               <div className="flex items-center gap-2 text-[10px] font-mono text-zinc-500">
                 <span className="uppercase tracking-widest">Lecture No.</span>
                 <div className="bg-zinc-900 px-2 py-0.5 rounded border border-zinc-800 text-zinc-300">
-                  <span className="text-red-500 font-bold">
-                    {currentIndex + 1}
-                  </span>
+                  <span className="text-red-500 font-bold">{currentIndex + 1}</span>
                   <span className="mx-1 text-zinc-700">/</span>
                   {sortedLessons.length}
                 </div>

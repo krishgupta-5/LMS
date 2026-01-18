@@ -1,7 +1,7 @@
-import AppShell from "@/components/ui/AppShell";
-import Container from "@/components/ui/Container";
-import Footer from "@/components/layout/Footer";
-import Link from "next/link";
+import AppShell from '@/components/ui/AppShell';
+import Container from '@/components/ui/Container';
+import Footer from '@/components/layout/Footer';
+import Link from 'next/link';
 import {
   Zap,
   Trophy,
@@ -12,9 +12,9 @@ import {
   AlertCircle,
   Upload,
   FileText,
-} from "lucide-react";
+} from 'lucide-react';
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
 export default function BPLPage() {
   return (
@@ -24,7 +24,7 @@ export default function BPLPage() {
         className="fixed inset-0 z-0 pointer-events-none opacity-20"
         style={{
           backgroundImage: `linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)`,
-          backgroundSize: "40px 40px",
+          backgroundSize: '40px 40px',
         }}
       />
       <div className="fixed top-0 left-0 right-0 h-full bg-[#000000] -z-50" />
@@ -48,9 +48,8 @@ export default function BPLPage() {
           </div>
 
           <p className="text-xl text-zinc-400 leading-relaxed max-w-3xl mx-auto font-medium">
-            A product-focused hackathon where you build a real cohort-based LMS.
-            Work in teams, think like engineers, and get{" "}
-            <span className="text-white">industry exposure</span>.
+            A product-focused hackathon where you build a real cohort-based LMS. Work in teams,
+            think like engineers, and get <span className="text-white">industry exposure</span>.
           </p>
 
           {/* --- HERO ACTION BUTTONS (3 BUTTONS) --- */}
@@ -96,18 +95,18 @@ export default function BPLPage() {
           <div className="grid md:grid-cols-3 gap-6">
             {[
               {
-                title: "Real Product Problem",
-                desc: "Build a real LMS and cohort platform inspired by Babua learning.",
+                title: 'Real Product Problem',
+                desc: 'Build a real LMS and cohort platform inspired by Babua learning.',
                 icon: <Code className="w-6 h-6" />,
               },
               {
-                title: "Team Based Hackathon",
-                desc: "Participate in a team of 2 and experience real-world collaboration.",
+                title: 'Team Based Hackathon',
+                desc: 'Participate in a team of 2 and experience real-world collaboration.',
                 icon: <Users className="w-6 h-6" />,
               },
               {
-                title: "Industry Internship",
-                desc: "Top performers get internship opportunities in real industry.",
+                title: 'Industry Internship',
+                desc: 'Top performers get internship opportunities in real industry.',
                 icon: <Trophy className="w-6 h-6" />,
               },
             ].map((feature, i) => (
@@ -130,10 +129,7 @@ export default function BPLPage() {
         </div>
 
         {/* --- 2. CURRENT HACKATHON --- */}
-        <div
-          id="problem"
-          className="grid lg:grid-cols-12 gap-12 items-start mb-32"
-        >
+        <div id="problem" className="grid lg:grid-cols-12 gap-12 items-start mb-32">
           <div className="lg:col-span-8">
             <div className="flex items-center gap-4 mb-8">
               <h2 className="text-3xl font-black text-white italic uppercase tracking-tighter">
@@ -158,19 +154,18 @@ export default function BPLPage() {
 
                 <div className="space-y-6 text-zinc-400 leading-relaxed font-medium mb-8">
                   <p>
-                    Design and build a cohort-based LMS inspired by Babua’s
-                    learning philosophy. The system should focus on structured
-                    learning, clean UX, and scalability.
+                    Design and build a cohort-based LMS inspired by Babua’s learning philosophy. The
+                    system should focus on structured learning, clean UX, and scalability.
                   </p>
 
                   <ul className="grid sm:grid-cols-2 gap-3">
                     {[
-                      "Cohort creation logic",
-                      "Learner progress tracking",
-                      "Interactive Dashboard",
-                      "Assignment Submission",
-                      "Free/Paid Tier Logic",
-                      "Admin Controls",
+                      'Cohort creation logic',
+                      'Learner progress tracking',
+                      'Interactive Dashboard',
+                      'Assignment Submission',
+                      'Free/Paid Tier Logic',
+                      'Admin Controls',
                     ].map((item, i) => (
                       <li key={i} className="flex gap-3 items-center text-sm">
                         <div className="h-1.5 w-1.5 rounded-full bg-red-500 flex-shrink-0" />
@@ -220,18 +215,18 @@ export default function BPLPage() {
               </h3>
               <div className="space-y-6">
                 {[
-                  { title: "Team Size", desc: "Exactly 2 members per team." },
+                  { title: 'Team Size', desc: 'Exactly 2 members per team.' },
                   {
-                    title: "Original Work",
-                    desc: "No copied projects or templates.",
+                    title: 'Original Work',
+                    desc: 'No copied projects or templates.',
                   },
                   {
-                    title: "Submission",
-                    desc: "GitHub repository + demo video.",
+                    title: 'Submission',
+                    desc: 'GitHub repository + demo video.',
                   },
                   {
-                    title: "Evaluation",
-                    desc: "Product thinking, UX, and scalability.",
+                    title: 'Evaluation',
+                    desc: 'Product thinking, UX, and scalability.',
                   },
                 ].map((rule, i) => (
                   <div key={i} className="flex gap-4 group">
@@ -242,9 +237,7 @@ export default function BPLPage() {
                       <h4 className="font-bold text-white text-sm uppercase tracking-wide">
                         {rule.title}
                       </h4>
-                      <p className="text-xs text-zinc-500 mt-1 font-medium">
-                        {rule.desc}
-                      </p>
+                      <p className="text-xs text-zinc-500 mt-1 font-medium">{rule.desc}</p>
                     </div>
                   </div>
                 ))}
@@ -252,12 +245,8 @@ export default function BPLPage() {
             </div>
 
             <div className="rounded-2xl border border-red-900/30 bg-gradient-to-b from-red-950/20 to-black p-8 text-center">
-              <h3 className="text-xl font-bold text-white mb-2 italic">
-                Ready to Build?
-              </h3>
-              <p className="text-sm text-zinc-400 mb-6">
-                Build real systems. Learn by doing.
-              </p>
+              <h3 className="text-xl font-bold text-white mb-2 italic">Ready to Build?</h3>
+              <p className="text-sm text-zinc-400 mb-6">Build real systems. Learn by doing.</p>
               <a
                 href="https://docs.google.com/forms/d/e/1FAIpQLSfFHCMcs8GO4hMZy7QQuKAUty42T0t93Uc0LskS3-tNnw7CDQ/viewform"
                 target="_blank"

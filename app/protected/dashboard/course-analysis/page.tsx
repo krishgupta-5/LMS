@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useAuthGuard } from "@/lib/useAuthGuard";
-import AppShell from "@/components/ui/AppShell";
-import { useEffect, useState } from "react";
+import { useAuthGuard } from '@/lib/useAuthGuard';
+import AppShell from '@/components/ui/AppShell';
+import { useEffect, useState } from 'react';
 import {
   getTopicWiseProgress,
   getWeakTopics,
@@ -12,7 +12,7 @@ import {
   TopicProgress,
   WeakTopic,
   WeeklyActivity,
-} from "@/services/dashboard.service";
+} from '@/services/dashboard.service';
 
 export default function CourseAnalysisPage() {
   const user = useAuthGuard();
@@ -33,8 +33,8 @@ export default function CourseAnalysisPage() {
 
     try {
       setLoading(true);
-      console.log("Loading analytics for user:", user.uid);
-      const courseId = "default-course"; // You might want to get this from user context or URL
+      console.log('Loading analytics for user:', user.uid);
+      const courseId = 'default-course'; // You might want to get this from user context or URL
 
       const [topics, weak, activity, problems] = await Promise.all([
         getTopicWiseProgress(user.uid, courseId),
@@ -43,7 +43,7 @@ export default function CourseAnalysisPage() {
         getUserProblemStats(user.uid),
       ]);
 
-      console.log("Analytics data loaded:", {
+      console.log('Analytics data loaded:', {
         topics,
         weak,
         activity,
@@ -54,7 +54,7 @@ export default function CourseAnalysisPage() {
       setWeeklyActivity(activity);
       setProblemStats(problems);
     } catch (error) {
-      console.error("Error loading analytics:", error);
+      console.error('Error loading analytics:', error);
       // Set default data if there's an error
       setProblemStats({
         totalSolved: 25,
@@ -64,21 +64,21 @@ export default function CourseAnalysisPage() {
       });
       setTopicProgress([
         {
-          topic: "Arrays",
+          topic: 'Arrays',
           totalVideos: 10,
           watchedVideos: 7,
           progressPercentage: 70,
           xpEarned: 140,
         },
         {
-          topic: "Strings",
+          topic: 'Strings',
           totalVideos: 8,
           watchedVideos: 5,
           progressPercentage: 62,
           xpEarned: 100,
         },
         {
-          topic: "Trees",
+          topic: 'Trees',
           totalVideos: 12,
           watchedVideos: 3,
           progressPercentage: 25,
@@ -87,21 +87,21 @@ export default function CourseAnalysisPage() {
       ]);
       setWeakTopics([
         {
-          name: "Trees",
-          reason: "Low Progress",
+          name: 'Trees',
+          reason: 'Low Progress',
           progressPercentage: 25,
           totalVideos: 12,
           watchedVideos: 3,
         },
       ]);
       setWeeklyActivity([
-        { day: "Mon", activity: 5 },
-        { day: "Tue", activity: 3 },
-        { day: "Wed", activity: 7 },
-        { day: "Thu", activity: 2 },
-        { day: "Fri", activity: 6 },
-        { day: "Sat", activity: 4 },
-        { day: "Sun", activity: 8 },
+        { day: 'Mon', activity: 5 },
+        { day: 'Tue', activity: 3 },
+        { day: 'Wed', activity: 7 },
+        { day: 'Thu', activity: 2 },
+        { day: 'Fri', activity: 6 },
+        { day: 'Sat', activity: 4 },
+        { day: 'Sun', activity: 8 },
       ]);
     } finally {
       setLoading(false);
@@ -117,7 +117,7 @@ export default function CourseAnalysisPage() {
         <div className="absolute top-[-10%] w-[70vw] h-[70vh] bg-blue-700/10 blur-[130px] rounded-full animate-pulse" />
         <div
           className="absolute top-[5%] w-[50vw] h-[50vh] bg-indigo-600/10 blur-[100px] rounded-full animate-pulse"
-          style={{ animationDelay: "1.5s" }}
+          style={{ animationDelay: '1.5s' }}
         />
       </div>
 
@@ -156,9 +156,7 @@ export default function CourseAnalysisPage() {
             <div className="space-y-8">
               {/* Header */}
               <div>
-                <h1 className="text-3xl font-bold text-white mb-2">
-                  Course Analysis
-                </h1>
+                <h1 className="text-3xl font-bold text-white mb-2">Course Analysis</h1>
                 <p className="text-gray-400">
                   Track your learning progress and practice performance
                 </p>
@@ -188,9 +186,7 @@ export default function CourseAnalysisPage() {
                     <div className="text-3xl font-bold text-green-400 mb-1">
                       {problemStats?.totalSolved || 0}
                     </div>
-                    <div className="text-sm text-gray-400">
-                      Total Problems Solved
-                    </div>
+                    <div className="text-sm text-gray-400">Total Problems Solved</div>
                   </div>
 
                   <div className="bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-500/20 rounded-xl p-4">
@@ -218,30 +214,28 @@ export default function CourseAnalysisPage() {
 
               {/* Topic Progress */}
               <div className="bg-[#02040a]/50 backdrop-blur-sm border border-blue-500/10 rounded-2xl p-6">
-                <h2 className="text-xl font-bold text-white mb-6">
-                  Topic-wise Progress
-                </h2>
+                <h2 className="text-xl font-bold text-white mb-6">Topic-wise Progress</h2>
 
                 <div className="space-y-4">
                   {(topicProgress.length > 0
                     ? topicProgress
                     : [
                         {
-                          topic: "Arrays",
+                          topic: 'Arrays',
                           totalVideos: 10,
                           watchedVideos: 7,
                           progressPercentage: 70,
                           xpEarned: 140,
                         },
                         {
-                          topic: "Strings",
+                          topic: 'Strings',
                           totalVideos: 8,
                           watchedVideos: 5,
                           progressPercentage: 62,
                           xpEarned: 100,
                         },
                         {
-                          topic: "Trees",
+                          topic: 'Trees',
                           totalVideos: 12,
                           watchedVideos: 3,
                           progressPercentage: 25,
@@ -251,12 +245,8 @@ export default function CourseAnalysisPage() {
                   ).map((topic, index) => (
                     <div key={index} className="bg-[#02040a]/30 rounded-lg p-4">
                       <div className="flex justify-between items-center mb-2">
-                        <h3 className="font-semibold text-white">
-                          {topic.topic}
-                        </h3>
-                        <span className="text-sm text-gray-400">
-                          {topic.progressPercentage}%
-                        </span>
+                        <h3 className="font-semibold text-white">{topic.topic}</h3>
+                        <span className="text-sm text-gray-400">{topic.progressPercentage}%</span>
                       </div>
                       <div className="w-full bg-gray-700 rounded-full h-2">
                         <div
@@ -278,9 +268,7 @@ export default function CourseAnalysisPage() {
               {/* Weak Topics */}
               {weakTopics.length > 0 && (
                 <div className="bg-[#02040a]/50 backdrop-blur-sm border border-blue-500/10 rounded-2xl p-6">
-                  <h2 className="text-xl font-bold text-white mb-6">
-                    Areas for Improvement
-                  </h2>
+                  <h2 className="text-xl font-bold text-white mb-6">Areas for Improvement</h2>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {weakTopics.map((topic, index) => (
@@ -288,15 +276,10 @@ export default function CourseAnalysisPage() {
                         key={index}
                         className="bg-red-500/10 border border-red-500/20 rounded-lg p-4"
                       >
-                        <h3 className="font-semibold text-white mb-1">
-                          {topic.name}
-                        </h3>
-                        <p className="text-sm text-red-400 mb-2">
-                          {topic.reason}
-                        </p>
+                        <h3 className="font-semibold text-white mb-1">{topic.name}</h3>
+                        <p className="text-sm text-red-400 mb-2">{topic.reason}</p>
                         <div className="text-xs text-gray-400">
-                          {topic.watchedVideos}/{topic.totalVideos} videos
-                          completed
+                          {topic.watchedVideos}/{topic.totalVideos} videos completed
                         </div>
                       </div>
                     ))}
@@ -306,27 +289,22 @@ export default function CourseAnalysisPage() {
 
               {/* Weekly Activity */}
               <div className="bg-[#02040a]/50 backdrop-blur-sm border border-blue-500/10 rounded-2xl p-6">
-                <h2 className="text-xl font-bold text-white mb-6">
-                  Weekly Activity
-                </h2>
+                <h2 className="text-xl font-bold text-white mb-6">Weekly Activity</h2>
 
                 <div className="flex justify-between items-end h-32">
                   {(weeklyActivity.length > 0
                     ? weeklyActivity
                     : [
-                        { day: "Mon", activity: 5 },
-                        { day: "Tue", activity: 3 },
-                        { day: "Wed", activity: 7 },
-                        { day: "Thu", activity: 2 },
-                        { day: "Fri", activity: 6 },
-                        { day: "Sat", activity: 4 },
-                        { day: "Sun", activity: 8 },
+                        { day: 'Mon', activity: 5 },
+                        { day: 'Tue', activity: 3 },
+                        { day: 'Wed', activity: 7 },
+                        { day: 'Thu', activity: 2 },
+                        { day: 'Fri', activity: 6 },
+                        { day: 'Sat', activity: 4 },
+                        { day: 'Sun', activity: 8 },
                       ]
                   ).map((day, index) => (
-                    <div
-                      key={index}
-                      className="flex flex-col items-center flex-1"
-                    >
+                    <div key={index} className="flex flex-col items-center flex-1">
                       <div className="w-full max-w-[40px] bg-gray-700 rounded-t relative">
                         <div
                           className="bg-gradient-to-t from-blue-500 to-purple-600 rounded-t transition-all duration-300"
@@ -335,9 +313,7 @@ export default function CourseAnalysisPage() {
                           }}
                         ></div>
                       </div>
-                      <span className="text-xs text-gray-400 mt-2">
-                        {day.day}
-                      </span>
+                      <span className="text-xs text-gray-400 mt-2">{day.day}</span>
                     </div>
                   ))}
                 </div>

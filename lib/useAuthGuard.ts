@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/components/layout/AuthProvider";
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/components/layout/AuthProvider';
 
 export function useAuthGuard() {
   const user = useAuth();
@@ -10,7 +10,7 @@ export function useAuthGuard() {
 
   useEffect(() => {
     if (user === null) {
-      router.replace("/auth/login");
+      router.replace('/auth/login');
     }
   }, [user, router]);
 

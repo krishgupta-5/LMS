@@ -1,5 +1,5 @@
 function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 function shouldRetry(error: unknown) {
@@ -7,12 +7,11 @@ function shouldRetry(error: unknown) {
   const code = anyErr?.code;
 
   // Do NOT retry if it's a permission issue or a "not-found"
-  if (code === "permission-denied" || code === "not-found") return false;
+  if (code === 'permission-denied' || code === 'not-found') return false;
 
-  const message = String(anyErr?.message ?? "").toLowerCase();
-  if (code === 14 || code === "unavailable") return true;
-  if (message.includes("etimedout") || message.includes("deadline"))
-    return true;
+  const message = String(anyErr?.message ?? '').toLowerCase();
+  if (code === 14 || code === 'unavailable') return true;
+  if (message.includes('etimedout') || message.includes('deadline')) return true;
 
   return false;
 }
@@ -25,7 +24,7 @@ export async function withFirestoreRetry<T>(
   }: {
     retries?: number;
     baseDelayMs?: number;
-  } = {},
+  } = {}
 ): Promise<T> {
   let attempt = 0;
 

@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { motion } from "framer-motion";
+import Link from 'next/link';
+import { motion } from 'framer-motion';
 import {
   Github,
   Twitter,
@@ -12,48 +12,48 @@ import {
   Linkedin,
   Instagram,
   GraduationCap,
-} from "lucide-react";
+} from 'lucide-react';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   const featuresLinks = [
-    { name: "Courses", href: "/courses" },
-    { name: "Practice Arena", href: "/practice" },
-    { name: "Community", href: "/community" },
+    { name: 'Courses', href: '/courses' },
+    { name: 'Practice Arena', href: '/practice' },
+    { name: 'Community', href: '/community' },
   ];
 
   const quickLinks = [
-    { name: "Terms & Conditions", href: "/policies/terms" },
-    { name: "Privacy Policy", href: "/policies/privacy" },
-    { name: "Refund Policy", href: "/policies/refund" },
-    { name: "Support", href: "mailto:support@babualms.com", external: true },
+    { name: 'Terms & Conditions', href: '/policies/terms' },
+    { name: 'Privacy Policy', href: '/policies/privacy' },
+    { name: 'Refund Policy', href: '/policies/refund' },
+    { name: 'Support', href: 'mailto:support@babualms.com', external: true },
   ];
 
   const socialLinks = [
     {
-      name: "YouTube",
-      href: "https://www.youtube.com/@CodingwithCTOBhaiya",
+      name: 'YouTube',
+      href: 'https://www.youtube.com/@CodingwithCTOBhaiya',
       icon: <Youtube className="h-5 w-5" />,
     },
     {
-      name: "Discord",
-      href: "https://discord.com/invite/bbJXxFcauK",
+      name: 'Discord',
+      href: 'https://discord.com/invite/bbJXxFcauK',
       icon: <DiscordIcon className="h-5 w-5" />,
     },
     {
-      name: "LinkedIn",
-      href: "https://linkedin.com/in/anuj-kumar-9a188968",
+      name: 'LinkedIn',
+      href: 'https://linkedin.com/in/anuj-kumar-9a188968',
       icon: <Linkedin className="h-5 w-5" />,
     },
     {
-      name: "GitHub",
-      href: "https://github.com/team-codebug",
+      name: 'GitHub',
+      href: 'https://github.com/team-codebug',
       icon: <Github className="h-5 w-5" />,
     },
     {
-      name: "Instagram",
-      href: "https://www.instagram.com/cto_bhaiya_",
+      name: 'Instagram',
+      href: 'https://www.instagram.com/cto_bhaiya_',
       icon: <Instagram className="h-5 w-5" />,
     },
   ];
@@ -78,7 +78,7 @@ export default function Footer() {
                   transition={{
                     duration: 3,
                     repeat: Infinity,
-                    repeatType: "loop",
+                    repeatType: 'loop',
                   }}
                 />
               </div>
@@ -88,12 +88,12 @@ export default function Footer() {
             </Link>
 
             <p className="text-gray-500 max-w-sm leading-relaxed text-sm font-medium">
-              We are an open-source community dedicated to helping students and
-              professionals master full-stack development without the fluff.
+              We are an open-source community dedicated to helping students and professionals master
+              full-stack development without the fluff.
             </p>
 
             <div className="flex items-center gap-3 pt-4">
-              {socialLinks.map((link) => (
+              {socialLinks.map(link => (
                 <motion.a
                   key={link.name}
                   href={link.href}
@@ -119,7 +119,7 @@ export default function Footer() {
               Platform
             </h3>
             <ul className="space-y-3">
-              {featuresLinks.map((link) => (
+              {featuresLinks.map(link => (
                 <li key={link.name}>
                   <Link
                     href={link.href}
@@ -138,7 +138,7 @@ export default function Footer() {
               Legal & Support
             </h3>
             <ul className="space-y-3">
-              {quickLinks.map((link) => (
+              {quickLinks.map(link => (
                 <li key={link.name}>
                   {link.external ? (
                     <a
@@ -175,7 +175,7 @@ export default function Footer() {
             <span>Made with</span>
             <Heart className="h-3.5 w-3.5 mx-1.5 text-red-500 fill-current animate-pulse" />
             <span>
-              by{" "}
+              by{' '}
               <a
                 href="https://github.com/team-codebug"
                 target="_blank"

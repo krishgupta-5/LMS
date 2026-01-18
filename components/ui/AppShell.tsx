@@ -1,5 +1,5 @@
-import React from "react";
-import { ToastProvider, ToastContainer } from "./Toast";
+import React from 'react';
+import { ToastProvider, ToastContainer } from './Toast';
 
 type AppShellProps = {
   children: React.ReactNode;

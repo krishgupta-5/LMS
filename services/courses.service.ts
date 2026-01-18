@@ -6,9 +6,9 @@ import {
   query,
   where,
   DocumentSnapshot,
-} from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { withFirestoreRetry } from "@/lib/firestoreRetry";
+} from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { withFirestoreRetry } from '@/lib/firestoreRetry';
 
 export type Course = {
   id: string;
@@ -29,29 +29,25 @@ const sanitizeData = (doc: DocumentSnapshot) => {
     id: doc.id,
     ...data,
     // Convert Timestamps to ISO Strings
-    createdAt: data.createdAt?.toDate
-      ? data.createdAt.toDate().toISOString()
-      : null,
-    updatedAt: data.updatedAt?.toDate
-      ? data.updatedAt.toDate().toISOString()
-      : null,
+    createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : null,
+    updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate().toISOString() : null,
   };
 };
 
 export async function listPublishedCourses(): Promise<Course[]> {
-  const ref = collection(db, "courses");
-  const q = query(ref, where("isPublished", "==", true));
+  const ref = collection(db, 'courses');
+  const q = query(ref, where('isPublished', '==', true));
   const snap = await withFirestoreRetry(() => getDocs(q));
 
   // ✅ Applied sanitization
   const courses = snap.docs.map(sanitizeData) as Course[];
 
-  courses.sort((a, b) => (a.title ?? "").localeCompare(b.title ?? ""));
+  courses.sort((a, b) => (a.title ?? '').localeCompare(b.title ?? ''));
   return courses;
 }
 
 export async function getCourseById(courseId: string): Promise<Course | null> {
-  const ref = doc(db, "courses", courseId);
+  const ref = doc(db, 'courses', courseId);
   const snap = await withFirestoreRetry(() => getDoc(ref));
 
   if (!snap.exists()) return null;

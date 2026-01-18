@@ -1,33 +1,23 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import YouTube, { YouTubeEvent } from "react-youtube";
-import {
-  X,
-  ThumbsUp,
-  MessageCircle,
-  ArrowRight,
-  Play,
-  CheckCircle,
-} from "lucide-react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { useState, useEffect } from 'react';
+import YouTube, { YouTubeEvent } from 'react-youtube';
+import { X, ThumbsUp, MessageCircle, ArrowRight, Play, CheckCircle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 // ✅ FIXED: Import from the correct 'courseProgress' service for Dashboard compatibility
 import {
   getCourseProgress,
   markLessonCompleted,
   updateCourseEnrollment,
-} from "@/services/courseProgress.service";
+} from '@/services/courseProgress.service';
 
 // Keep these from the old service for XP and History
-import {
-  addMarkedVideoXP,
-  updateLastAccessedLesson,
-} from "@/services/progress.service";
+import { addMarkedVideoXP, updateLastAccessedLesson } from '@/services/progress.service';
 
-import { useAuthGuard } from "@/lib/useAuthGuard";
-import LessonActions from "@/components/course/LessonActions";
+import { useAuthGuard } from '@/lib/useAuthGuard';
+import LessonActions from '@/components/course/LessonActions';
 
 type LessonPlayerWrapperProps = {
   courseId: string;
@@ -48,9 +38,7 @@ export default function LessonPlayerWrapper({
   const user = useAuthGuard();
 
   // Sidebar State
-  const [openModuleId, setOpenModuleId] = useState<string | null>(
-    lesson.moduleId,
-  );
+  const [openModuleId, setOpenModuleId] = useState<string | null>(lesson.moduleId);
 
   // Track Completed Lessons locally
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([]);
@@ -66,7 +54,7 @@ export default function LessonPlayerWrapper({
       updateCourseEnrollment(user.uid, courseId);
 
       // ✅ 2. Fetch progress from the CORRECT service
-      getCourseProgress(user.uid, courseId).then((data) => {
+      getCourseProgress(user.uid, courseId).then(data => {
         if (data?.completedLessons) {
           setCompletedLessonIds(data.completedLessons);
         }
@@ -75,11 +63,11 @@ export default function LessonPlayerWrapper({
   }, [user, courseId]);
 
   // Group Lessons
-  const lessonsByModule = modules.map((mod) => ({
+  const lessonsByModule = modules.map(mod => ({
     ...mod,
-    lessons: sortedLessons.filter((l) => l.moduleId === mod.id),
+    lessons: sortedLessons.filter(l => l.moduleId === mod.id),
   }));
-  const orphanLessons = sortedLessons.filter((l) => !l.moduleId);
+  const orphanLessons = sortedLessons.filter(l => !l.moduleId);
 
   // --- HANDLERS ---
 
@@ -88,7 +76,7 @@ export default function LessonPlayerWrapper({
       try {
         await updateLastAccessedLesson(user.uid, courseId, lesson.id);
       } catch (err) {
-        console.error("Failed to update last accessed lesson", err);
+        console.error('Failed to update last accessed lesson', err);
       }
     }
   };
@@ -115,12 +103,12 @@ export default function LessonPlayerWrapper({
 
       // 3. Update Local State
       if (!completedLessonIds.includes(lesson.id)) {
-        setCompletedLessonIds((prev) => [...prev, lesson.id]);
+        setCompletedLessonIds(prev => [...prev, lesson.id]);
       }
       setIsVideoCompleted(true);
-      console.log("Lesson marked as complete in Course Progress DB");
+      console.log('Lesson marked as complete in Course Progress DB');
     } catch (err) {
-      console.error("Failed to mark lesson complete:", err);
+      console.error('Failed to mark lesson complete:', err);
     } finally {
       setLoading(false);
     }
@@ -138,7 +126,7 @@ export default function LessonPlayerWrapper({
 
     if (url) {
       try {
-        window.open(url, "_blank", "noopener,noreferrer");
+        window.open(url, '_blank', 'noopener,noreferrer');
       } catch (error) {
         window.location.href = url;
       }
@@ -148,9 +136,9 @@ export default function LessonPlayerWrapper({
   const getVideoId = (url: string) => {
     try {
       const u = new URL(url);
-      if (u.hostname.includes("youtu.be")) return u.pathname.slice(1);
-      if (u.pathname.includes("embed")) return u.pathname.split("/").pop();
-      return u.searchParams.get("v");
+      if (u.hostname.includes('youtu.be')) return u.pathname.slice(1);
+      if (u.pathname.includes('embed')) return u.pathname.split('/').pop();
+      return u.searchParams.get('v');
     } catch (e) {
       return null;
     }
@@ -167,7 +155,7 @@ export default function LessonPlayerWrapper({
           </div>
 
           <div className="divide-y divide-white/5 max-h-[calc(100vh-200px)] overflow-y-auto">
-            {lessonsByModule.map((mod) => {
+            {lessonsByModule.map(mod => {
               const isOpen = openModuleId === mod.id;
               const isActiveModule = mod.id === lesson.moduleId;
 
@@ -175,22 +163,22 @@ export default function LessonPlayerWrapper({
                 <div key={mod.id} className="group">
                   <button
                     onClick={() => setOpenModuleId(isOpen ? null : mod.id)}
-                    className={`w-full flex items-center justify-between p-4 text-left transition-colors ${isActiveModule ? "bg-blue-500/5" : "hover:bg-white/5"}`}
+                    className={`w-full flex items-center justify-between p-4 text-left transition-colors ${isActiveModule ? 'bg-blue-500/5' : 'hover:bg-white/5'}`}
                   >
                     <span
-                      className={`text-sm font-bold ${isActiveModule ? "text-blue-400" : "text-gray-300"}`}
+                      className={`text-sm font-bold ${isActiveModule ? 'text-blue-400' : 'text-gray-300'}`}
                     >
                       {mod.title}
                     </span>
                     <span
-                      className={`text-gray-500 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+                      className={`text-gray-500 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
                     >
                       ▼
                     </span>
                   </button>
 
                   <div
-                    className={`overflow-hidden transition-all duration-300 ease-in-out ${isOpen ? "max-h-[1000px] opacity-100" : "max-h-0 opacity-0"}`}
+                    className={`overflow-hidden transition-all duration-300 ease-in-out ${isOpen ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'}`}
                   >
                     <div className="bg-[#050505] py-2">
                       {mod.lessons.map((l: any) => {
@@ -203,8 +191,8 @@ export default function LessonPlayerWrapper({
                             href={`/courses/${courseId}/lessons/${l.id}`}
                             className={`flex items-center gap-3 px-4 py-2.5 text-xs transition-all border-l-2 ${
                               isCurrent
-                                ? "border-blue-500 bg-blue-500/10 text-white"
-                                : "border-transparent text-gray-500 hover:text-gray-300 hover:bg-white/5"
+                                ? 'border-blue-500 bg-blue-500/10 text-white'
+                                : 'border-transparent text-gray-500 hover:text-gray-300 hover:bg-white/5'
                             }`}
                           >
                             {isCompleted ? (
@@ -213,12 +201,12 @@ export default function LessonPlayerWrapper({
                               </span>
                             ) : (
                               <span
-                                className={`h-1.5 w-1.5 rounded-full shrink-0 ${isCurrent ? "bg-blue-400 animate-pulse" : "bg-gray-700"}`}
+                                className={`h-1.5 w-1.5 rounded-full shrink-0 ${isCurrent ? 'bg-blue-400 animate-pulse' : 'bg-gray-700'}`}
                               />
                             )}
 
                             <span
-                              className={`truncate ${isCompleted ? "text-gray-400 line-through decoration-white/20" : ""}`}
+                              className={`truncate ${isCompleted ? 'text-gray-400 line-through decoration-white/20' : ''}`}
                             >
                               {l.title}
                             </span>
@@ -237,22 +225,16 @@ export default function LessonPlayerWrapper({
                 <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">
                   Other Lessons
                 </div>
-                {orphanLessons.map((l) => {
+                {orphanLessons.map(l => {
                   const isCompleted = completedLessonIds.includes(l.id);
                   return (
                     <Link
                       key={l.id}
                       href={`/courses/${courseId}/lessons/${l.id}`}
-                      className={`flex items-center gap-2 py-2 text-xs ${l.id === lesson.id ? "text-blue-400 font-bold" : "text-gray-400"}`}
+                      className={`flex items-center gap-2 py-2 text-xs ${l.id === lesson.id ? 'text-blue-400 font-bold' : 'text-gray-400'}`}
                     >
-                      {isCompleted && (
-                        <span className="text-green-500 text-[10px]">✓</span>
-                      )}
-                      <span
-                        className={
-                          isCompleted ? "line-through decoration-white/20" : ""
-                        }
-                      >
+                      {isCompleted && <span className="text-green-500 text-[10px]">✓</span>}
+                      <span className={isCompleted ? 'line-through decoration-white/20' : ''}>
                         {l.title}
                       </span>
                     </Link>
@@ -276,8 +258,8 @@ export default function LessonPlayerWrapper({
                 className="h-full w-full"
                 iframeClassName="h-full w-full"
                 opts={{
-                  width: "100%",
-                  height: "100%",
+                  width: '100%',
+                  height: '100%',
                   playerVars: {
                     autoplay: 0,
                     modestbranding: 1,
@@ -310,14 +292,10 @@ export default function LessonPlayerWrapper({
                   </div>
 
                   {/* Text */}
-                  <h3 className="text-2xl font-bold text-white mb-2">
-                    Lesson Completed!
-                  </h3>
+                  <h3 className="text-2xl font-bold text-white mb-2">Lesson Completed!</h3>
                   <p className="text-zinc-400 mb-8 text-sm leading-relaxed">
-                    If this video helped you, please support the channel by
-                    dropping a{" "}
-                    <span className="text-white font-bold">Like & Comment</span>{" "}
-                    on YouTube.
+                    If this video helped you, please support the channel by dropping a{' '}
+                    <span className="text-white font-bold">Like & Comment</span> on YouTube.
                   </p>
 
                   {/* Actions */}
@@ -373,8 +351,8 @@ export default function LessonPlayerWrapper({
                 disabled={loading || completedLessonIds.includes(lesson.id)}
                 className={`flex items-center gap-2 px-6 py-3 rounded-lg font-bold text-sm uppercase tracking-wider transition-all ${
                   completedLessonIds.includes(lesson.id)
-                    ? "bg-green-500/10 text-green-500 border border-green-500/20 cursor-default"
-                    : "bg-red-600 text-white hover:bg-red-700 shadow-lg shadow-red-900/20"
+                    ? 'bg-green-500/10 text-green-500 border border-green-500/20 cursor-default'
+                    : 'bg-red-600 text-white hover:bg-red-700 shadow-lg shadow-red-900/20'
                 }`}
               >
                 {loading ? (
@@ -391,9 +369,7 @@ export default function LessonPlayerWrapper({
               </button>
             </div>
           </div>
-          <p className="text-sm text-gray-400 leading-relaxed max-w-4xl">
-            {lesson.description}
-          </p>
+          <p className="text-sm text-gray-400 leading-relaxed max-w-4xl">{lesson.description}</p>
         </div>
 
         {/* Resources (Same as before) */}
@@ -401,12 +377,7 @@ export default function LessonPlayerWrapper({
           <div className="group rounded-xl border border-white/10 bg-[#0A0A0A] p-5 hover:border-purple-500/30 hover:bg-purple-500/[0.02] transition-all h-full">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/10 text-purple-500">
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -430,9 +401,7 @@ export default function LessonPlayerWrapper({
                     <span className="text-xs font-medium text-gray-300 group-hover/item:text-white truncate flex-1">
                       {note.title}
                     </span>
-                    <span className="text-[10px] text-gray-600 group-hover/item:text-white">
-                      ↗
-                    </span>
+                    <span className="text-[10px] text-gray-600 group-hover/item:text-white">↗</span>
                   </a>
                 ))}
               </div>
@@ -446,12 +415,7 @@ export default function LessonPlayerWrapper({
           <div className="group rounded-xl border border-white/10 bg-[#0A0A0A] p-5 hover:border-green-500/30 hover:bg-green-500/[0.02] transition-all h-full">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-500/10 text-green-500">
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -460,9 +424,7 @@ export default function LessonPlayerWrapper({
                   />
                 </svg>
               </div>
-              <h3 className="font-bold text-white text-sm">
-                Practice Problems
-              </h3>
+              <h3 className="font-bold text-white text-sm">Practice Problems</h3>
             </div>
 
             {lesson.questions && lesson.questions.length > 0 ? (
@@ -484,11 +446,11 @@ export default function LessonPlayerWrapper({
                     </div>
                     <span
                       className={`shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border ${
-                        q.difficulty === "Easy"
-                          ? "bg-green-500/10 text-green-500 border-green-500/20"
-                          : q.difficulty === "Medium"
-                            ? "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"
-                            : "bg-red-500/10 text-red-500 border-red-500/20"
+                        q.difficulty === 'Easy'
+                          ? 'bg-green-500/10 text-green-500 border-green-500/20'
+                          : q.difficulty === 'Medium'
+                            ? 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20'
+                            : 'bg-red-500/10 text-red-500 border-red-500/20'
                       }`}
                     >
                       {q.difficulty}
@@ -498,9 +460,7 @@ export default function LessonPlayerWrapper({
               </div>
             ) : (
               <div className="py-4 text-center border border-dashed border-white/10 rounded-lg">
-                <p className="text-xs text-gray-500 italic">
-                  No problems assigned.
-                </p>
+                <p className="text-xs text-gray-500 italic">No problems assigned.</p>
               </div>
             )}
           </div>

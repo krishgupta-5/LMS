@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import Button from "@/components/ui/Button";
-import { useAuth } from "@/components/layout/AuthProvider";
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import Button from '@/components/ui/Button';
+import { useAuth } from '@/components/layout/AuthProvider';
 import {
   markLessonCompleted,
   getCourseProgress,
   addMarkedVideoXP,
-} from "@/services/progress.service";
+} from '@/services/progress.service';
 
 export default function LessonActions({
   courseId,
@@ -39,7 +39,7 @@ export default function LessonActions({
 
   async function handleMarkComplete() {
     if (!user) {
-      router.push("/auth/login");
+      router.push('/auth/login');
       return;
     }
 
@@ -68,8 +68,7 @@ export default function LessonActions({
   if (user === undefined) return null;
 
   // STRICT SIZING: h-10 (40px) and fixed width on desktop (w-40 / 160px)
-  const commonClasses =
-    "h-10 w-full sm:w-40 flex items-center justify-center transition-all";
+  const commonClasses = 'h-10 w-full sm:w-40 flex items-center justify-center transition-all';
 
   return (
     <div className="flex flex-col gap-3 w-full sm:w-auto sm:flex-row sm:items-center">
@@ -88,12 +87,7 @@ export default function LessonActions({
           <div
             className={`${commonClasses} gap-2 rounded-md border border-green-500/20 bg-green-500/10 px-4 text-sm font-semibold text-green-500 animate-in fade-in zoom-in duration-300 select-none`}
           >
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -135,7 +129,7 @@ export default function LessonActions({
                 Saving...
               </span>
             ) : (
-              "Mark Complete"
+              'Mark Complete'
             )}
           </Button>
         )}
@@ -152,7 +146,7 @@ export default function LessonActions({
           }
         }}
       >
-        {nextLessonId ? "Next Lesson →" : "Back to Course"}
+        {nextLessonId ? 'Next Lesson →' : 'Back to Course'}
       </Button>
     </div>
   );

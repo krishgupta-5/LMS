@@ -15,8 +15,8 @@ import {
   getDoc,
   setDoc,
   arrayUnion,
-} from "firebase/firestore";
-import { db } from "@/lib/firebase";
+} from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 // --- Types ---
 export interface User {
@@ -28,7 +28,7 @@ export interface User {
   createdAt?: string;
   lastLoginAt?: string;
   isActive: boolean;
-  role: "user" | "admin" | "moderator";
+  role: 'user' | 'admin' | 'moderator';
   banned: boolean;
   banReason?: string;
   xp: number;
@@ -51,12 +51,8 @@ const sanitizeUserData = (doc: DocumentSnapshot) => {
   return {
     uid: doc.id,
     ...data,
-    createdAt: data.createdAt?.toDate
-      ? data.createdAt.toDate().toISOString()
-      : null,
-    lastLoginAt: data.lastLoginAt?.toDate
-      ? data.lastLoginAt.toDate().toISOString()
-      : null,
+    createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : null,
+    lastLoginAt: data.lastLoginAt?.toDate ? data.lastLoginAt.toDate().toISOString() : null,
   };
 };
 
@@ -66,14 +62,11 @@ const sanitizeUserData = (doc: DocumentSnapshot) => {
 export async function getAllUsers(): Promise<User[]> {
   try {
     // Get user stats
-    const statsQuery = query(
-      collection(db, "user_stats"),
-      orderBy("xp", "desc"),
-    );
+    const statsQuery = query(collection(db, 'user_stats'), orderBy('xp', 'desc'));
     const statsSnap = await getDocs(statsQuery);
     const statsMap = new Map();
 
-    statsSnap.forEach((doc) => {
+    statsSnap.forEach(doc => {
       statsMap.set(doc.id, doc.data());
     });
 
@@ -81,24 +74,20 @@ export async function getAllUsers(): Promise<User[]> {
     // Since we're using Firebase Auth, we'll get user data from user_stats and any additional profiles
     const users: User[] = [];
 
-    statsSnap.forEach((doc) => {
+    statsSnap.forEach(doc => {
       const stats = doc.data();
       const user: User = {
         uid: doc.id,
-        email: stats.email || "unknown@example.com",
-        displayName: stats.displayName || "Anonymous User",
-        photoURL: stats.photoURL || "",
+        email: stats.email || 'unknown@example.com',
+        displayName: stats.displayName || 'Anonymous User',
+        photoURL: stats.photoURL || '',
         emailVerified: stats.emailVerified || false,
-        createdAt: stats.createdAt?.toDate
-          ? stats.createdAt.toDate().toISOString()
-          : null,
-        lastLoginAt: stats.lastActive?.toDate
-          ? stats.lastActive.toDate().toISOString()
-          : null,
+        createdAt: stats.createdAt?.toDate ? stats.createdAt.toDate().toISOString() : null,
+        lastLoginAt: stats.lastActive?.toDate ? stats.lastActive.toDate().toISOString() : null,
         isActive: true,
-        role: stats.role || "user",
+        role: stats.role || 'user',
         banned: stats.banned || false,
-        banReason: stats.banReason || "",
+        banReason: stats.banReason || '',
         xp: stats.xp || 0, // Use common XP
         streak: stats.streak || 0,
         completedLessonsCount: 0,
@@ -109,7 +98,7 @@ export async function getAllUsers(): Promise<User[]> {
 
     return users;
   } catch (error) {
-    console.error("Error fetching all users:", error);
+    console.error('Error fetching all users:', error);
     throw error;
   }
 }
@@ -117,7 +106,7 @@ export async function getAllUsers(): Promise<User[]> {
 // Get user by ID with full details
 export async function getUserById(userId: string): Promise<User | null> {
   try {
-    const userStatsRef = doc(db, "user_stats", userId);
+    const userStatsRef = doc(db, 'user_stats', userId);
     const userStatsSnap = await getDoc(userStatsRef);
 
     if (!userStatsSnap.exists()) {
@@ -127,13 +116,13 @@ export async function getUserById(userId: string): Promise<User | null> {
     const stats = userStatsSnap.data();
 
     // Get enrolled courses
-    const progressQuery = query(collection(db, "users", userId, "progress"));
+    const progressQuery = query(collection(db, 'users', userId, 'progress'));
     const progressSnap = await getDocs(progressQuery);
-    const enrolledCourses = progressSnap.docs.map((doc) => doc.id);
+    const enrolledCourses = progressSnap.docs.map(doc => doc.id);
 
     // Get completed lessons count
     let completedLessonsCount = 0;
-    progressSnap.forEach((doc) => {
+    progressSnap.forEach(doc => {
       const data = doc.data();
       if (data.completedLessons && Array.isArray(data.completedLessons)) {
         completedLessonsCount += data.completedLessons.length;
@@ -142,20 +131,16 @@ export async function getUserById(userId: string): Promise<User | null> {
 
     const user: User = {
       uid: userId,
-      email: stats.email || "unknown@example.com",
-      displayName: stats.displayName || "Anonymous User",
-      photoURL: stats.photoURL || "",
+      email: stats.email || 'unknown@example.com',
+      displayName: stats.displayName || 'Anonymous User',
+      photoURL: stats.photoURL || '',
       emailVerified: stats.emailVerified || false,
-      createdAt: stats.createdAt?.toDate
-        ? stats.createdAt.toDate().toISOString()
-        : null,
-      lastLoginAt: stats.lastActive?.toDate
-        ? stats.lastActive.toDate().toISOString()
-        : null,
+      createdAt: stats.createdAt?.toDate ? stats.createdAt.toDate().toISOString() : null,
+      lastLoginAt: stats.lastActive?.toDate ? stats.lastActive.toDate().toISOString() : null,
       isActive: true,
-      role: stats.role || "user",
+      role: stats.role || 'user',
       banned: stats.banned || false,
-      banReason: stats.banReason || "",
+      banReason: stats.banReason || '',
       xp: stats.xp || 0, // Use common XP
       streak: stats.streak || 0,
       completedLessonsCount,
@@ -164,7 +149,7 @@ export async function getUserById(userId: string): Promise<User | null> {
 
     return user;
   } catch (error) {
-    console.error("Error fetching user by ID:", error);
+    console.error('Error fetching user by ID:', error);
     throw error;
   }
 }
@@ -172,50 +157,47 @@ export async function getUserById(userId: string): Promise<User | null> {
 // Update user role
 export async function updateUserRole(
   userId: string,
-  role: "user" | "admin" | "moderator",
+  role: 'user' | 'admin' | 'moderator'
 ): Promise<void> {
   try {
-    const userStatsRef = doc(db, "user_stats", userId);
+    const userStatsRef = doc(db, 'user_stats', userId);
     await updateDoc(userStatsRef, {
       role,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
-    console.error("Error updating user role:", error);
+    console.error('Error updating user role:', error);
     throw error;
   }
 }
 
 // Ban/Unban user
-export async function banUser(
-  userId: string,
-  banReason?: string,
-): Promise<void> {
+export async function banUser(userId: string, banReason?: string): Promise<void> {
   try {
-    const userStatsRef = doc(db, "user_stats", userId);
+    const userStatsRef = doc(db, 'user_stats', userId);
     await updateDoc(userStatsRef, {
       banned: true,
-      banReason: banReason || "Violation of community guidelines",
+      banReason: banReason || 'Violation of community guidelines',
       bannedAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
-    console.error("Error banning user:", error);
+    console.error('Error banning user:', error);
     throw error;
   }
 }
 
 export async function unbanUser(userId: string): Promise<void> {
   try {
-    const userStatsRef = doc(db, "user_stats", userId);
+    const userStatsRef = doc(db, 'user_stats', userId);
     await updateDoc(userStatsRef, {
       banned: false,
-      banReason: "",
+      banReason: '',
       bannedAt: null,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
-    console.error("Error unbanning user:", error);
+    console.error('Error unbanning user:', error);
     throw error;
   }
 }
@@ -223,9 +205,9 @@ export async function unbanUser(userId: string): Promise<void> {
 // Delete user (admin only - use with caution)
 export async function deleteUser(userId: string): Promise<void> {
   if (
-    typeof window !== "undefined" &&
+    typeof window !== 'undefined' &&
     !confirm(
-      "⚠️ DANGER: This will permanently delete all user data including progress, stats, and activity logs. This action cannot be undone. Continue?",
+      '⚠️ DANGER: This will permanently delete all user data including progress, stats, and activity logs. This action cannot be undone. Continue?'
     )
   ) {
     return;
@@ -233,38 +215,30 @@ export async function deleteUser(userId: string): Promise<void> {
 
   try {
     // Delete user stats
-    const userStatsRef = doc(db, "user_stats", userId);
+    const userStatsRef = doc(db, 'user_stats', userId);
     await deleteDoc(userStatsRef);
 
     // Delete user progress
-    const progressQuery = query(collection(db, "users", userId, "progress"));
+    const progressQuery = query(collection(db, 'users', userId, 'progress'));
     const progressSnap = await getDocs(progressQuery);
-    const deletePromises = progressSnap.docs.map((doc) => deleteDoc(doc.ref));
+    const deletePromises = progressSnap.docs.map(doc => deleteDoc(doc.ref));
     await Promise.all(deletePromises);
 
     // Delete user activity logs
-    const activityQuery = query(
-      collection(db, "users", userId, "activity_log"),
-    );
+    const activityQuery = query(collection(db, 'users', userId, 'activity_log'));
     const activitySnap = await getDocs(activityQuery);
-    const activityDeletePromises = activitySnap.docs.map((doc) =>
-      deleteDoc(doc.ref),
-    );
+    const activityDeletePromises = activitySnap.docs.map(doc => deleteDoc(doc.ref));
     await Promise.all(activityDeletePromises);
 
     // Delete solved problems
-    const solvedQuery = query(
-      collection(db, "users", userId, "solved_problems"),
-    );
+    const solvedQuery = query(collection(db, 'users', userId, 'solved_problems'));
     const solvedSnap = await getDocs(solvedQuery);
-    const solvedDeletePromises = solvedSnap.docs.map((doc) =>
-      deleteDoc(doc.ref),
-    );
+    const solvedDeletePromises = solvedSnap.docs.map(doc => deleteDoc(doc.ref));
     await Promise.all(solvedDeletePromises);
 
     console.log(`User ${userId} and all associated data deleted successfully`);
   } catch (error) {
-    console.error("Error deleting user:", error);
+    console.error('Error deleting user:', error);
     throw error;
   }
 }
@@ -273,15 +247,15 @@ export async function deleteUser(userId: string): Promise<void> {
 export async function giveUserXP(
   userId: string,
   amount: number,
-  reason: string = "Admin bonus",
+  reason: string = 'Admin bonus'
 ): Promise<void> {
   try {
     if (amount <= 0) {
-      throw new Error("XP amount must be positive");
+      throw new Error('XP amount must be positive');
     }
 
     // Get current XP first
-    const userStatsRef = doc(db, "user_stats", userId);
+    const userStatsRef = doc(db, 'user_stats', userId);
     const userStatsSnap = await getDoc(userStatsRef);
 
     let currentXP = 0;
@@ -301,31 +275,31 @@ export async function giveUserXP(
         lastActive: serverTimestamp(),
         updatedAt: serverTimestamp(),
       },
-      { merge: true },
+      { merge: true }
     );
 
     // Log the XP grant
-    const dateKey = new Date().toISOString().split("T")[0];
-    const activityRef = doc(db, "users", userId, "activity_log", dateKey);
+    const dateKey = new Date().toISOString().split('T')[0];
+    const activityRef = doc(db, 'users', userId, 'activity_log', dateKey);
 
     await setDoc(
       activityRef,
       {
         count: increment(1),
         events: arrayUnion({
-          type: "admin_bonus",
+          type: 'admin_bonus',
           title: `${reason} (+${amount} XP)`,
           amount: amount,
           time: new Date().toISOString(),
         }),
         timestamp: serverTimestamp(),
       },
-      { merge: true },
+      { merge: true }
     );
 
     console.log(`Added ${amount} XP to user ${userId}. New total: ${newXP} XP`);
   } catch (error) {
-    console.error("Error giving user XP:", error);
+    console.error('Error giving user XP:', error);
     throw error;
   }
 }
@@ -333,19 +307,19 @@ export async function giveUserXP(
 export async function removeUserXP(
   userId: string,
   amount: number,
-  reason: string = "Admin penalty",
+  reason: string = 'Admin penalty'
 ): Promise<void> {
   try {
     if (amount <= 0) {
-      throw new Error("XP amount must be positive");
+      throw new Error('XP amount must be positive');
     }
 
     // Get current XP first
-    const userStatsRef = doc(db, "user_stats", userId);
+    const userStatsRef = doc(db, 'user_stats', userId);
     const userStatsSnap = await getDoc(userStatsRef);
 
     if (!userStatsSnap.exists()) {
-      throw new Error("User not found");
+      throw new Error('User not found');
     }
 
     const currentXP = userStatsSnap.data().xp || 0;
@@ -359,29 +333,27 @@ export async function removeUserXP(
     });
 
     // Log the XP removal
-    const dateKey = new Date().toISOString().split("T")[0];
-    const activityRef = doc(db, "users", userId, "activity_log", dateKey);
+    const dateKey = new Date().toISOString().split('T')[0];
+    const activityRef = doc(db, 'users', userId, 'activity_log', dateKey);
 
     await setDoc(
       activityRef,
       {
         count: increment(1),
         events: arrayUnion({
-          type: "admin_penalty",
+          type: 'admin_penalty',
           title: `${reason} (-${amount} XP)`,
           amount: -amount,
           time: new Date().toISOString(),
         }),
         timestamp: serverTimestamp(),
       },
-      { merge: true },
+      { merge: true }
     );
 
-    console.log(
-      `Removed ${amount} XP from user ${userId}. New total: ${newXP} XP`,
-    );
+    console.log(`Removed ${amount} XP from user ${userId}. New total: ${newXP} XP`);
   } catch (error) {
-    console.error("Error removing user XP:", error);
+    console.error('Error removing user XP:', error);
     throw error;
   }
 }
@@ -389,7 +361,7 @@ export async function removeUserXP(
 // Get user XP directly without recalculation (for dashboard display)
 export async function getUserXPDirect(userId: string): Promise<number> {
   try {
-    const userStatsRef = doc(db, "user_stats", userId);
+    const userStatsRef = doc(db, 'user_stats', userId);
     const userStatsSnap = await getDoc(userStatsRef);
 
     if (!userStatsSnap.exists()) {
@@ -414,7 +386,7 @@ export async function getUserXPDirect(userId: string): Promise<number> {
 
     return storedXP;
   } catch (error) {
-    console.error("Error fetching user XP directly:", error);
+    console.error('Error fetching user XP directly:', error);
     return 0;
   }
 }
@@ -425,10 +397,10 @@ async function calculateUserXPFromActivities(userId: string): Promise<number> {
     let totalXP = 0;
 
     // Get completed lessons XP
-    const progressQuery = query(collection(db, "users", userId, "progress"));
+    const progressQuery = query(collection(db, 'users', userId, 'progress'));
     const progressSnap = await getDocs(progressQuery);
 
-    progressSnap.forEach((doc) => {
+    progressSnap.forEach(doc => {
       const data = doc.data();
       if (data.completedLessons && Array.isArray(data.completedLessons)) {
         totalXP += data.completedLessons.length * 20; // 20 XP per lesson
@@ -436,34 +408,30 @@ async function calculateUserXPFromActivities(userId: string): Promise<number> {
     });
 
     // Get solved problems XP
-    const solvedQuery = query(
-      collection(db, "users", userId, "solved_problems"),
-    );
+    const solvedQuery = query(collection(db, 'users', userId, 'solved_problems'));
     const solvedSnap = await getDocs(solvedQuery);
     totalXP += solvedSnap.size * 10; // 10 XP per problem
 
     // Get activity log for additional XP (video watching, etc.)
-    const activityQuery = query(
-      collection(db, "users", userId, "activity_log"),
-    );
+    const activityQuery = query(collection(db, 'users', userId, 'activity_log'));
     const activitySnap = await getDocs(activityQuery);
 
-    activitySnap.forEach((doc) => {
+    activitySnap.forEach(doc => {
       const data = doc.data();
       if (data.events && Array.isArray(data.events)) {
         data.events.forEach((event: any) => {
           switch (event.type) {
-            case "video":
-            case "marked_video":
+            case 'video':
+            case 'marked_video':
               totalXP += 20; // 20 XP per video activity
               break;
-            case "hackathon":
+            case 'hackathon':
               // Hackathon XP varies by rank
-              if (event.title?.includes("Rank 1")) totalXP += 500;
-              else if (event.title?.includes("Rank 2")) totalXP += 200;
-              else if (event.title?.includes("Rank 3")) totalXP += 100;
+              if (event.title?.includes('Rank 1')) totalXP += 500;
+              else if (event.title?.includes('Rank 2')) totalXP += 200;
+              else if (event.title?.includes('Rank 3')) totalXP += 100;
               break;
-            case "cohort":
+            case 'cohort':
               totalXP += 100; // 100 XP per cohort completion
               break;
           }
@@ -474,7 +442,7 @@ async function calculateUserXPFromActivities(userId: string): Promise<number> {
     console.log(`Calculated XP for user ${userId}: ${totalXP}`);
     return totalXP;
   } catch (error) {
-    console.error("Error calculating user XP from activities:", error);
+    console.error('Error calculating user XP from activities:', error);
     return 0;
   }
 }
@@ -491,8 +459,8 @@ export async function getUserStatistics(): Promise<{
     const users = await getAllUsers();
 
     const totalUsers = users.length;
-    const activeUsers = users.filter((user) => !user.banned).length;
-    const bannedUsers = users.filter((user) => user.banned).length;
+    const activeUsers = users.filter(user => !user.banned).length;
+    const bannedUsers = users.filter(user => user.banned).length;
     const totalXP = users.reduce((sum, user) => sum + user.xp, 0);
     const averageXP = totalUsers > 0 ? Math.round(totalXP / totalUsers) : 0;
 
@@ -504,7 +472,7 @@ export async function getUserStatistics(): Promise<{
       averageXP,
     };
   } catch (error) {
-    console.error("Error getting user statistics:", error);
+    console.error('Error getting user statistics:', error);
     throw error;
   }
 }
@@ -514,26 +482,24 @@ export async function searchUsers(searchTerm: string): Promise<User[]> {
   try {
     const allUsers = await getAllUsers();
     const filteredUsers = allUsers.filter(
-      (user) =>
+      user =>
         user.displayName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.email?.toLowerCase().includes(searchTerm.toLowerCase()),
+        user.email?.toLowerCase().includes(searchTerm.toLowerCase())
     );
     return filteredUsers;
   } catch (error) {
-    console.error("Error searching users:", error);
+    console.error('Error searching users:', error);
     throw error;
   }
 }
 
 // Get users by role
-export async function getUsersByRole(
-  role: "user" | "admin" | "moderator",
-): Promise<User[]> {
+export async function getUsersByRole(role: 'user' | 'admin' | 'moderator'): Promise<User[]> {
   try {
     const allUsers = await getAllUsers();
-    return allUsers.filter((user) => user.role === role);
+    return allUsers.filter(user => user.role === role);
   } catch (error) {
-    console.error("Error getting users by role:", error);
+    console.error('Error getting users by role:', error);
     throw error;
   }
 }
@@ -541,16 +507,14 @@ export async function getUsersByRole(
 // Get user stats (streak and rank)
 export async function getUserStats(
   userId: string,
-  user: any,
+  user: any
 ): Promise<{ streak: number; rank: number }> {
   try {
-    const userStatsRef = doc(db, "user_stats", userId);
+    const userStatsRef = doc(db, 'user_stats', userId);
     const userStatsSnap = await getDoc(userStatsRef);
 
     if (!userStatsSnap.exists()) {
-      console.log(
-        `No user stats found for ${userId}, calculating from activity`,
-      );
+      console.log(`No user stats found for ${userId}, calculating from activity`);
       // Calculate streak from activity if no stats exist
       return calculateUserStreakAndRank(userId);
     }
@@ -573,53 +537,45 @@ export async function getUserStats(
     console.log(`Found streak for ${userId}: ${streak}`);
 
     // Calculate rank based on XP
-    const allUsersQuery = query(
-      collection(db, "user_stats"),
-      orderBy("xp", "desc"),
-    );
+    const allUsersQuery = query(collection(db, 'user_stats'), orderBy('xp', 'desc'));
     const allUsersSnap = await getDocs(allUsersQuery);
 
     const userDocs = allUsersSnap.docs;
-    const rank = userDocs.findIndex((doc) => doc.id === userId) + 1;
-    console.log(
-      `Calculated rank for ${userId}: ${rank} out of ${userDocs.length} users`,
-    );
+    const rank = userDocs.findIndex(doc => doc.id === userId) + 1;
+    console.log(`Calculated rank for ${userId}: ${rank} out of ${userDocs.length} users`);
 
     return { streak, rank };
   } catch (error) {
-    console.error("Error fetching user stats:", error);
+    console.error('Error fetching user stats:', error);
     return { streak: 0, rank: 0 };
   }
 }
 
 // Helper function to calculate streak from activity
 async function calculateUserStreakAndRank(
-  userId: string,
+  userId: string
 ): Promise<{ streak: number; rank: number }> {
   try {
     // Get activity log for streak calculation
-    const activityRef = collection(db, "users", userId, "activity_log");
+    const activityRef = collection(db, 'users', userId, 'activity_log');
     const activitySnap = await getDocs(activityRef);
 
     const activityDates = activitySnap.docs
-      .map((d) => d.data().timestamp?.toDate())
+      .map(d => d.data().timestamp?.toDate())
       .filter(Boolean) as Date[];
 
     // Calculate streak using the same logic as progress.service
     const streak = calculateStreak(activityDates);
 
     // Calculate rank
-    const allUsersQuery = query(
-      collection(db, "user_stats"),
-      orderBy("xp", "desc"),
-    );
+    const allUsersQuery = query(collection(db, 'user_stats'), orderBy('xp', 'desc'));
     const allUsersSnap = await getDocs(allUsersQuery);
     const userDocs = allUsersSnap.docs;
-    const rank = userDocs.findIndex((doc) => doc.id === userId) + 1;
+    const rank = userDocs.findIndex(doc => doc.id === userId) + 1;
 
     return { streak, rank: Math.max(1, rank) };
   } catch (error) {
-    console.error("Error calculating user streak and rank:", error);
+    console.error('Error calculating user streak and rank:', error);
     return { streak: 0, rank: 0 };
   }
 }
@@ -629,11 +585,9 @@ function calculateStreak(dates: Date[]): number {
   if (dates.length === 0) return 0;
 
   const sorted = dates
-    .map((d) => new Date(d.toDateString()))
+    .map(d => new Date(d.toDateString()))
     .sort((a, b) => b.getTime() - a.getTime());
-  const uniqueDates = Array.from(new Set(sorted.map((d) => d.getTime()))).map(
-    (t) => new Date(t),
-  );
+  const uniqueDates = Array.from(new Set(sorted.map(d => d.getTime()))).map(t => new Date(t));
 
   const today = new Date(new Date().toDateString());
   const yesterday = new Date(today);
@@ -642,8 +596,7 @@ function calculateStreak(dates: Date[]): number {
   if (uniqueDates[0].getTime() < yesterday.getTime()) return 0;
 
   let streak = 0;
-  let currentCheck =
-    uniqueDates[0].getTime() === today.getTime() ? today : yesterday;
+  let currentCheck = uniqueDates[0].getTime() === today.getTime() ? today : yesterday;
 
   for (const date of uniqueDates) {
     if (date.getTime() === currentCheck.getTime()) {
@@ -659,10 +612,10 @@ function calculateStreak(dates: Date[]): number {
 // Initialize user stats if they don't exist
 export async function initializeUserStats(
   userId: string,
-  userData: { displayName?: string; photoURL?: string; email?: string },
+  userData: { displayName?: string; photoURL?: string; email?: string }
 ): Promise<void> {
   try {
-    const userStatsRef = doc(db, "user_stats", userId);
+    const userStatsRef = doc(db, 'user_stats', userId);
     const userStatsSnap = await getDoc(userStatsRef);
 
     if (!userStatsSnap.exists()) {
@@ -671,12 +624,12 @@ export async function initializeUserStats(
       const streakData = await calculateUserStreakAndRank(userId);
 
       await setDoc(userStatsRef, {
-        displayName: userData.displayName || "Anonymous User",
-        photoURL: userData.photoURL || "",
-        email: userData.email || "",
+        displayName: userData.displayName || 'Anonymous User',
+        photoURL: userData.photoURL || '',
+        email: userData.email || '',
         xp: initialXP,
         streak: streakData.streak,
-        role: "user",
+        role: 'user',
         banned: false,
         createdAt: serverTimestamp(),
         lastActive: serverTimestamp(),
@@ -684,11 +637,11 @@ export async function initializeUserStats(
       });
 
       console.log(
-        `Initialized stats for user ${userId} with XP: ${initialXP}, Streak: ${streakData.streak}`,
+        `Initialized stats for user ${userId} with XP: ${initialXP}, Streak: ${streakData.streak}`
       );
     }
   } catch (error) {
-    console.error("Error initializing user stats:", error);
+    console.error('Error initializing user stats:', error);
     throw error;
   }
 }
@@ -697,7 +650,7 @@ export async function getTopUsersByXP(limit: number = 10): Promise<User[]> {
     const allUsers = await getAllUsers();
     return allUsers.sort((a, b) => b.xp - a.xp).slice(0, limit);
   } catch (error) {
-    console.error("Error getting top users by XP:", error);
+    console.error('Error getting top users by XP:', error);
     throw error;
   }
 }

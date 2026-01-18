@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { login } from "@/lib/auth"; // Ensure this path matches your project
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/components/layout/AuthProvider";
-import Link from "next/link";
-import { useToast } from "@/components/ui/Toast";
+import { useState, useEffect } from 'react';
+import { login } from '@/lib/auth'; // Ensure this path matches your project
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/components/layout/AuthProvider';
+import Link from 'next/link';
+import { useToast } from '@/components/ui/Toast';
 import {
   GoogleAuthProvider,
   GithubAuthProvider,
@@ -15,30 +15,22 @@ import {
   linkWithCredential,
   UserCredential,
   OAuthProvider,
-} from "firebase/auth";
-import {
-  getFirestore,
-  doc,
-  getDoc,
-  setDoc,
-  serverTimestamp,
-} from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
-import { Chrome, Github, GraduationCap, Eye, EyeOff } from "lucide-react";
+} from 'firebase/auth';
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
+import { Chrome, Github, GraduationCap, Eye, EyeOff } from 'lucide-react';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
 
   // --- Forgot Password States ---
   const [showResetModal, setShowResetModal] = useState(false);
-  const [resetEmail, setResetEmail] = useState("");
-  const [resetStatus, setResetStatus] = useState<
-    "idle" | "loading" | "success" | "error"
-  >("idle");
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetStatus, setResetStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
   const { user } = useAuth();
   const router = useRouter();
@@ -52,20 +44,20 @@ export default function LoginPage() {
     try {
       await login(email, password);
       addToast({
-        message: "Successfully logged in! Welcome back! 🎉",
-        type: "success",
+        message: 'Successfully logged in! Welcome back! 🎉',
+        type: 'success',
         duration: 3000,
       });
     } catch (err: any) {
-      if (err.code === "USER_NOT_FOUND") {
+      if (err.code === 'USER_NOT_FOUND') {
         addToast({
-          message: "No account found. Please sign up first.",
-          type: "error",
+          message: 'No account found. Please sign up first.',
+          type: 'error',
         });
-      } else if (err.code === "WRONG_PASSWORD") {
-        addToast({ message: "Incorrect password.", type: "error" });
+      } else if (err.code === 'WRONG_PASSWORD') {
+        addToast({ message: 'Incorrect password.', type: 'error' });
       } else {
-        addToast({ message: "Login failed. Please try again.", type: "error" });
+        addToast({ message: 'Login failed. Please try again.', type: 'error' });
       }
     } finally {
       setLoading(false);
@@ -74,13 +66,13 @@ export default function LoginPage() {
 
   // --- Helper to save user to Firestore ---
   async function saveUserToFirestore(user: any, providerId: string) {
-    const userRef = doc(db, "users", user.uid);
+    const userRef = doc(db, 'users', user.uid);
     const userSnap = await getDoc(userRef);
 
     if (!userSnap.exists()) {
       await setDoc(userRef, {
         uid: user.uid,
-        name: user.displayName || "Anonymous",
+        name: user.displayName || 'Anonymous',
         email: user.email,
         photoURL: user.photoURL,
         provider: providerId,
@@ -90,15 +82,13 @@ export default function LoginPage() {
   }
 
   // --- Social Logins ---
-  async function handleSocialLogin(providerName: "google" | "github") {
+  async function handleSocialLogin(providerName: 'google' | 'github') {
     try {
       const provider =
-        providerName === "google"
-          ? new GoogleAuthProvider()
-          : new GithubAuthProvider();
+        providerName === 'google' ? new GoogleAuthProvider() : new GithubAuthProvider();
 
-      if (providerName === "github") {
-        provider.addScope("user:email");
+      if (providerName === 'github') {
+        provider.addScope('user:email');
       }
 
       const result: UserCredential = await signInWithPopup(auth, provider);
@@ -106,18 +96,18 @@ export default function LoginPage() {
 
       addToast({
         message: `Logged in with ${providerName}! 🎉`,
-        type: "success",
+        type: 'success',
       });
     } catch (err: any) {
       // ✅ HANDLE ACCOUNT LINKING (Same Email, Different Provider)
-      if (err.code === "auth/account-exists-with-different-credential") {
+      if (err.code === 'auth/account-exists-with-different-credential') {
         const pendingCred = OAuthProvider.credentialFromError(err);
         const email = err.customData?.email as string;
 
         if (!email || !pendingCred) {
           addToast({
-            message: "Error linking accounts. Please try again.",
-            type: "error",
+            message: 'Error linking accounts. Please try again.',
+            type: 'error',
           });
           return;
         }
@@ -125,10 +115,10 @@ export default function LoginPage() {
         // Get the method they SHOULD have used (e.g., Google)
         const methods = await fetchSignInMethodsForEmail(auth, email);
 
-        if (methods.includes("google.com")) {
+        if (methods.includes('google.com')) {
           addToast({
-            message: "Account exists with Google. Verifying...",
-            type: "success",
+            message: 'Account exists with Google. Verifying...',
+            type: 'success',
           });
           try {
             // Sign in with Google to verify identity
@@ -137,26 +127,26 @@ export default function LoginPage() {
 
             // Link the pending GitHub credential to the Google account
             await linkWithCredential(result.user, pendingCred);
-            await saveUserToFirestore(result.user, "google.com"); // Persist if missing
+            await saveUserToFirestore(result.user, 'google.com'); // Persist if missing
 
             addToast({
-              message: "Accounts linked! Logged in successfully.",
-              type: "success",
+              message: 'Accounts linked! Logged in successfully.',
+              type: 'success',
             });
           } catch (linkErr) {
-            addToast({ message: "Failed to link accounts.", type: "error" });
+            addToast({ message: 'Failed to link accounts.', type: 'error' });
           }
         } else {
           addToast({
-            message: "Account exists. Please use the original login method.",
-            type: "error",
+            message: 'Account exists. Please use the original login method.',
+            type: 'error',
           });
         }
         return;
       }
 
-      if (err.code !== "auth/popup-closed-by-user") {
-        addToast({ message: "Login failed.", type: "error" });
+      if (err.code !== 'auth/popup-closed-by-user') {
+        addToast({ message: 'Login failed.', type: 'error' });
       }
     }
   }
@@ -164,19 +154,19 @@ export default function LoginPage() {
   // --- Forgot Password Logic ---
   async function handlePasswordReset(e: React.FormEvent) {
     e.preventDefault();
-    setResetStatus("loading");
+    setResetStatus('loading');
     try {
       await sendPasswordResetEmail(auth, resetEmail);
-      setResetStatus("success");
-      addToast({ message: "Reset email sent! 📧", type: "success" });
+      setResetStatus('success');
+      addToast({ message: 'Reset email sent! 📧', type: 'success' });
     } catch (err: any) {
-      setResetStatus("error");
-      addToast({ message: "Failed to send email.", type: "error" });
+      setResetStatus('error');
+      addToast({ message: 'Failed to send email.', type: 'error' });
     }
   }
 
   useEffect(() => {
-    if (user) router.replace("/");
+    if (user) router.replace('/');
   }, [user, router]);
 
   return (
@@ -200,10 +190,7 @@ export default function LoginPage() {
 
           {/* Graph Illustration */}
           <div className="h-40 w-full bg-gradient-to-b from-transparent to-red-900/10 relative overflow-hidden rounded-lg">
-            <svg
-              viewBox="0 0 100 50"
-              className="w-full h-full absolute bottom-0"
-            >
+            <svg viewBox="0 0 100 50" className="w-full h-full absolute bottom-0">
               <path
                 d="M0 50 L0 35 Q15 10 25 35 T50 35 T75 20 T100 30 L100 50 Z"
                 fill="url(#gradient)"
@@ -227,12 +214,10 @@ export default function LoginPage() {
 
         {/* Marketing Text */}
         <div className="mt-14 text-center max-w-md">
-          <h2 className="text-2xl font-bold mb-3 tracking-tight text-white">
-            Unlock Pro Learning
-          </h2>
+          <h2 className="text-2xl font-bold mb-3 tracking-tight text-white">Unlock Pro Learning</h2>
           <p className="text-zinc-500 text-sm leading-relaxed font-medium">
-            Join thousands of students improving their skills with the Babua
-            Learning Management System.
+            Join thousands of students improving their skills with the Babua Learning Management
+            System.
           </p>
         </div>
       </div>
@@ -269,14 +254,14 @@ export default function LoginPage() {
           {/* Social Buttons */}
           <div className="space-y-3">
             <button
-              onClick={() => handleSocialLogin("google")}
+              onClick={() => handleSocialLogin('google')}
               className="w-full bg-black hover:bg-zinc-900 border border-zinc-800 text-white py-3 rounded-lg flex items-center justify-center gap-3 transition-all text-xs font-bold uppercase tracking-wide group"
             >
               <Chrome className="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors" />
               Sign in with Google
             </button>
             <button
-              onClick={() => handleSocialLogin("github")}
+              onClick={() => handleSocialLogin('github')}
               className="w-full bg-black hover:bg-zinc-900 border border-zinc-800 text-white py-3 rounded-lg flex items-center justify-center gap-3 transition-all text-xs font-bold uppercase tracking-wide group"
             >
               <Github className="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors" />
@@ -290,9 +275,7 @@ export default function LoginPage() {
               <div className="w-full border-t border-zinc-800"></div>
             </div>
             <div className="relative flex justify-center text-[10px] uppercase font-bold tracking-widest">
-              <span className="bg-black px-3 text-zinc-600">
-                Or continue with
-              </span>
+              <span className="bg-black px-3 text-zinc-600">Or continue with</span>
             </div>
           </div>
 
@@ -306,7 +289,7 @@ export default function LoginPage() {
                 type="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={e => setEmail(e.target.value)}
                 placeholder="name@example.com"
                 className="w-full bg-zinc-900/30 border border-zinc-800 focus:border-[#ef4444]/50 focus:ring-1 focus:ring-[#ef4444]/50 rounded-lg px-4 py-3 text-sm text-white placeholder-zinc-700 outline-none transition-all"
               />
@@ -327,10 +310,10 @@ export default function LoginPage() {
               </div>
               <div className="relative group">
                 <input
-                  type={showPassword ? "text" : "password"}
+                  type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={e => setPassword(e.target.value)}
                   onFocus={() => setPasswordFocused(true)}
                   onBlur={() => setPasswordFocused(false)}
                   placeholder="••••••••"
@@ -342,11 +325,7 @@ export default function LoginPage() {
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-3 text-zinc-700 hover:text-zinc-500 transition-colors"
                   >
-                    {showPassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 )}
               </div>
@@ -356,16 +335,16 @@ export default function LoginPage() {
               disabled={loading}
               className="w-full bg-[#ef4444] hover:bg-red-600 text-white font-bold py-3.5 rounded-lg mt-2 transition-all shadow-[0_0_20px_-5px_rgba(239,68,68,0.4)] hover:shadow-[0_0_25px_-5px_rgba(239,68,68,0.6)] disabled:opacity-50 text-xs uppercase tracking-widest"
             >
-              {loading ? "SIGNING IN..." : "SIGN IN"}
+              {loading ? 'SIGNING IN...' : 'SIGN IN'}
             </button>
           </form>
 
           <p className="text-center mt-8 text-[10px] text-zinc-600 leading-normal font-medium">
-            By clicking continue, you agree to our{" "}
+            By clicking continue, you agree to our{' '}
             <a href="#" className="underline hover:text-zinc-500">
               Terms of Service
-            </a>{" "}
-            and{" "}
+            </a>{' '}
+            and{' '}
             <a href="#" className="underline hover:text-zinc-500">
               Privacy Policy
             </a>
@@ -389,14 +368,12 @@ export default function LoginPage() {
                 ✕
               </button>
             </div>
-            {resetStatus === "success" ? (
+            {resetStatus === 'success' ? (
               <div className="text-center py-4">
                 <div className="h-10 w-10 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mx-auto mb-3">
                   ✓
                 </div>
-                <p className="text-zinc-300 text-sm mb-4">
-                  Password reset email sent!
-                </p>
+                <p className="text-zinc-300 text-sm mb-4">Password reset email sent!</p>
                 <button
                   onClick={() => setShowResetModal(false)}
                   className="bg-zinc-800 px-4 py-2 rounded text-white text-xs font-bold uppercase hover:bg-zinc-700"
@@ -407,23 +384,22 @@ export default function LoginPage() {
             ) : (
               <form onSubmit={handlePasswordReset} className="space-y-4">
                 <p className="text-xs text-zinc-400">
-                  Enter your email address and we'll send you a link to reset
-                  your password.
+                  Enter your email address and we'll send you a link to reset your password.
                 </p>
                 <input
                   type="email"
                   placeholder="Enter your email"
                   className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 text-sm text-white focus:border-[#ef4444] outline-none"
                   value={resetEmail}
-                  onChange={(e) => setResetEmail(e.target.value)}
+                  onChange={e => setResetEmail(e.target.value)}
                   required
                 />
                 <button
                   type="submit"
-                  disabled={resetStatus === "loading"}
+                  disabled={resetStatus === 'loading'}
                   className="w-full bg-white text-black font-bold py-2 rounded-lg hover:bg-zinc-200 text-xs uppercase"
                 >
-                  {resetStatus === "loading" ? "Sending..." : "Send Link"}
+                  {resetStatus === 'loading' ? 'Sending...' : 'Send Link'}
                 </button>
               </form>
             )}

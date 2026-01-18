@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import { useAuth } from "@/components/layout/AuthProvider";
-import { Trophy } from "lucide-react";
+import { useAuth } from '@/components/layout/AuthProvider';
+import { Trophy } from 'lucide-react';
 
 export default function CertificateCard() {
   const { user } = useAuth();
 
   // Logic: Use real name if logged in, otherwise default placeholder
-  const displayName = user?.displayName || "Student Name";
+  const displayName = user?.displayName || 'Student Name';
 
   return (
     <div className="relative aspect-video rounded-2xl border border-zinc-800 bg-zinc-900 p-2 shadow-2xl rotate-1 hover:rotate-0 transition-all duration-500 hover:border-red-900/30 group">

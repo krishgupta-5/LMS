@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { useAuthGuard } from "@/lib/useAuthGuard";
-import AppShell from "@/components/ui/AppShell";
+import { useAuthGuard } from '@/lib/useAuthGuard';
+import AppShell from '@/components/ui/AppShell';
 
 export default function HackathonsPage() {
   const user = useAuthGuard();
@@ -15,7 +15,7 @@ export default function HackathonsPage() {
         <div className="absolute top-[-10%] w-[70vw] h-[70vh] bg-blue-700/10 blur-[130px] rounded-full animate-pulse" />
         <div
           className="absolute top-[5%] w-[50vw] h-[50vh] bg-indigo-600/10 blur-[100px] rounded-full animate-pulse"
-          style={{ animationDelay: "1.5s" }}
+          style={{ animationDelay: '1.5s' }}
         />
       </div>
 
@@ -61,12 +61,10 @@ export default function HackathonsPage() {
                   />
                 </svg>
               </div>
-              <h1 className="text-4xl font-bold text-white mb-4">
-                Coming Soon
-              </h1>
+              <h1 className="text-4xl font-bold text-white mb-4">Coming Soon</h1>
               <p className="text-xl text-gray-400 mb-8 max-w-2xl mx-auto">
-                Exciting hackathons and coding competitions are being planned.
-                Compete, win prizes, and showcase your skills to the community.
+                Exciting hackathons and coding competitions are being planned. Compete, win prizes,
+                and showcase your skills to the community.
               </p>
             </div>
 

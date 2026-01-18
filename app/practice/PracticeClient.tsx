@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { useState, useMemo, useEffect } from "react";
-import { useAuth } from "@/components/layout/AuthProvider";
-import { Problem } from "@/services/questions.service";
+import { useState, useMemo, useEffect } from 'react';
+import { useAuth } from '@/components/layout/AuthProvider';
+import { Problem } from '@/services/questions.service';
 import {
   ProgressRecord,
   subscribeToProgress,
   updateProblemProgress,
   removeProblemProgress,
-} from "@/services/userProgress.service";
+} from '@/services/userProgress.service';
 import {
   Brain,
   List,
@@ -20,8 +20,8 @@ import {
   Zap,
   Star,
   Lock,
-} from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface PracticeClientProps {
   initialProblems: Problem[];
@@ -31,36 +31,30 @@ const DIFFICULTY_ORDER = { Easy: 1, Medium: 2, Hard: 3 };
 
 // --- HELPER: ID Normalizer (Same as Dashboard) ---
 const normalizeId = (id: string) => {
-  if (!id) return "";
+  if (!id) return '';
   return id
     .toLowerCase()
     .trim()
-    .replace(/^[0-9]+[\.\-\s]*/, "")
-    .replace(/[^a-z0-9]+/g, "-");
+    .replace(/^[0-9]+[\.\-\s]*/, '')
+    .replace(/[^a-z0-9]+/g, '-');
 };
 
-export default function PracticeClient({
-  initialProblems,
-}: PracticeClientProps) {
+export default function PracticeClient({ initialProblems }: PracticeClientProps) {
   const { user } = useAuth();
 
   // --- STATE ---
-  const [viewMode, setViewMode] = useState<"sheet" | "revision">("sheet");
-  const [activeTab, setActiveTab] = useState<"All" | "Solved" | "Unsolved">(
-    "All",
-  );
-  const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState<'sheet' | 'revision'>('sheet');
+  const [activeTab, setActiveTab] = useState<'All' | 'Solved' | 'Unsolved'>('All');
+  const [searchQuery, setSearchQuery] = useState('');
   const [progress, setProgress] = useState<Record<string, ProgressRecord>>({});
 
   // Sheet View State
-  const [expandedPatterns, setExpandedPatterns] = useState<Set<string>>(
-    new Set(),
-  );
+  const [expandedPatterns, setExpandedPatterns] = useState<Set<string>>(new Set());
 
   // ✅ Deduplicate problems
   const uniqueProblems = useMemo(() => {
     const seen = new Set();
-    return (initialProblems || []).filter((problem) => {
+    return (initialProblems || []).filter(problem => {
       if (seen.has(problem.id)) return false;
       seen.add(problem.id);
       return true;
@@ -73,7 +67,7 @@ export default function PracticeClient({
       return;
     }
     // Subscribe to Firebase Realtime Updates
-    return subscribeToProgress(user.uid, (data) => {
+    return subscribeToProgress(user.uid, data => {
       setProgress(data);
     });
   }, [user]);
@@ -88,7 +82,7 @@ export default function PracticeClient({
     const normTitle = normalizeId(problemTitle);
 
     // Search keys in progress object
-    return Object.keys(progress).some((key) => {
+    return Object.keys(progress).some(key => {
       const normKey = normalizeId(key);
       return normKey === normId || normKey === normTitle;
     });
@@ -96,7 +90,7 @@ export default function PracticeClient({
 
   // --- ACTIONS ---
   const togglePattern = (pattern: string) => {
-    setExpandedPatterns((prev) => {
+    setExpandedPatterns(prev => {
       const newSet = new Set(prev);
       if (newSet.has(pattern)) newSet.delete(pattern);
       else newSet.add(pattern);
@@ -104,17 +98,14 @@ export default function PracticeClient({
     });
   };
 
-  const handleToggleStatus = async (
-    problemId: string,
-    problemTitle: string,
-  ) => {
+  const handleToggleStatus = async (problemId: string, problemTitle: string) => {
     if (!user) {
-      alert("Login required.");
+      alert('Login required.');
       return;
     }
 
     // Find the actual Firebase Key if it exists (to delete correctly)
-    const firebaseKey = Object.keys(progress).find((key) => {
+    const firebaseKey = Object.keys(progress).find(key => {
       const normKey = normalizeId(key);
       return (
         key === problemId ||
@@ -132,42 +123,37 @@ export default function PracticeClient({
     }
   };
 
-  const handleMarkReviewed = async (
-    problemId: string,
-    problemTitle: string,
-  ) => {
+  const handleMarkReviewed = async (problemId: string, problemTitle: string) => {
     if (!user) return;
     await updateProblemProgress(user.uid, problemId, problemTitle);
   };
 
   // --- DATA PROCESSING ---
   const groupedProblems = useMemo(() => {
-    const filtered = uniqueProblems.filter((problem) => {
+    const filtered = uniqueProblems.filter(problem => {
       const solved = isProblemSolved(problem.id, problem.title);
-      const matchesSearch = problem.title
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase());
+      const matchesSearch = problem.title.toLowerCase().includes(searchQuery.toLowerCase());
 
       let matchesTab = true;
-      if (activeTab === "Solved") matchesTab = solved;
-      if (activeTab === "Unsolved") matchesTab = !solved;
+      if (activeTab === 'Solved') matchesTab = solved;
+      if (activeTab === 'Unsolved') matchesTab = !solved;
 
       return matchesSearch && matchesTab;
     });
 
     const groups: Record<string, typeof uniqueProblems> = {};
-    filtered.forEach((problem) => {
-      const p = problem.pattern || "General";
+    filtered.forEach(problem => {
+      const p = problem.pattern || 'General';
       if (!groups[p]) groups[p] = [];
       groups[p].push(problem);
     });
 
     // Sort by Difficulty inside each group
-    Object.keys(groups).forEach((key) => {
+    Object.keys(groups).forEach(key => {
       groups[key].sort(
         (a, b) =>
           DIFFICULTY_ORDER[a.difficulty as keyof typeof DIFFICULTY_ORDER] -
-          DIFFICULTY_ORDER[b.difficulty as keyof typeof DIFFICULTY_ORDER],
+          DIFFICULTY_ORDER[b.difficulty as keyof typeof DIFFICULTY_ORDER]
       );
     });
 
@@ -177,22 +163,18 @@ export default function PracticeClient({
   // Filter problems for Revision Table
   const revisionProblems = useMemo(() => {
     return uniqueProblems
-      .filter((p) => isProblemSolved(p.id, p.title))
+      .filter(p => isProblemSolved(p.id, p.title))
       .sort(
         (a, b) =>
           DIFFICULTY_ORDER[a.difficulty as keyof typeof DIFFICULTY_ORDER] -
-          DIFFICULTY_ORDER[b.difficulty as keyof typeof DIFFICULTY_ORDER],
+          DIFFICULTY_ORDER[b.difficulty as keyof typeof DIFFICULTY_ORDER]
       );
   }, [uniqueProblems, progress]);
 
   // Calculate Stats using the same logic
-  const totalSolved = Object.keys(progress).filter(
-    (k) => !k.startsWith("lesson_"),
-  ).length;
+  const totalSolved = Object.keys(progress).filter(k => !k.startsWith('lesson_')).length;
   const progressPercent =
-    uniqueProblems.length > 0
-      ? Math.round((totalSolved / uniqueProblems.length) * 100)
-      : 0;
+    uniqueProblems.length > 0 ? Math.round((totalSolved / uniqueProblems.length) * 100) : 0;
 
   return (
     <div className="w-full min-h-screen text-white font-sans overflow-x-hidden relative bg-[#000000] flex flex-col">
@@ -201,7 +183,7 @@ export default function PracticeClient({
         className="fixed inset-0 z-0 pointer-events-none opacity-20"
         style={{
           backgroundImage: `linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)`,
-          backgroundSize: "40px 40px",
+          backgroundSize: '40px 40px',
         }}
       />
       <div className="fixed top-[-10%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-red-600/10 blur-[120px] rounded-full pointer-events-none z-0" />
@@ -225,19 +207,16 @@ export default function PracticeClient({
                 System Status
               </span>
               <span className="text-2xl font-black italic text-white">
-                {progressPercent}%{" "}
-                <span className="text-sm text-zinc-500 not-italic font-bold">
-                  COMPLETE
-                </span>
+                {progressPercent}%{' '}
+                <span className="text-sm text-zinc-500 not-italic font-bold">COMPLETE</span>
               </span>
             </div>
             <div className="h-4 w-full bg-zinc-900 rounded-sm border border-zinc-800 relative overflow-hidden shadow-inner">
               <div
                 className="absolute inset-0 opacity-20"
                 style={{
-                  backgroundImage:
-                    "linear-gradient(90deg, transparent 50%, #000 50%)",
-                  backgroundSize: "4px 4px",
+                  backgroundImage: 'linear-gradient(90deg, transparent 50%, #000 50%)',
+                  backgroundSize: '4px 4px',
                 }}
               ></div>
               <div
@@ -262,16 +241,16 @@ export default function PracticeClient({
           <div className="bg-[#09090b]/90 backdrop-blur-xl border border-white/10 p-2 rounded-xl flex flex-col md:flex-row justify-between items-center gap-4 shadow-2xl">
             <div className="flex gap-2">
               <button
-                onClick={() => setViewMode("sheet")}
-                className={`px-8 py-3 font-black uppercase italic tracking-wider text-sm transform -skew-x-12 transition-all border border-transparent ${viewMode === "sheet" ? "bg-red-600 text-white shadow-[0_0_15px_rgba(220,38,38,0.4)] border-red-500" : "bg-zinc-900 text-zinc-500 hover:text-white hover:border-zinc-700"}`}
+                onClick={() => setViewMode('sheet')}
+                className={`px-8 py-3 font-black uppercase italic tracking-wider text-sm transform -skew-x-12 transition-all border border-transparent ${viewMode === 'sheet' ? 'bg-red-600 text-white shadow-[0_0_15px_rgba(220,38,38,0.4)] border-red-500' : 'bg-zinc-900 text-zinc-500 hover:text-white hover:border-zinc-700'}`}
               >
                 <div className="transform skew-x-12 flex items-center gap-2">
                   <List className="w-4 h-4" /> PROBLEM SHEET
                 </div>
               </button>
               <button
-                onClick={() => setViewMode("revision")}
-                className={`px-8 py-3 font-black uppercase italic tracking-wider text-sm transform -skew-x-12 transition-all border border-transparent ${viewMode === "revision" ? "bg-white text-black shadow-[0_0_15px_rgba(255,255,255,0.2)]" : "bg-zinc-900 text-zinc-500 hover:text-white hover:border-zinc-700"}`}
+                onClick={() => setViewMode('revision')}
+                className={`px-8 py-3 font-black uppercase italic tracking-wider text-sm transform -skew-x-12 transition-all border border-transparent ${viewMode === 'revision' ? 'bg-white text-black shadow-[0_0_15px_rgba(255,255,255,0.2)]' : 'bg-zinc-900 text-zinc-500 hover:text-white hover:border-zinc-700'}`}
               >
                 <div className="transform skew-x-12 flex items-center gap-2">
                   <Brain className="w-4 h-4" /> REVISION
@@ -279,14 +258,14 @@ export default function PracticeClient({
               </button>
             </div>
 
-            {viewMode === "sheet" && (
+            {viewMode === 'sheet' && (
               <div className="flex flex-1 w-full md:w-auto items-center gap-3 justify-end">
                 <div className="flex gap-1 bg-black/40 p-1 rounded-lg border border-zinc-800">
-                  {["All", "Solved", "Unsolved"].map((tab) => (
+                  {['All', 'Solved', 'Unsolved'].map(tab => (
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab as any)}
-                      className={`px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-all ${activeTab === tab ? "bg-zinc-800 text-white" : "text-zinc-500 hover:text-zinc-300"}`}
+                      className={`px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-all ${activeTab === tab ? 'bg-zinc-800 text-white' : 'text-zinc-500 hover:text-zinc-300'}`}
                     >
                       {tab}
                     </button>
@@ -298,7 +277,7 @@ export default function PracticeClient({
                     type="text"
                     placeholder="SEARCH..."
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={e => setSearchQuery(e.target.value)}
                     className="w-full bg-black border border-zinc-800 rounded-lg py-2 pl-10 pr-4 text-xs font-bold text-white focus:outline-none focus:border-red-500/50 uppercase placeholder:text-zinc-700"
                   />
                 </div>
@@ -308,7 +287,7 @@ export default function PracticeClient({
         </div>
 
         {/* --- REVISION VIEW (Uses Smart Match) --- */}
-        {viewMode === "revision" && (
+        {viewMode === 'revision' && (
           <motion.div
             initial="hidden"
             animate="visible"
@@ -322,22 +301,16 @@ export default function PracticeClient({
                 <table className="w-full text-left text-sm">
                   <thead className="bg-zinc-900 text-xs font-black uppercase tracking-widest text-zinc-400">
                     <tr>
-                      <th className="px-6 py-4 border-r border-zinc-800">
-                        Problem
-                      </th>
-                      <th className="px-6 py-4 border-r border-zinc-800">
-                        Topic
-                      </th>
-                      <th className="px-6 py-4 border-r border-zinc-800">
-                        Status
-                      </th>
+                      <th className="px-6 py-4 border-r border-zinc-800">Problem</th>
+                      <th className="px-6 py-4 border-r border-zinc-800">Topic</th>
+                      <th className="px-6 py-4 border-r border-zinc-800">Status</th>
                       <th className="px-6 py-4">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-800 bg-[#0A0A0A]">
-                    {revisionProblems.map((problem) => {
+                    {revisionProblems.map(problem => {
                       // Find record using fuzzy match
-                      const firebaseKey = Object.keys(progress).find((key) => {
+                      const firebaseKey = Object.keys(progress).find(key => {
                         const normKey = normalizeId(key);
                         return (
                           key === problem.id ||
@@ -350,47 +323,39 @@ export default function PracticeClient({
                       if (!record) return null;
 
                       const isDue = record.nextReviewAt
-                        ? new Date(record.nextReviewAt).getTime() <=
-                          new Date().getTime()
+                        ? new Date(record.nextReviewAt).getTime() <= new Date().getTime()
                         : true;
                       const nextDate = record.nextReviewAt
                         ? new Date(record.nextReviewAt).toLocaleDateString()
-                        : "Now";
+                        : 'Now';
 
                       return (
-                        <tr
-                          key={problem.id}
-                          className="hover:bg-white/5 transition-colors group"
-                        >
+                        <tr key={problem.id} className="hover:bg-white/5 transition-colors group">
                           <td className="px-6 py-4 border-r border-zinc-800 font-bold text-white group-hover:text-red-500 transition-colors">
                             <a href={problem.link} target="_blank">
                               {problem.title}
                             </a>
                           </td>
                           <td className="px-6 py-4 border-r border-zinc-800 text-zinc-400">
-                            {problem.pattern || "General"}
+                            {problem.pattern || 'General'}
                           </td>
                           <td className="px-6 py-4 border-r border-zinc-800">
                             <span
-                              className={`text-xs font-black uppercase tracking-wider px-2 py-1 rounded border ${isDue ? "border-red-500/50 text-red-500 bg-red-500/10 animate-pulse" : "border-zinc-700 text-zinc-500"}`}
+                              className={`text-xs font-black uppercase tracking-wider px-2 py-1 rounded border ${isDue ? 'border-red-500/50 text-red-500 bg-red-500/10 animate-pulse' : 'border-zinc-700 text-zinc-500'}`}
                             >
-                              {isDue ? "Due Now" : "Wait"}
+                              {isDue ? 'Due Now' : 'Wait'}
                             </span>
                           </td>
                           <td className="px-6 py-4 font-mono text-zinc-300">
                             {isDue ? (
                               <button
-                                onClick={() =>
-                                  handleMarkReviewed(problem.id, problem.title)
-                                }
+                                onClick={() => handleMarkReviewed(problem.id, problem.title)}
                                 className="text-white hover:bg-red-700 transition-colors font-bold text-xs bg-red-600 px-4 py-1.5 rounded uppercase tracking-wider"
                               >
                                 Mark Reviewed
                               </button>
                             ) : (
-                              <span className="opacity-50 cursor-not-allowed">
-                                {nextDate}
-                              </span>
+                              <span className="opacity-50 cursor-not-allowed">{nextDate}</span>
                             )}
                           </td>
                         </tr>
@@ -406,7 +371,7 @@ export default function PracticeClient({
                   No Revision Items
                 </h3>
                 <button
-                  onClick={() => setViewMode("sheet")}
+                  onClick={() => setViewMode('sheet')}
                   className="text-red-500 font-bold uppercase text-xs tracking-widest hover:text-white border-b border-red-500 pb-0.5"
                 >
                   Add Problems
@@ -417,13 +382,11 @@ export default function PracticeClient({
         )}
 
         {/* --- SHEET VIEW --- */}
-        {viewMode === "sheet" && (
+        {viewMode === 'sheet' && (
           <div className="space-y-3">
             {Object.keys(groupedProblems).length === 0 ? (
               <div className="py-20 text-center border border-dashed border-zinc-800 rounded-3xl">
-                <h3 className="text-zinc-500 font-bold uppercase">
-                  No problems found
-                </h3>
+                <h3 className="text-zinc-500 font-bold uppercase">No problems found</h3>
               </div>
             ) : (
               Object.entries(groupedProblems).map(([pattern, problems]) => (
@@ -454,9 +417,7 @@ function SheetAccordion({
   togglePattern,
   isExpanded,
 }: any) {
-  const solvedCount = problems.filter((p: any) =>
-    isProblemSolved(p.id, p.title),
-  ).length;
+  const solvedCount = problems.filter((p: any) => isProblemSolved(p.id, p.title)).length;
 
   return (
     <div className="border border-zinc-800 bg-[#09090b] rounded-xl overflow-hidden transition-all hover:border-zinc-700 group">
@@ -466,7 +427,7 @@ function SheetAccordion({
       >
         <div className="flex items-center gap-4">
           <div
-            className={`p-1.5 rounded transition-colors ${isExpanded ? "bg-red-600 text-white" : "bg-zinc-900 text-zinc-500"}`}
+            className={`p-1.5 rounded transition-colors ${isExpanded ? 'bg-red-600 text-white' : 'bg-zinc-900 text-zinc-500'}`}
           >
             {isExpanded ? (
               <ChevronDown className="w-4 h-4" />
@@ -475,12 +436,10 @@ function SheetAccordion({
             )}
           </div>
           <div>
-            <h4 className="text-base font-bold text-white uppercase tracking-wide">
-              {pattern}
-            </h4>
+            <h4 className="text-base font-bold text-white uppercase tracking-wide">{pattern}</h4>
             <div className="flex items-center gap-2 mt-0.5">
               <span
-                className={`text-[10px] font-bold uppercase tracking-widest ${solvedCount === problems.length ? "text-green-500" : "text-zinc-600"}`}
+                className={`text-[10px] font-bold uppercase tracking-widest ${solvedCount === problems.length ? 'text-green-500' : 'text-zinc-600'}`}
               >
                 {solvedCount} / {problems.length} COMPLETED
               </span>
@@ -492,7 +451,7 @@ function SheetAccordion({
         {isExpanded && (
           <motion.div
             initial={{ height: 0 }}
-            animate={{ height: "auto" }}
+            animate={{ height: 'auto' }}
             exit={{ height: 0 }}
             className="overflow-hidden"
           >
@@ -502,9 +461,7 @@ function SheetAccordion({
                   key={problem.id}
                   problem={problem}
                   isSolved={isProblemSolved(problem.id, problem.title)} // Use Helper
-                  onToggleStatus={() =>
-                    handleToggleStatus(problem.id, problem.title)
-                  }
+                  onToggleStatus={() => handleToggleStatus(problem.id, problem.title)}
                 />
               ))}
             </div>
@@ -518,12 +475,12 @@ function SheetAccordion({
 function ProblemRow({ problem, isSolved, onToggleStatus }: any) {
   return (
     <div
-      className={`group flex items-center justify-between p-3 rounded-lg transition-all duration-200 border ${isSolved ? "bg-green-900/10 border-green-900/30" : "bg-transparent border-transparent hover:bg-zinc-900/50 hover:border-zinc-800"}`}
+      className={`group flex items-center justify-between p-3 rounded-lg transition-all duration-200 border ${isSolved ? 'bg-green-900/10 border-green-900/30' : 'bg-transparent border-transparent hover:bg-zinc-900/50 hover:border-zinc-800'}`}
     >
       <div className="flex items-center gap-4 flex-1 min-w-0">
         <button
           onClick={onToggleStatus}
-          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-all ${isSolved ? "bg-green-500 border-green-500 text-black shadow-[0_0_10px_rgba(34,197,94,0.4)]" : "border-zinc-700 hover:border-zinc-500 bg-transparent"}`}
+          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-all ${isSolved ? 'bg-green-500 border-green-500 text-black shadow-[0_0_10px_rgba(34,197,94,0.4)]' : 'border-zinc-700 hover:border-zinc-500 bg-transparent'}`}
         >
           {isSolved && <CheckCircle className="h-3.5 w-3.5" />}
         </button>
@@ -531,7 +488,7 @@ function ProblemRow({ problem, isSolved, onToggleStatus }: any) {
           <a
             href={problem.link}
             target="_blank"
-            className={`font-medium text-sm truncate hover:text-red-500 transition-colors ${isSolved ? "text-zinc-500 line-through decoration-zinc-700" : "text-zinc-300"}`}
+            className={`font-medium text-sm truncate hover:text-red-500 transition-colors ${isSolved ? 'text-zinc-500 line-through decoration-zinc-700' : 'text-zinc-300'}`}
           >
             {problem.title}
           </a>
@@ -552,13 +509,10 @@ function ProblemRow({ problem, isSolved, onToggleStatus }: any) {
 }
 
 function DifficultyBadge({ level }: { level: string }) {
-  let colorClass = "text-zinc-600 border-zinc-800 bg-zinc-900";
-  if (level === "Easy")
-    colorClass = "text-green-500 border-green-900/30 bg-green-900/10";
-  if (level === "Medium")
-    colorClass = "text-yellow-500 border-yellow-900/30 bg-yellow-900/10";
-  if (level === "Hard")
-    colorClass = "text-red-500 border-red-900/30 bg-red-900/10";
+  let colorClass = 'text-zinc-600 border-zinc-800 bg-zinc-900';
+  if (level === 'Easy') colorClass = 'text-green-500 border-green-900/30 bg-green-900/10';
+  if (level === 'Medium') colorClass = 'text-yellow-500 border-yellow-900/30 bg-yellow-900/10';
+  if (level === 'Hard') colorClass = 'text-red-500 border-red-900/30 bg-red-900/10';
   return (
     <span
       className={`text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded border min-w-[60px] text-center ${colorClass}`}

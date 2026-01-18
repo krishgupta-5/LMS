@@ -1,21 +1,16 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { useAuthGuard } from "@/lib/useAuthGuard";
-import { useAuth } from "@/components/layout/AuthProvider";
-import AppShell from "@/components/ui/AppShell";
-import Container from "@/components/ui/Container";
-import Card from "@/components/ui/Card";
-import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
-import {
-  createCourse,
-  deleteCourse,
-  getAllCourses,
-  updateCourse,
-} from "@/services/admin.service";
-import { useRouter, usePathname } from "next/navigation";
-import { db } from "@/lib/firebase";
+import { useState, useEffect } from 'react';
+import { useAuthGuard } from '@/lib/useAuthGuard';
+import { useAuth } from '@/components/layout/AuthProvider';
+import AppShell from '@/components/ui/AppShell';
+import Container from '@/components/ui/Container';
+import Card from '@/components/ui/Card';
+import Button from '@/components/ui/Button';
+import Input from '@/components/ui/Input';
+import { createCourse, deleteCourse, getAllCourses, updateCourse } from '@/services/admin.service';
+import { useRouter, usePathname } from 'next/navigation';
+import { db } from '@/lib/firebase';
 import {
   collection,
   addDoc,
@@ -26,7 +21,7 @@ import {
   query,
   orderBy,
   serverTimestamp,
-} from "firebase/firestore";
+} from 'firebase/firestore';
 import {
   Plus,
   Trash2,
@@ -60,7 +55,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
-} from "lucide-react";
+} from 'lucide-react';
 import {
   getAllUsers,
   getUserById,
@@ -72,18 +67,15 @@ import {
   removeUserXP,
   getUserStatistics,
   type User,
-} from "@/services/users.service";
+} from '@/services/users.service';
 
 // 🔒 SECURITY
-const ADMIN_EMAILS = [
-  "krishgupta0072@gmail.com",
-  "sahilmishra03032005@gmail.com",
-];
+const ADMIN_EMAILS = ['krishgupta0072@gmail.com', 'sahilmishra03032005@gmail.com'];
 
 // --- TYPES ---
 type Resource = { title: string; type: string; link: string; desc: string };
 type FAQ = { question: string; answer: string };
-type ToastType = { message: string; type: "success" | "error"; id: number };
+type ToastType = { message: string; type: 'success' | 'error'; id: number };
 
 export default function AdminDashboard() {
   const auth = useAuth();
@@ -102,9 +94,9 @@ export default function AdminDashboard() {
   } | null>(null);
 
   // --- TABS STATE ---
-  const [activeTab, setActiveTab] = useState<
-    "courses" | "announcements" | "events" | "users"
-  >("courses");
+  const [activeTab, setActiveTab] = useState<'courses' | 'announcements' | 'events' | 'users'>(
+    'courses'
+  );
 
   // --- COURSES STATE ---
   const [courses, setCourses] = useState<any[]>([]);
@@ -112,53 +104,53 @@ export default function AdminDashboard() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Course Form State
-  const [newTitle, setNewTitle] = useState("");
-  const [newDesc, setNewDesc] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [duration, setDuration] = useState("");
-  const [language, setLanguage] = useState("Hinglish");
-  const [thumbnailUrl, setThumbnailUrl] = useState("/course-placeholder.jpeg");
-  const [videoUrl, setVideoUrl] = useState("");
-  const [prereqsInput, setPrereqsInput] = useState("");
+  const [newTitle, setNewTitle] = useState('');
+  const [newDesc, setNewDesc] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [duration, setDuration] = useState('');
+  const [language, setLanguage] = useState('Hinglish');
+  const [thumbnailUrl, setThumbnailUrl] = useState('/course-placeholder.jpeg');
+  const [videoUrl, setVideoUrl] = useState('');
+  const [prereqsInput, setPrereqsInput] = useState('');
   const [outcomes, setOutcomes] = useState<string[]>([]);
-  const [currOutcome, setCurrOutcome] = useState("");
+  const [currOutcome, setCurrOutcome] = useState('');
   const [resources, setResources] = useState<Resource[]>([]);
   const [resForm, setResForm] = useState<Resource>({
-    title: "",
-    type: "github",
-    link: "",
-    desc: "",
+    title: '',
+    type: 'github',
+    link: '',
+    desc: '',
   });
   const [faqs, setFaqs] = useState<FAQ[]>([]);
-  const [faqForm, setFaqForm] = useState<FAQ>({ question: "", answer: "" });
+  const [faqForm, setFaqForm] = useState<FAQ>({ question: '', answer: '' });
   const [editingCourse, setEditingCourse] = useState<any>(null);
 
   // --- ANNOUNCEMENTS STATE ---
   const [announcements, setAnnouncements] = useState<any[]>([]);
   const [annForm, setAnnForm] = useState({
-    title: "",
-    message: "",
-    type: "info",
-    link: "",
-    linkLabel: "",
+    title: '',
+    message: '',
+    type: 'info',
+    link: '',
+    linkLabel: '',
   });
   const [editingAnnId, setEditingAnnId] = useState<string | null>(null);
 
   // --- EVENTS STATE ---
   const [events, setEvents] = useState<any[]>([]);
   const [eventForm, setEventForm] = useState({
-    title: "",
-    host: "",
-    time: "",
-    type: "live_class",
-    link: "",
+    title: '',
+    host: '',
+    time: '',
+    type: 'live_class',
+    link: '',
   });
 
   // --- USERS STATE ---
   const [users, setUsers] = useState<User[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
   const [usersLoading, setUsersLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [userDetails, setUserDetails] = useState<User | null>(null); // Kept for logic, though modal removed from view
   const [statistics, setStatistics] = useState<any>(null);
@@ -167,34 +159,32 @@ export default function AdminDashboard() {
 
   // --- XP MODAL STATE ---
   const [showXPModal, setShowXPModal] = useState(false);
-  const [xpAmount, setXpAmount] = useState("");
-  const [xpReason, setXpReason] = useState("");
-  const [xpAction, setXpAction] = useState<"give" | "remove">("give");
+  const [xpAmount, setXpAmount] = useState('');
+  const [xpReason, setXpReason] = useState('');
+  const [xpAction, setXpAction] = useState<'give' | 'remove'>('give');
 
   // --- FILTER STATE ---
-  const [roleFilter, setRoleFilter] = useState<"all" | "user" | "admin">("all");
-  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "banned">(
-    "all",
-  );
+  const [roleFilter, setRoleFilter] = useState<'all' | 'user' | 'admin'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'banned'>('all');
 
   // --- HELPERS ---
-  const showToast = (message: string, type: "success" | "error") => {
+  const showToast = (message: string, type: 'success' | 'error') => {
     const id = Date.now();
-    setToasts((prev) => [...prev, { message, type, id }]);
+    setToasts(prev => [...prev, { message, type, id }]);
     setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
+      setToasts(prev => prev.filter(t => t.id !== id));
     }, 3000);
   };
 
   const getResourceIcon = (type: string) => {
     switch (type) {
-      case "github":
+      case 'github':
         return <Github className="w-3 h-3" />;
-      case "notes":
+      case 'notes':
         return <FileText className="w-3 h-3" />;
-      case "coding":
+      case 'coding':
         return <Terminal className="w-3 h-3" />;
-      case "discord":
+      case 'discord':
         return <MessageCircle className="w-3 h-3" />;
       default:
         return <LinkIcon className="w-3 h-3" />;
@@ -207,7 +197,7 @@ export default function AdminDashboard() {
       const res = await getAllCourses();
       setCourses(res);
     } catch (error) {
-      console.error("Failed to fetch courses:", error);
+      console.error('Failed to fetch courses:', error);
     } finally {
       setLoading(false);
     }
@@ -215,12 +205,9 @@ export default function AdminDashboard() {
 
   const fetchAnnouncements = async () => {
     try {
-      const q = query(
-        collection(db, "announcements"),
-        orderBy("timestamp", "desc"),
-      );
+      const q = query(collection(db, 'announcements'), orderBy('timestamp', 'desc'));
       const snapshot = await getDocs(q);
-      setAnnouncements(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
+      setAnnouncements(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
     } catch (e) {
       console.error(e);
     }
@@ -228,9 +215,9 @@ export default function AdminDashboard() {
 
   const fetchEvents = async () => {
     try {
-      const q = query(collection(db, "events"), orderBy("timestamp", "desc"));
+      const q = query(collection(db, 'events'), orderBy('timestamp', 'desc'));
       const snapshot = await getDocs(q);
-      setEvents(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
+      setEvents(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
     } catch (e) {
       console.error(e);
     }
@@ -239,15 +226,12 @@ export default function AdminDashboard() {
   const fetchUsers = async () => {
     try {
       setUsersLoading(true);
-      const [usersData, stats] = await Promise.all([
-        getAllUsers(),
-        getUserStatistics(),
-      ]);
+      const [usersData, stats] = await Promise.all([getAllUsers(), getUserStatistics()]);
       setUsers(usersData);
       setFilteredUsers(usersData);
       setStatistics(stats);
     } catch (error) {
-      console.error("Failed to fetch users:", error);
+      console.error('Failed to fetch users:', error);
     } finally {
       setUsersLoading(false);
     }
@@ -264,42 +248,41 @@ export default function AdminDashboard() {
   const addOutcome = () => {
     if (currOutcome.trim()) {
       setOutcomes([...outcomes, currOutcome]);
-      setCurrOutcome("");
+      setCurrOutcome('');
     }
   };
 
   const addResource = () => {
     if (resForm.title && resForm.link) {
       setResources([...resources, resForm]);
-      setResForm({ title: "", type: "github", link: "", desc: "" });
+      setResForm({ title: '', type: 'github', link: '', desc: '' });
     }
   };
 
   const addFaq = () => {
     if (faqForm.question && faqForm.answer) {
       setFaqs([...faqs, faqForm]);
-      setFaqForm({ question: "", answer: "" });
+      setFaqForm({ question: '', answer: '' });
     }
   };
 
   const handleCreateCourse = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTitle || !startDate)
-      return showToast("Title and Date required", "error");
+    if (!newTitle || !startDate) return showToast('Title and Date required', 'error');
     setIsSubmitting(true);
     const start = new Date(startDate);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const status = start > today ? "Coming Soon" : "Active";
+    const status = start > today ? 'Coming Soon' : 'Active';
     const prerequisitesArray = prereqsInput
-      .split("\n")
-      .map((l) => l.trim())
-      .filter((l) => l.length > 0);
+      .split('\n')
+      .map(l => l.trim())
+      .filter(l => l.length > 0);
 
     await createCourse({
       title: newTitle,
       description: newDesc,
-      difficulty: "Beginner",
+      difficulty: 'Beginner',
       startDate,
       duration,
       status,
@@ -313,16 +296,16 @@ export default function AdminDashboard() {
       faq: faqs,
     });
 
-    setNewTitle("");
-    setNewDesc("");
-    setStartDate("");
-    setDuration("");
-    setPrereqsInput("");
+    setNewTitle('');
+    setNewDesc('');
+    setStartDate('');
+    setDuration('');
+    setPrereqsInput('');
     setOutcomes([]);
     setResources([]);
     setFaqs([]);
     setIsSubmitting(false);
-    showToast("Course created successfully", "success");
+    showToast('Course created successfully', 'success');
     fetchCourses();
   };
 
@@ -331,42 +314,42 @@ export default function AdminDashboard() {
     const start = new Date(editingCourse.startDate);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const status = start > today ? "Coming Soon" : "Active";
+    const status = start > today ? 'Coming Soon' : 'Active';
     const prereqs = editingCourse.prerequisitesInput
-      .split("\n")
+      .split('\n')
       .map((l: string) => l.trim())
       .filter((l: string) => l.length > 0);
 
     await updateCourse(editingCourse.id, {
-      title: editingCourse.title || "",
-      description: editingCourse.description || "",
-      startDate: editingCourse.startDate || "",
-      duration: editingCourse.duration || "",
+      title: editingCourse.title || '',
+      description: editingCourse.description || '',
+      startDate: editingCourse.startDate || '',
+      duration: editingCourse.duration || '',
       status: status,
-      language: editingCourse.language || "Hinglish",
-      thumbnailUrl: editingCourse.thumbnailUrl || "",
-      launchVideoUrl: editingCourse.launchVideoUrl || "",
+      language: editingCourse.language || 'Hinglish',
+      thumbnailUrl: editingCourse.thumbnailUrl || '',
+      launchVideoUrl: editingCourse.launchVideoUrl || '',
       prerequisites: prereqs,
       learningOutcomes: editingCourse.learningOutcomes || [],
       resources: editingCourse.resources || [],
       faq: editingCourse.faq || [],
     });
     setEditingCourse(null);
-    showToast("Course updated successfully", "success");
+    showToast('Course updated successfully', 'success');
     fetchCourses();
   };
 
   const handleEditClick = (course: any) => {
     setEditingCourse({
       ...course,
-      title: course.title || "",
-      description: course.description || "",
-      language: course.language || "Hinglish",
-      thumbnailUrl: course.thumbnailUrl || "",
-      launchVideoUrl: course.launchVideoUrl || "",
-      startDate: course.startDate || "",
-      duration: course.duration || "",
-      prerequisitesInput: (course.prerequisites || []).join("\n"),
+      title: course.title || '',
+      description: course.description || '',
+      language: course.language || 'Hinglish',
+      thumbnailUrl: course.thumbnailUrl || '',
+      launchVideoUrl: course.launchVideoUrl || '',
+      startDate: course.startDate || '',
+      duration: course.duration || '',
+      prerequisitesInput: (course.prerequisites || []).join('\n'),
       learningOutcomes: course.learningOutcomes || [],
       resources: course.resources || [],
       faq: course.faq || [],
@@ -381,29 +364,29 @@ export default function AdminDashboard() {
 
     try {
       if (editingAnnId) {
-        const docRef = doc(db, "announcements", editingAnnId);
+        const docRef = doc(db, 'announcements', editingAnnId);
         await updateDoc(docRef, { ...annForm });
         setEditingAnnId(null);
-        showToast("Announcement updated", "success");
+        showToast('Announcement updated', 'success');
       } else {
-        await addDoc(collection(db, "announcements"), {
+        await addDoc(collection(db, 'announcements'), {
           ...annForm,
           timestamp: serverTimestamp(),
         });
-        showToast("Announcement posted", "success");
+        showToast('Announcement posted', 'success');
       }
 
       setAnnForm({
-        title: "",
-        message: "",
-        type: "info",
-        link: "",
-        linkLabel: "",
+        title: '',
+        message: '',
+        type: 'info',
+        link: '',
+        linkLabel: '',
       });
       fetchAnnouncements();
     } catch (error) {
       console.error(error);
-      showToast("Failed to post announcement", "error");
+      showToast('Failed to post announcement', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -411,11 +394,11 @@ export default function AdminDashboard() {
 
   const handleEditAnnouncement = (ann: any) => {
     setAnnForm({
-      title: ann.title || "",
-      message: ann.message || "",
-      type: ann.type || "info",
-      link: ann.link || "",
-      linkLabel: ann.linkLabel || "",
+      title: ann.title || '',
+      message: ann.message || '',
+      type: ann.type || 'info',
+      link: ann.link || '',
+      linkLabel: ann.linkLabel || '',
     });
     setEditingAnnId(ann.id);
   };
@@ -423,14 +406,14 @@ export default function AdminDashboard() {
   const handleDeleteAnnouncement = async (id: string) => {
     setConfirmModal({
       isOpen: true,
-      title: "Delete Announcement",
-      message: "Are you sure you want to delete this announcement?",
-      actionLabel: "Delete",
+      title: 'Delete Announcement',
+      message: 'Are you sure you want to delete this announcement?',
+      actionLabel: 'Delete',
       isDestructive: true,
       onConfirm: async () => {
-        await deleteDoc(doc(db, "announcements", id));
+        await deleteDoc(doc(db, 'announcements', id));
         fetchAnnouncements();
-        showToast("Announcement deleted", "success");
+        showToast('Announcement deleted', 'success');
         setConfirmModal(null);
       },
     });
@@ -439,11 +422,11 @@ export default function AdminDashboard() {
   const handleCancelAnnEdit = () => {
     setEditingAnnId(null);
     setAnnForm({
-      title: "",
-      message: "",
-      type: "info",
-      link: "",
-      linkLabel: "",
+      title: '',
+      message: '',
+      type: 'info',
+      link: '',
+      linkLabel: '',
     });
   };
 
@@ -452,33 +435,33 @@ export default function AdminDashboard() {
     e.preventDefault();
     if (!eventForm.title || !eventForm.time) return;
     setIsSubmitting(true);
-    await addDoc(collection(db, "events"), {
+    await addDoc(collection(db, 'events'), {
       ...eventForm,
       timestamp: serverTimestamp(),
     });
     setEventForm({
-      title: "",
-      host: "",
-      time: "",
-      type: "live_class",
-      link: "",
+      title: '',
+      host: '',
+      time: '',
+      type: 'live_class',
+      link: '',
     });
     setIsSubmitting(false);
-    showToast("Event scheduled", "success");
+    showToast('Event scheduled', 'success');
     fetchEvents();
   };
 
   const handleDeleteEvent = async (id: string) => {
     setConfirmModal({
       isOpen: true,
-      title: "Delete Event",
-      message: "Are you sure you want to delete this event?",
-      actionLabel: "Delete",
+      title: 'Delete Event',
+      message: 'Are you sure you want to delete this event?',
+      actionLabel: 'Delete',
       isDestructive: true,
       onConfirm: async () => {
-        await deleteDoc(doc(db, "events", id));
+        await deleteDoc(doc(db, 'events', id));
         fetchEvents();
-        showToast("Event deleted", "success");
+        showToast('Event deleted', 'success');
         setConfirmModal(null);
       },
     });
@@ -486,25 +469,24 @@ export default function AdminDashboard() {
 
   // --- USER HANDLERS ---
   const handleToggleRole = async (user: User) => {
-    const newRole = user.role === "admin" ? "user" : "admin";
-    const actionName =
-      newRole === "admin" ? "Promote to Admin" : "Demote to User";
+    const newRole = user.role === 'admin' ? 'user' : 'admin';
+    const actionName = newRole === 'admin' ? 'Promote to Admin' : 'Demote to User';
 
     setConfirmModal({
       isOpen: true,
       title: `${actionName}?`,
       message: `Are you sure you want to change ${user.displayName}'s role to ${newRole.toUpperCase()}?`,
-      actionLabel: "Confirm Change",
+      actionLabel: 'Confirm Change',
       isDestructive: false,
       onConfirm: async () => {
         try {
           setIsSubmitting(true);
           await updateUserRole(user.uid, newRole);
           fetchUsers();
-          showToast(`Role updated to ${newRole}`, "success");
+          showToast(`Role updated to ${newRole}`, 'success');
           setConfirmModal(null);
         } catch (error) {
-          showToast("Failed to update role", "error");
+          showToast('Failed to update role', 'error');
         } finally {
           setIsSubmitting(false);
         }
@@ -516,35 +498,35 @@ export default function AdminDashboard() {
     if (user.banned) {
       setConfirmModal({
         isOpen: true,
-        title: "Unban User",
+        title: 'Unban User',
         message: `Are you sure you want to unban ${user.displayName}?`,
-        actionLabel: "Unban",
+        actionLabel: 'Unban',
         isDestructive: false,
         onConfirm: async () => {
           try {
             setIsSubmitting(true);
             await unbanUser(user.uid);
             fetchUsers();
-            showToast("User unbanned", "success");
+            showToast('User unbanned', 'success');
             setConfirmModal(null);
           } catch (e) {
-            showToast("Failed to unban", "error");
+            showToast('Failed to unban', 'error');
           } finally {
             setIsSubmitting(false);
           }
         },
       });
     } else {
-      const reason = prompt("Enter ban reason (optional):");
+      const reason = prompt('Enter ban reason (optional):');
       if (reason === null) return;
 
       try {
         setIsSubmitting(true);
         await banUser(user.uid, reason);
         fetchUsers();
-        showToast("User banned", "success");
+        showToast('User banned', 'success');
       } catch (e) {
-        showToast("Failed to ban", "error");
+        showToast('Failed to ban', 'error');
       } finally {
         setIsSubmitting(false);
       }
@@ -554,20 +536,20 @@ export default function AdminDashboard() {
   const handleDeleteUser = async (userId: string) => {
     setConfirmModal({
       isOpen: true,
-      title: "Delete User",
+      title: 'Delete User',
       message:
-        "⚠️ DANGER: This will permanently delete this user and all their data. This action cannot be undone.",
-      actionLabel: "Delete User",
+        '⚠️ DANGER: This will permanently delete this user and all their data. This action cannot be undone.',
+      actionLabel: 'Delete User',
       isDestructive: true,
       onConfirm: async () => {
         try {
           setIsSubmitting(true);
           await deleteUser(userId);
           fetchUsers();
-          showToast("User deleted permanently", "success");
+          showToast('User deleted permanently', 'success');
           setConfirmModal(null);
         } catch (error) {
-          showToast("Failed to delete user", "error");
+          showToast('Failed to delete user', 'error');
         } finally {
           setIsSubmitting(false);
         }
@@ -579,30 +561,18 @@ export default function AdminDashboard() {
     if (!selectedUser || !xpAmount) return;
     try {
       setIsSubmitting(true);
-      if (xpAction === "give")
-        await giveUserXP(
-          selectedUser.uid,
-          Number(xpAmount),
-          xpReason || "Admin bonus",
-        );
-      else
-        await removeUserXP(
-          selectedUser.uid,
-          Number(xpAmount),
-          xpReason || "Admin penalty",
-        );
+      if (xpAction === 'give')
+        await giveUserXP(selectedUser.uid, Number(xpAmount), xpReason || 'Admin bonus');
+      else await removeUserXP(selectedUser.uid, Number(xpAmount), xpReason || 'Admin penalty');
 
       fetchUsers();
       setShowXPModal(false);
-      setXpAmount("");
-      setXpReason("");
+      setXpAmount('');
+      setXpReason('');
 
-      showToast(
-        `XP ${xpAction === "give" ? "awarded" : "removed"} successfully`,
-        "success",
-      );
+      showToast(`XP ${xpAction === 'give' ? 'awarded' : 'removed'} successfully`, 'success');
     } catch (error) {
-      showToast("Failed to update XP", "error");
+      showToast('Failed to update XP', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -611,15 +581,14 @@ export default function AdminDashboard() {
   // --- HELPERS ---
   const getRoleBadge = (role: string) => {
     const styles = {
-      admin: "bg-red-500/10 text-red-500 border-red-500/20",
-      user: "bg-zinc-500/10 text-zinc-400 border-zinc-500/20",
+      admin: 'bg-red-500/10 text-red-500 border-red-500/20',
+      user: 'bg-zinc-500/10 text-zinc-400 border-zinc-500/20',
     };
     const icons = {
       admin: <Crown className="w-3 h-3 mr-1" />,
       user: <Users className="w-3 h-3 mr-1" />,
     };
-    const roleKey =
-      role === "moderator" ? "user" : (role as keyof typeof styles);
+    const roleKey = role === 'moderator' ? 'user' : (role as keyof typeof styles);
 
     return (
       <span
@@ -634,18 +603,16 @@ export default function AdminDashboard() {
     let filtered = users;
     if (searchTerm) {
       filtered = filtered.filter(
-        (user) =>
+        user =>
           user.displayName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.email.toLowerCase().includes(searchTerm.toLowerCase()),
+          user.email.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
-    if (roleFilter !== "all") {
-      filtered = filtered.filter((user) => user.role === roleFilter);
+    if (roleFilter !== 'all') {
+      filtered = filtered.filter(user => user.role === roleFilter);
     }
-    if (statusFilter !== "all") {
-      filtered = filtered.filter((user) =>
-        statusFilter === "active" ? !user.banned : user.banned,
-      );
+    if (statusFilter !== 'all') {
+      filtered = filtered.filter(user => (statusFilter === 'active' ? !user.banned : user.banned));
     }
     setFilteredUsers(filtered);
     setCurrentPage(1);
@@ -669,13 +636,11 @@ export default function AdminDashboard() {
         Checking permissions...
       </div>
     );
-  if (!user || !ADMIN_EMAILS.includes(user.email || ""))
+  if (!user || !ADMIN_EMAILS.includes(user.email || ''))
     return (
       <AppShell>
         <Container className="pt-32 text-center">
-          <h1 className="text-3xl font-bold text-red-500 mb-2">
-            Access Denied
-          </h1>
+          <h1 className="text-3xl font-bold text-red-500 mb-2">Access Denied</h1>
           <a href="/">
             <Button>Go Home</Button>
           </a>
@@ -689,12 +654,12 @@ export default function AdminDashboard() {
 
       {/* --- TOASTS --- */}
       <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none">
-        {toasts.map((toast) => (
+        {toasts.map(toast => (
           <div
             key={toast.id}
-            className={`pointer-events-auto px-4 py-3 rounded-xl shadow-2xl border flex items-center gap-3 animate-in slide-in-from-right-full duration-300 ${toast.type === "success" ? "bg-zinc-900 border-green-500/20 text-green-400" : "bg-zinc-900 border-red-500/20 text-red-400"}`}
+            className={`pointer-events-auto px-4 py-3 rounded-xl shadow-2xl border flex items-center gap-3 animate-in slide-in-from-right-full duration-300 ${toast.type === 'success' ? 'bg-zinc-900 border-green-500/20 text-green-400' : 'bg-zinc-900 border-red-500/20 text-red-400'}`}
           >
-            {toast.type === "success" ? (
+            {toast.type === 'success' ? (
               <CheckCircle2 className="w-5 h-5" />
             ) : (
               <AlertCircle className="w-5 h-5" />
@@ -708,26 +673,23 @@ export default function AdminDashboard() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 border-b border-zinc-800 pb-6">
           <div>
             <h1 className="text-3xl font-bold text-white">Admin Dashboard</h1>
-            <p className="text-zinc-400 text-sm mt-1">
-              Manage platform content.
-            </p>
+            <p className="text-zinc-400 text-sm mt-1">Manage platform content.</p>
           </div>
           <div className="px-3 py-1 rounded-full bg-red-900/20 text-red-400 text-xs font-bold border border-red-900/30 flex items-center w-fit">
-            <span className="w-2 h-2 rounded-full bg-red-500 mr-2 animate-pulse"></span>{" "}
-            Admin Mode
+            <span className="w-2 h-2 rounded-full bg-red-500 mr-2 animate-pulse"></span> Admin Mode
           </div>
         </div>
 
         {/* --- TABS --- */}
         <div className="flex gap-2 mb-8 bg-zinc-900/50 p-1.5 rounded-xl w-fit border border-zinc-800">
-          {["courses", "announcements", "events", "users"].map((tab) => (
+          {['courses', 'announcements', 'events', 'users'].map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab as any)}
               className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
                 activeTab === tab
-                  ? "bg-red-600 text-white shadow-lg shadow-red-900/20"
-                  : "text-zinc-500 hover:text-zinc-300 hover:bg-white/5"
+                  ? 'bg-red-600 text-white shadow-lg shadow-red-900/20'
+                  : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/5'
               }`}
             >
               {tab}
@@ -737,7 +699,7 @@ export default function AdminDashboard() {
 
         <div className="grid gap-10 lg:grid-cols-12 items-start">
           {/* ======================= COURSES TAB ======================= */}
-          {activeTab === "courses" && (
+          {activeTab === 'courses' && (
             <>
               {/* LEFT: CREATE COURSE */}
               <div className="lg:col-span-5">
@@ -752,7 +714,7 @@ export default function AdminDashboard() {
                         label="Course Title"
                         placeholder="e.g. System Design Cohort"
                         value={newTitle}
-                        onChange={(e) => setNewTitle(e.target.value)}
+                        onChange={e => setNewTitle(e.target.value)}
                         required
                       />
                       <div className="grid grid-cols-2 gap-4">
@@ -760,25 +722,25 @@ export default function AdminDashboard() {
                           label="Date"
                           type="date"
                           value={startDate}
-                          onChange={(e) => setStartDate(e.target.value)}
+                          onChange={e => setStartDate(e.target.value)}
                           required
                         />
                         <Input
                           label="Duration"
                           placeholder="e.g. 10 Weeks"
                           value={duration}
-                          onChange={(e) => setDuration(e.target.value)}
+                          onChange={e => setDuration(e.target.value)}
                         />
                       </div>
                       <Input
                         label="Language"
                         value={language}
-                        onChange={(e) => setLanguage(e.target.value)}
+                        onChange={e => setLanguage(e.target.value)}
                       />
                       <Input
                         label="Description"
                         value={newDesc}
-                        onChange={(e) => setNewDesc(e.target.value)}
+                        onChange={e => setNewDesc(e.target.value)}
                       />
                     </div>
                     {/* Media */}
@@ -786,12 +748,12 @@ export default function AdminDashboard() {
                       <Input
                         label="Thumbnail URL"
                         value={thumbnailUrl}
-                        onChange={(e) => setThumbnailUrl(e.target.value)}
+                        onChange={e => setThumbnailUrl(e.target.value)}
                       />
                       <Input
                         label="Trailer Video URL"
                         value={videoUrl}
-                        onChange={(e) => setVideoUrl(e.target.value)}
+                        onChange={e => setVideoUrl(e.target.value)}
                       />
                     </div>
                     {/* Prerequisites */}
@@ -802,18 +764,16 @@ export default function AdminDashboard() {
                       <textarea
                         className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white min-h-[80px]"
                         value={prereqsInput}
-                        onChange={(e) => setPrereqsInput(e.target.value)}
+                        onChange={e => setPrereqsInput(e.target.value)}
                       />
                     </div>
                     {/* Outcomes */}
                     <div className="space-y-2 border-b border-zinc-800 pb-4">
-                      <label className="text-xs font-bold text-zinc-400 uppercase">
-                        Outcomes
-                      </label>
+                      <label className="text-xs font-bold text-zinc-400 uppercase">Outcomes</label>
                       <div className="flex gap-2">
                         <Input
                           value={currOutcome}
-                          onChange={(e) => setCurrOutcome(e.target.value)}
+                          onChange={e => setCurrOutcome(e.target.value)}
                           placeholder="Add outcome"
                         />
                         <Button type="button" onClick={addOutcome} size="sm">
@@ -829,11 +789,7 @@ export default function AdminDashboard() {
                             {o}
                             <button
                               type="button"
-                              onClick={() =>
-                                setOutcomes(
-                                  outcomes.filter((_, idx) => idx !== i),
-                                )
-                              }
+                              onClick={() => setOutcomes(outcomes.filter((_, idx) => idx !== i))}
                               className="text-red-500"
                             >
                               ✕
@@ -851,16 +807,12 @@ export default function AdminDashboard() {
                         <Input
                           placeholder="Title"
                           value={resForm.title}
-                          onChange={(e) =>
-                            setResForm({ ...resForm, title: e.target.value })
-                          }
+                          onChange={e => setResForm({ ...resForm, title: e.target.value })}
                         />
                         <select
                           className="bg-black border border-zinc-700 text-white text-sm rounded-xl px-3 outline-none focus:border-red-500"
                           value={resForm.type}
-                          onChange={(e) =>
-                            setResForm({ ...resForm, type: e.target.value })
-                          }
+                          onChange={e => setResForm({ ...resForm, type: e.target.value })}
                         >
                           <option value="github">GitHub</option>
                           <option value="notes">Notes</option>
@@ -871,16 +823,12 @@ export default function AdminDashboard() {
                       <Input
                         placeholder="Link"
                         value={resForm.link}
-                        onChange={(e) =>
-                          setResForm({ ...resForm, link: e.target.value })
-                        }
+                        onChange={e => setResForm({ ...resForm, link: e.target.value })}
                       />
                       <Input
                         placeholder="Description"
                         value={resForm.desc}
-                        onChange={(e) =>
-                          setResForm({ ...resForm, desc: e.target.value })
-                        }
+                        onChange={e => setResForm({ ...resForm, desc: e.target.value })}
                       />
                       <Button
                         type="button"
@@ -903,11 +851,7 @@ export default function AdminDashboard() {
                             </span>
                             <button
                               type="button"
-                              onClick={() =>
-                                setResources(
-                                  resources.filter((_, idx) => idx !== i),
-                                )
-                              }
+                              onClick={() => setResources(resources.filter((_, idx) => idx !== i))}
                               className="text-red-500"
                             >
                               ✕
@@ -924,17 +868,13 @@ export default function AdminDashboard() {
                       <Input
                         placeholder="Question"
                         value={faqForm.question}
-                        onChange={(e) =>
-                          setFaqForm({ ...faqForm, question: e.target.value })
-                        }
+                        onChange={e => setFaqForm({ ...faqForm, question: e.target.value })}
                       />
                       <textarea
                         className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none min-h-[60px]"
                         placeholder="Answer..."
                         value={faqForm.answer}
-                        onChange={(e) =>
-                          setFaqForm({ ...faqForm, answer: e.target.value })
-                        }
+                        onChange={e => setFaqForm({ ...faqForm, answer: e.target.value })}
                       />
                       <Button
                         type="button"
@@ -954,9 +894,7 @@ export default function AdminDashboard() {
                             <span className="line-clamp-1">{f.question}</span>
                             <button
                               type="button"
-                              onClick={() =>
-                                setFaqs(faqs.filter((_, idx) => idx !== i))
-                              }
+                              onClick={() => setFaqs(faqs.filter((_, idx) => idx !== i))}
                               className="text-red-500"
                             >
                               ✕
@@ -966,7 +904,7 @@ export default function AdminDashboard() {
                       </div>
                     </div>
                     <Button type="submit" disabled={isSubmitting} fullWidth>
-                      {isSubmitting ? "Creating..." : "Create Course"}
+                      {isSubmitting ? 'Creating...' : 'Create Course'}
                     </Button>
                   </form>
                 </Card>
@@ -977,7 +915,7 @@ export default function AdminDashboard() {
                 <h3 className="text-lg font-bold text-white mb-4">
                   Existing Courses ({courses.length})
                 </h3>
-                {courses.map((course) => (
+                {courses.map(course => (
                   <div
                     key={course.id}
                     className="group p-6 rounded-2xl border border-zinc-800 bg-zinc-900 hover:border-zinc-700 transition-all flex flex-col justify-between gap-6 shadow-sm hover:shadow-md"
@@ -988,26 +926,21 @@ export default function AdminDashboard() {
                           {course.title}
                         </h4>
                         <span
-                          className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded border ${course.status === "Coming Soon" ? "bg-yellow-500/10 text-yellow-500 border-yellow-500/20" : "bg-green-500/10 text-green-500 border-green-500/20"}`}
+                          className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded border ${course.status === 'Coming Soon' ? 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' : 'bg-green-500/10 text-green-500 border-green-500/20'}`}
                         >
-                          {course.status || "Active"}
+                          {course.status || 'Active'}
                         </span>
                       </div>
-                      <p className="text-sm text-zinc-400 line-clamp-2">
-                        {course.description}
-                      </p>
+                      <p className="text-sm text-zinc-400 line-clamp-2">{course.description}</p>
                       <div className="flex items-center gap-3 text-xs font-mono text-zinc-500 mt-2">
                         <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3" />{" "}
-                          {course.duration || "Self Paced"}
+                          <Clock className="w-3 h-3" /> {course.duration || 'Self Paced'}
                         </span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 pt-4 border-t border-zinc-800/50">
                       <button
-                        onClick={() =>
-                          router.push(`/admin/courses/${course.id}`)
-                        }
+                        onClick={() => router.push(`/admin/courses/${course.id}`)}
                         className="flex-1 flex items-center justify-center gap-2 bg-white hover:bg-zinc-200 text-black text-xs font-bold uppercase tracking-wider py-2.5 rounded-lg transition-colors"
                       >
                         Manage <ExternalLink className="w-3 h-3" />
@@ -1020,7 +953,7 @@ export default function AdminDashboard() {
                       </button>
                       <button
                         onClick={async () => {
-                          if (confirm("Delete?")) {
+                          if (confirm('Delete?')) {
                             await deleteCourse(course.id);
                             fetchCourses();
                           }
@@ -1037,7 +970,7 @@ export default function AdminDashboard() {
           )}
 
           {/* ======================= ANNOUNCEMENTS TAB ======================= */}
-          {activeTab === "announcements" && (
+          {activeTab === 'announcements' && (
             <>
               {/* LEFT: CREATE/EDIT ANNOUNCEMENT */}
               <div className="lg:col-span-5">
@@ -1045,7 +978,7 @@ export default function AdminDashboard() {
                   <div className="flex justify-between items-center mb-6">
                     <h3 className="text-lg font-bold text-white flex items-center gap-2">
                       <Megaphone className="w-5 h-5 text-red-500" />
-                      {editingAnnId ? "Edit Announcement" : "Post Announcement"}
+                      {editingAnnId ? 'Edit Announcement' : 'Post Announcement'}
                     </h3>
                     {editingAnnId && (
                       <button
@@ -1056,42 +989,29 @@ export default function AdminDashboard() {
                       </button>
                     )}
                   </div>
-                  <form
-                    onSubmit={handleAnnouncementSubmit}
-                    className="space-y-6"
-                  >
+                  <form onSubmit={handleAnnouncementSubmit} className="space-y-6">
                     <Input
                       label="Title"
                       placeholder="e.g. System Maintenance"
                       value={annForm.title}
-                      onChange={(e) =>
-                        setAnnForm({ ...annForm, title: e.target.value })
-                      }
+                      onChange={e => setAnnForm({ ...annForm, title: e.target.value })}
                       required
                     />
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-zinc-400 uppercase">
-                        Message
-                      </label>
+                      <label className="text-xs font-bold text-zinc-400 uppercase">Message</label>
                       <textarea
                         className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none min-h-[100px]"
                         value={annForm.message}
-                        onChange={(e) =>
-                          setAnnForm({ ...annForm, message: e.target.value })
-                        }
+                        onChange={e => setAnnForm({ ...annForm, message: e.target.value })}
                         required
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-zinc-400 uppercase">
-                        Type
-                      </label>
+                      <label className="text-xs font-bold text-zinc-400 uppercase">Type</label>
                       <select
                         className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none"
                         value={annForm.type}
-                        onChange={(e) =>
-                          setAnnForm({ ...annForm, type: e.target.value })
-                        }
+                        onChange={e => setAnnForm({ ...annForm, type: e.target.value })}
                       >
                         <option value="info">Info (Blue)</option>
                         <option value="alert">Alert (Red)</option>
@@ -1103,25 +1023,21 @@ export default function AdminDashboard() {
                         label="Link URL"
                         placeholder="https://..."
                         value={annForm.link}
-                        onChange={(e) =>
-                          setAnnForm({ ...annForm, link: e.target.value })
-                        }
+                        onChange={e => setAnnForm({ ...annForm, link: e.target.value })}
                       />
                       <Input
                         label="Link Text"
                         placeholder="e.g. Join Now"
                         value={annForm.linkLabel}
-                        onChange={(e) =>
-                          setAnnForm({ ...annForm, linkLabel: e.target.value })
-                        }
+                        onChange={e => setAnnForm({ ...annForm, linkLabel: e.target.value })}
                       />
                     </div>
                     <Button type="submit" disabled={isSubmitting} fullWidth>
                       {isSubmitting
-                        ? "Saving..."
+                        ? 'Saving...'
                         : editingAnnId
-                          ? "Update Announcement"
-                          : "Post Announcement"}
+                          ? 'Update Announcement'
+                          : 'Post Announcement'}
                     </Button>
                   </form>
                 </Card>
@@ -1129,7 +1045,7 @@ export default function AdminDashboard() {
 
               {/* RIGHT: ANNOUNCEMENT LIST */}
               <div className="lg:col-span-7 space-y-4">
-                {announcements.map((ann) => (
+                {announcements.map(ann => (
                   <div
                     key={ann.id}
                     className="p-5 rounded-2xl bg-zinc-900 border border-zinc-800 flex justify-between items-start gap-4 hover:border-zinc-700 transition-colors"
@@ -1138,28 +1054,25 @@ export default function AdminDashboard() {
                       <div className="flex items-center gap-3 mb-1">
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider ${
-                            ann.type === "alert"
-                              ? "bg-red-500/10 text-red-500 border border-red-500/20"
-                              : ann.type === "success"
-                                ? "bg-green-500/10 text-green-500 border border-green-500/20"
-                                : "bg-blue-500/10 text-blue-500 border border-blue-500/20"
+                            ann.type === 'alert'
+                              ? 'bg-red-500/10 text-red-500 border border-red-500/20'
+                              : ann.type === 'success'
+                                ? 'bg-green-500/10 text-green-500 border border-green-500/20'
+                                : 'bg-blue-500/10 text-blue-500 border border-blue-500/20'
                           }`}
                         >
                           {ann.type}
                         </span>
                         <h4 className="text-white font-bold">{ann.title}</h4>
                       </div>
-                      <p className="text-sm text-zinc-400 whitespace-pre-line">
-                        {ann.message}
-                      </p>
+                      <p className="text-sm text-zinc-400 whitespace-pre-line">{ann.message}</p>
                       {ann.link && (
                         <a
                           href={ann.link}
                           target="_blank"
                           className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 mt-2 font-bold uppercase tracking-wider"
                         >
-                          <LinkIcon className="w-3 h-3" />{" "}
-                          {ann.linkLabel || "View Link"}
+                          <LinkIcon className="w-3 h-3" /> {ann.linkLabel || 'View Link'}
                         </a>
                       )}
                     </div>
@@ -1180,16 +1093,14 @@ export default function AdminDashboard() {
                   </div>
                 ))}
                 {announcements.length === 0 && (
-                  <div className="text-zinc-500 text-center py-10">
-                    No announcements yet.
-                  </div>
+                  <div className="text-zinc-500 text-center py-10">No announcements yet.</div>
                 )}
               </div>
             </>
           )}
 
           {/* ======================= EVENTS TAB ======================= */}
-          {activeTab === "events" && (
+          {activeTab === 'events' && (
             <>
               {/* LEFT: CREATE EVENT */}
               <div className="lg:col-span-5">
@@ -1202,54 +1113,42 @@ export default function AdminDashboard() {
                       label="Event Title"
                       placeholder="e.g. Weekly QA"
                       value={eventForm.title}
-                      onChange={(e) =>
-                        setEventForm({ ...eventForm, title: e.target.value })
-                      }
+                      onChange={e => setEventForm({ ...eventForm, title: e.target.value })}
                       required
                     />
                     <Input
                       label="Host Name"
                       placeholder="e.g. CTO Bhaiya"
                       value={eventForm.host}
-                      onChange={(e) =>
-                        setEventForm({ ...eventForm, host: e.target.value })
-                      }
+                      onChange={e => setEventForm({ ...eventForm, host: e.target.value })}
                       required
                     />
                     <Input
                       label="Time Display"
                       placeholder="e.g. Tomorrow, 8:00 PM"
                       value={eventForm.time}
-                      onChange={(e) =>
-                        setEventForm({ ...eventForm, time: e.target.value })
-                      }
+                      onChange={e => setEventForm({ ...eventForm, time: e.target.value })}
                       required
                     />
                     <Input
                       label="Join Link"
                       placeholder="https://..."
                       value={eventForm.link}
-                      onChange={(e) =>
-                        setEventForm({ ...eventForm, link: e.target.value })
-                      }
+                      onChange={e => setEventForm({ ...eventForm, link: e.target.value })}
                     />
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-zinc-400 uppercase">
-                        Type
-                      </label>
+                      <label className="text-xs font-bold text-zinc-400 uppercase">Type</label>
                       <select
                         className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none"
                         value={eventForm.type}
-                        onChange={(e) =>
-                          setEventForm({ ...eventForm, type: e.target.value })
-                        }
+                        onChange={e => setEventForm({ ...eventForm, type: e.target.value })}
                       >
                         <option value="live_class">Live Class</option>
                         <option value="meeting">Meeting</option>
                       </select>
                     </div>
                     <Button type="submit" disabled={isSubmitting} fullWidth>
-                      {isSubmitting ? "Scheduling..." : "Schedule Event"}
+                      {isSubmitting ? 'Scheduling...' : 'Schedule Event'}
                     </Button>
                   </form>
                 </Card>
@@ -1257,7 +1156,7 @@ export default function AdminDashboard() {
 
               {/* RIGHT: EVENT LIST */}
               <div className="lg:col-span-7 space-y-4">
-                {events.map((ev) => (
+                {events.map(ev => (
                   <div
                     key={ev.id}
                     className="p-5 rounded-2xl bg-zinc-900 border border-zinc-800 flex justify-between items-center gap-4"
@@ -1265,12 +1164,12 @@ export default function AdminDashboard() {
                     <div className="flex items-center gap-4">
                       <div
                         className={`w-12 h-12 rounded-xl flex items-center justify-center border ${
-                          ev.type === "live_class"
-                            ? "bg-red-500/10 border-red-500/20 text-red-500"
-                            : "bg-blue-500/10 border-blue-500/20 text-blue-500"
+                          ev.type === 'live_class'
+                            ? 'bg-red-500/10 border-red-500/20 text-red-500'
+                            : 'bg-blue-500/10 border-blue-500/20 text-blue-500'
                         }`}
                       >
-                        {ev.type === "live_class" ? (
+                        {ev.type === 'live_class' ? (
                           <Video className="w-6 h-6" />
                         ) : (
                           <Users className="w-6 h-6" />
@@ -1297,50 +1196,48 @@ export default function AdminDashboard() {
                   </div>
                 ))}
                 {events.length === 0 && (
-                  <div className="text-zinc-500 text-center py-10">
-                    No upcoming events.
-                  </div>
+                  <div className="text-zinc-500 text-center py-10">No upcoming events.</div>
                 )}
               </div>
             </>
           )}
 
           {/* ======================= USERS TAB ======================= */}
-          {activeTab === "users" && (
+          {activeTab === 'users' && (
             <div className="lg:col-span-12 space-y-6">
               {/* --- STATS GRID --- */}
               {statistics && (
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                   {[
                     {
-                      label: "Total Users",
+                      label: 'Total Users',
                       value: statistics.totalUsers,
                       icon: Users,
-                      color: "text-blue-500",
+                      color: 'text-blue-500',
                     },
                     {
-                      label: "Active",
+                      label: 'Active',
                       value: statistics.activeUsers,
                       icon: UserCheck,
-                      color: "text-green-500",
+                      color: 'text-green-500',
                     },
                     {
-                      label: "Banned",
+                      label: 'Banned',
                       value: statistics.bannedUsers,
                       icon: UserX,
-                      color: "text-red-500",
+                      color: 'text-red-500',
                     },
                     {
-                      label: "Total XP",
+                      label: 'Total XP',
                       value: statistics.totalXP.toLocaleString(),
                       icon: Star,
-                      color: "text-yellow-500",
+                      color: 'text-yellow-500',
                     },
                     {
-                      label: "Avg XP",
+                      label: 'Avg XP',
                       value: statistics.averageXP,
                       icon: TrendingUp,
-                      color: "text-purple-500",
+                      color: 'text-purple-500',
                     },
                   ].map((stat, i) => (
                     <Card
@@ -1350,9 +1247,7 @@ export default function AdminDashboard() {
                       <div className="flex items-start justify-between mb-2">
                         <stat.icon className={`w-5 h-5 ${stat.color}`} />
                       </div>
-                      <div className="text-2xl font-bold text-white">
-                        {stat.value}
-                      </div>
+                      <div className="text-2xl font-bold text-white">{stat.value}</div>
                       <div className="text-xs text-zinc-500 font-medium uppercase tracking-wide">
                         {stat.label}
                       </div>
@@ -1369,14 +1264,14 @@ export default function AdminDashboard() {
                     type="text"
                     placeholder="Search users by name or email..."
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onChange={e => setSearchTerm(e.target.value)}
                     className="w-full bg-black border border-zinc-800 text-white text-sm rounded-lg pl-10 pr-4 py-2.5 focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none transition-all placeholder:text-zinc-600"
                   />
                 </div>
                 <div className="flex gap-2">
                   <select
                     value={roleFilter}
-                    onChange={(e) => setRoleFilter(e.target.value as any)}
+                    onChange={e => setRoleFilter(e.target.value as any)}
                     className="bg-black border border-zinc-800 text-white text-sm rounded-lg px-4 py-2.5 outline-none focus:border-red-500 min-w-[120px]"
                   >
                     <option value="all">All Roles</option>
@@ -1385,7 +1280,7 @@ export default function AdminDashboard() {
                   </select>
                   <select
                     value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value as any)}
+                    onChange={e => setStatusFilter(e.target.value as any)}
                     className="bg-black border border-zinc-800 text-white text-sm rounded-lg px-4 py-2.5 outline-none focus:border-red-500 min-w-[120px]"
                   >
                     <option value="all">All Status</option>
@@ -1399,21 +1294,14 @@ export default function AdminDashboard() {
               {usersLoading ? (
                 <div className="space-y-4">
                   {[...Array(5)].map((_, i) => (
-                    <div
-                      key={i}
-                      className="h-16 bg-zinc-900/50 rounded-xl animate-pulse"
-                    />
+                    <div key={i} className="h-16 bg-zinc-900/50 rounded-xl animate-pulse" />
                   ))}
                 </div>
               ) : filteredUsers.length === 0 ? (
                 <div className="text-center py-20 border border-dashed border-zinc-800 rounded-xl">
                   <Search className="w-12 h-12 text-zinc-700 mx-auto mb-4" />
-                  <h3 className="text-xl font-bold text-white">
-                    No users found
-                  </h3>
-                  <p className="text-zinc-500">
-                    Try adjusting your search or filters.
-                  </p>
+                  <h3 className="text-xl font-bold text-white">No users found</h3>
+                  <p className="text-zinc-500">Try adjusting your search or filters.</p>
                 </div>
               ) : (
                 <>
@@ -1430,7 +1318,7 @@ export default function AdminDashboard() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-zinc-800">
-                        {currentUsers.map((user) => (
+                        {currentUsers.map(user => (
                           <tr
                             key={user.uid}
                             className="hover:bg-zinc-900/50 transition-colors group"
@@ -1438,16 +1326,12 @@ export default function AdminDashboard() {
                             <td className="px-6 py-4">
                               <div>
                                 <div className="font-medium text-white">
-                                  {user.displayName || "Anonymous"}
+                                  {user.displayName || 'Anonymous'}
                                 </div>
-                                <div className="text-zinc-500 text-xs">
-                                  {user.email}
-                                </div>
+                                <div className="text-zinc-500 text-xs">{user.email}</div>
                               </div>
                             </td>
-                            <td className="px-6 py-4">
-                              {getRoleBadge(user.role)}
-                            </td>
+                            <td className="px-6 py-4">{getRoleBadge(user.role)}</td>
                             <td className="px-6 py-4">
                               {user.banned ? (
                                 <span className="inline-flex items-center text-xs font-bold text-red-500 bg-red-500/10 px-2 py-1 rounded">
@@ -1462,12 +1346,11 @@ export default function AdminDashboard() {
                             <td className="px-6 py-4">
                               <div className="flex flex-col gap-1 text-xs text-zinc-400">
                                 <span className="flex items-center gap-1">
-                                  <Star className="w-3 h-3 text-yellow-500" />{" "}
+                                  <Star className="w-3 h-3 text-yellow-500" />{' '}
                                   {user.xp.toLocaleString()}
                                 </span>
                                 <span className="flex items-center gap-1">
-                                  <Activity className="w-3 h-3 text-green-500" />{" "}
-                                  {user.streak} days
+                                  <Activity className="w-3 h-3 text-green-500" /> {user.streak} days
                                 </span>
                               </div>
                             </td>
@@ -1492,8 +1375,8 @@ export default function AdminDashboard() {
                                 </button>
                                 <button
                                   onClick={() => handleBanToggle(user)}
-                                  className={`p-2 rounded-lg text-zinc-400 ${user.banned ? "hover:bg-green-900/20 hover:text-green-500" : "hover:bg-red-900/20 hover:text-red-500"} transition-colors`}
-                                  title={user.banned ? "Unban" : "Ban"}
+                                  className={`p-2 rounded-lg text-zinc-400 ${user.banned ? 'hover:bg-green-900/20 hover:text-green-500' : 'hover:bg-red-900/20 hover:text-red-500'} transition-colors`}
+                                  title={user.banned ? 'Unban' : 'Ban'}
                                 >
                                   {user.banned ? (
                                     <ShieldCheck className="w-4 h-4" />
@@ -1518,30 +1401,24 @@ export default function AdminDashboard() {
 
                   {/* Mobile Card View */}
                   <div className="md:hidden space-y-4">
-                    {currentUsers.map((user) => (
-                      <Card
-                        key={user.uid}
-                        className="p-5 border-zinc-800 bg-zinc-900"
-                      >
+                    {currentUsers.map(user => (
+                      <Card key={user.uid} className="p-5 border-zinc-800 bg-zinc-900">
                         <div className="flex justify-between items-start mb-4">
                           <div>
                             <h3 className="font-bold text-white text-sm">
-                              {user.displayName || "Anonymous"}
+                              {user.displayName || 'Anonymous'}
                             </h3>
-                            <p className="text-xs text-zinc-500">
-                              {user.email}
-                            </p>
+                            <p className="text-xs text-zinc-500">{user.email}</p>
                           </div>
                           {getRoleBadge(user.role)}
                         </div>
                         <div className="grid grid-cols-2 gap-2 mb-4 text-xs">
                           <div className="bg-zinc-950/50 p-2 rounded flex items-center gap-2 text-zinc-300">
-                            <Star className="w-3 h-3 text-yellow-500" />{" "}
-                            {user.xp.toLocaleString()} XP
+                            <Star className="w-3 h-3 text-yellow-500" /> {user.xp.toLocaleString()}{' '}
+                            XP
                           </div>
                           <div className="bg-zinc-950/50 p-2 rounded flex items-center gap-2 text-zinc-300">
-                            <Activity className="w-3 h-3 text-green-500" />{" "}
-                            {user.streak} Streak
+                            <Activity className="w-3 h-3 text-green-500" /> {user.streak} Streak
                           </div>
                         </div>
                         <div className="flex gap-2 border-t border-zinc-800 pt-3">
@@ -1562,9 +1439,9 @@ export default function AdminDashboard() {
                           </button>
                           <button
                             onClick={() => handleBanToggle(user)}
-                            className={`flex-1 py-2 rounded text-xs font-bold ${user.banned ? "bg-green-900/20 text-green-500" : "bg-red-900/20 text-red-500"}`}
+                            className={`flex-1 py-2 rounded text-xs font-bold ${user.banned ? 'bg-green-900/20 text-green-500' : 'bg-red-900/20 text-red-500'}`}
                           >
-                            {user.banned ? "Unban" : "Ban"}
+                            {user.banned ? 'Unban' : 'Ban'}
                           </button>
                         </div>
                       </Card>
@@ -1575,24 +1452,18 @@ export default function AdminDashboard() {
                   {totalPages > 1 && (
                     <div className="flex justify-center items-center gap-4 mt-8">
                       <button
-                        onClick={() =>
-                          setCurrentPage((prev) => Math.max(prev - 1, 1))
-                        }
+                        onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                         disabled={currentPage === 1}
                         className="p-2 rounded-lg bg-zinc-800 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-zinc-700 text-white transition-colors"
                       >
                         <ChevronLeft className="w-5 h-5" />
                       </button>
                       <span className="text-sm font-medium text-zinc-400">
-                        Page <span className="text-white">{currentPage}</span>{" "}
-                        of <span className="text-white">{totalPages}</span>
+                        Page <span className="text-white">{currentPage}</span> of{' '}
+                        <span className="text-white">{totalPages}</span>
                       </span>
                       <button
-                        onClick={() =>
-                          setCurrentPage((prev) =>
-                            Math.min(prev + 1, totalPages),
-                          )
-                        }
+                        onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                         disabled={currentPage === totalPages}
                         className="p-2 rounded-lg bg-zinc-800 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-zinc-700 text-white transition-colors"
                       >
@@ -1625,7 +1496,7 @@ export default function AdminDashboard() {
                   <Input
                     label="Title"
                     value={editingCourse.title}
-                    onChange={(e) =>
+                    onChange={e =>
                       setEditingCourse({
                         ...editingCourse,
                         title: e.target.value,
@@ -1636,7 +1507,7 @@ export default function AdminDashboard() {
                     label="Start Date"
                     type="date"
                     value={editingCourse.startDate}
-                    onChange={(e) =>
+                    onChange={e =>
                       setEditingCourse({
                         ...editingCourse,
                         startDate: e.target.value,
@@ -1647,7 +1518,7 @@ export default function AdminDashboard() {
                 <Input
                   label="Duration"
                   value={editingCourse.duration}
-                  onChange={(e) =>
+                  onChange={e =>
                     setEditingCourse({
                       ...editingCourse,
                       duration: e.target.value,
@@ -1657,7 +1528,7 @@ export default function AdminDashboard() {
                 <Input
                   label="Description"
                   value={editingCourse.description}
-                  onChange={(e) =>
+                  onChange={e =>
                     setEditingCourse({
                       ...editingCourse,
                       description: e.target.value,
@@ -1667,7 +1538,7 @@ export default function AdminDashboard() {
                 <Input
                   label="Language"
                   value={editingCourse.language}
-                  onChange={(e) =>
+                  onChange={e =>
                     setEditingCourse({
                       ...editingCourse,
                       language: e.target.value,
@@ -1679,7 +1550,7 @@ export default function AdminDashboard() {
                   <Input
                     label="Thumbnail"
                     value={editingCourse.thumbnailUrl}
-                    onChange={(e) =>
+                    onChange={e =>
                       setEditingCourse({
                         ...editingCourse,
                         thumbnailUrl: e.target.value,
@@ -1689,7 +1560,7 @@ export default function AdminDashboard() {
                   <Input
                     label="Trailer Video"
                     value={editingCourse.launchVideoUrl}
-                    onChange={(e) =>
+                    onChange={e =>
                       setEditingCourse({
                         ...editingCourse,
                         launchVideoUrl: e.target.value,
@@ -1699,13 +1570,11 @@ export default function AdminDashboard() {
                 </div>
                 {/* Prerequisites */}
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-zinc-400 uppercase">
-                    Prerequisites
-                  </label>
+                  <label className="text-xs font-bold text-zinc-400 uppercase">Prerequisites</label>
                   <textarea
                     className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white min-h-[100px]"
                     value={editingCourse.prerequisitesInput}
-                    onChange={(e) =>
+                    onChange={e =>
                       setEditingCourse({
                         ...editingCourse,
                         prerequisitesInput: e.target.value,
@@ -1724,60 +1593,45 @@ export default function AdminDashboard() {
                       type="button"
                       size="sm"
                       onClick={() => {
-                        const val = (
-                          document.getElementById(
-                            "edit-outcome",
-                          ) as HTMLInputElement
-                        ).value;
+                        const val = (document.getElementById('edit-outcome') as HTMLInputElement)
+                          .value;
                         if (val) {
                           setEditingCourse({
                             ...editingCourse,
-                            learningOutcomes: [
-                              ...(editingCourse.learningOutcomes || []),
-                              val,
-                            ],
+                            learningOutcomes: [...(editingCourse.learningOutcomes || []), val],
                           });
-                          (
-                            document.getElementById(
-                              "edit-outcome",
-                            ) as HTMLInputElement
-                          ).value = "";
+                          (document.getElementById('edit-outcome') as HTMLInputElement).value = '';
                         }
                       }}
                     >
                       +
                     </Button>
                   </div>
-                  {(editingCourse.learningOutcomes || []).map(
-                    (o: string, i: number) => (
-                      <div
-                        key={i}
-                        className="text-xs bg-zinc-900 p-2 rounded flex justify-between border border-zinc-800 text-zinc-300"
+                  {(editingCourse.learningOutcomes || []).map((o: string, i: number) => (
+                    <div
+                      key={i}
+                      className="text-xs bg-zinc-900 p-2 rounded flex justify-between border border-zinc-800 text-zinc-300"
+                    >
+                      {o}{' '}
+                      <button
+                        onClick={() =>
+                          setEditingCourse({
+                            ...editingCourse,
+                            learningOutcomes: editingCourse.learningOutcomes.filter(
+                              (_: any, idx: number) => idx !== i
+                            ),
+                          })
+                        }
+                        className="text-red-500"
                       >
-                        {o}{" "}
-                        <button
-                          onClick={() =>
-                            setEditingCourse({
-                              ...editingCourse,
-                              learningOutcomes:
-                                editingCourse.learningOutcomes.filter(
-                                  (_: any, idx: number) => idx !== i,
-                                ),
-                            })
-                          }
-                          className="text-red-500"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    ),
-                  )}
+                        ✕
+                      </button>
+                    </div>
+                  ))}
                 </div>
                 {/* Resources */}
                 <div className="space-y-3">
-                  <label className="text-xs font-bold text-zinc-400 uppercase">
-                    Resources
-                  </label>
+                  <label className="text-xs font-bold text-zinc-400 uppercase">Resources</label>
                   <div className="grid grid-cols-2 gap-2">
                     <Input id="edit-res-title" placeholder="Title" />
                     <select
@@ -1799,26 +1653,14 @@ export default function AdminDashboard() {
                     fullWidth
                     variant="secondary"
                     onClick={() => {
-                      const t = (
-                        document.getElementById(
-                          "edit-res-title",
-                        ) as HTMLInputElement
-                      ).value;
-                      const l = (
-                        document.getElementById(
-                          "edit-res-link",
-                        ) as HTMLInputElement
-                      ).value;
-                      const type = (
-                        document.getElementById(
-                          "edit-res-type",
-                        ) as HTMLSelectElement
-                      ).value;
-                      const desc = (
-                        document.getElementById(
-                          "edit-res-desc",
-                        ) as HTMLInputElement
-                      ).value;
+                      const t = (document.getElementById('edit-res-title') as HTMLInputElement)
+                        .value;
+                      const l = (document.getElementById('edit-res-link') as HTMLInputElement)
+                        .value;
+                      const type = (document.getElementById('edit-res-type') as HTMLSelectElement)
+                        .value;
+                      const desc = (document.getElementById('edit-res-desc') as HTMLInputElement)
+                        .value;
                       if (t && l) {
                         setEditingCourse({
                           ...editingCourse,
@@ -1828,26 +1670,11 @@ export default function AdminDashboard() {
                           ],
                         });
                         // Reset inputs
-                        (
-                          document.getElementById(
-                            "edit-res-title",
-                          ) as HTMLInputElement
-                        ).value = "";
-                        (
-                          document.getElementById(
-                            "edit-res-link",
-                          ) as HTMLInputElement
-                        ).value = "";
-                        (
-                          document.getElementById(
-                            "edit-res-desc",
-                          ) as HTMLInputElement
-                        ).value = "";
-                        (
-                          document.getElementById(
-                            "edit-res-type",
-                          ) as HTMLSelectElement
-                        ).value = "github";
+                        (document.getElementById('edit-res-title') as HTMLInputElement).value = '';
+                        (document.getElementById('edit-res-link') as HTMLInputElement).value = '';
+                        (document.getElementById('edit-res-desc') as HTMLInputElement).value = '';
+                        (document.getElementById('edit-res-type') as HTMLSelectElement).value =
+                          'github';
                       }
                     }}
                   >
@@ -1868,7 +1695,7 @@ export default function AdminDashboard() {
                             setEditingCourse({
                               ...editingCourse,
                               resources: editingCourse.resources.filter(
-                                (_: any, idx: number) => idx !== i,
+                                (_: any, idx: number) => idx !== i
                               ),
                             })
                           }
@@ -1882,9 +1709,7 @@ export default function AdminDashboard() {
                 </div>
                 {/* FAQ */}
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-zinc-400 uppercase">
-                    FAQ
-                  </label>
+                  <label className="text-xs font-bold text-zinc-400 uppercase">FAQ</label>
                   <div className="flex gap-2">
                     <Input id="faq-q" placeholder="Question" />
                     <Input id="faq-a" placeholder="Answer" />
@@ -1892,26 +1717,15 @@ export default function AdminDashboard() {
                       type="button"
                       size="sm"
                       onClick={() => {
-                        const q = (
-                          document.getElementById("faq-q") as HTMLInputElement
-                        ).value;
-                        const a = (
-                          document.getElementById("faq-a") as HTMLInputElement
-                        ).value;
+                        const q = (document.getElementById('faq-q') as HTMLInputElement).value;
+                        const a = (document.getElementById('faq-a') as HTMLInputElement).value;
                         if (q && a) {
                           setEditingCourse({
                             ...editingCourse,
-                            faq: [
-                              ...(editingCourse.faq || []),
-                              { question: q, answer: a },
-                            ],
+                            faq: [...(editingCourse.faq || []), { question: q, answer: a }],
                           });
-                          (
-                            document.getElementById("faq-q") as HTMLInputElement
-                          ).value = "";
-                          (
-                            document.getElementById("faq-a") as HTMLInputElement
-                          ).value = "";
+                          (document.getElementById('faq-q') as HTMLInputElement).value = '';
+                          (document.getElementById('faq-a') as HTMLInputElement).value = '';
                         }
                       }}
                     >
@@ -1923,14 +1737,12 @@ export default function AdminDashboard() {
                       key={i}
                       className="text-xs bg-zinc-900 p-2 rounded flex justify-between border border-zinc-800 text-zinc-300"
                     >
-                      <span>{f.question}</span>{" "}
+                      <span>{f.question}</span>{' '}
                       <button
                         onClick={() =>
                           setEditingCourse({
                             ...editingCourse,
-                            faq: editingCourse.faq.filter(
-                              (_: any, idx: number) => idx !== i,
-                            ),
+                            faq: editingCourse.faq.filter((_: any, idx: number) => idx !== i),
                           })
                         }
                         className="text-red-500"
@@ -1942,10 +1754,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
               <div className="p-6 border-t border-zinc-800 bg-[#09090b] sticky bottom-0 flex justify-end gap-3">
-                <Button
-                  variant="secondary"
-                  onClick={() => setEditingCourse(null)}
-                >
+                <Button variant="secondary" onClick={() => setEditingCourse(null)}>
                   Cancel
                 </Button>
                 <Button onClick={handleUpdateCourse}>Save Changes</Button>
@@ -1962,12 +1771,8 @@ export default function AdminDashboard() {
               onClick={() => setConfirmModal(null)}
             />
             <div className="relative bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-sm shadow-2xl p-6 animate-in fade-in zoom-in-95 duration-200">
-              <h2 className="text-xl font-bold text-white mb-2">
-                {confirmModal.title}
-              </h2>
-              <p className="text-zinc-400 text-sm mb-6">
-                {confirmModal.message}
-              </p>
+              <h2 className="text-xl font-bold text-white mb-2">{confirmModal.title}</h2>
+              <p className="text-zinc-400 text-sm mb-6">{confirmModal.message}</p>
               <div className="flex gap-3">
                 <button
                   onClick={() => setConfirmModal(null)}
@@ -1979,8 +1784,8 @@ export default function AdminDashboard() {
                   onClick={confirmModal.onConfirm}
                   className={`flex-1 py-3 text-white text-sm font-bold rounded-lg transition-colors ${
                     confirmModal.isDestructive
-                      ? "bg-red-600 hover:bg-red-700"
-                      : "bg-blue-600 hover:bg-blue-700"
+                      ? 'bg-red-600 hover:bg-red-700'
+                      : 'bg-blue-600 hover:bg-blue-700'
                   }`}
                 >
                   {confirmModal.actionLabel}
@@ -2000,23 +1805,20 @@ export default function AdminDashboard() {
             <div className="relative bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-md shadow-2xl p-6 animate-in fade-in zoom-in-95 duration-200">
               <h2 className="text-xl font-bold text-white mb-1">Adjust XP</h2>
               <p className="text-zinc-500 text-sm mb-6">
-                Modify experience points for{" "}
-                <span className="text-white font-medium">
-                  {selectedUser.displayName}
-                </span>
-                .
+                Modify experience points for{' '}
+                <span className="text-white font-medium">{selectedUser.displayName}</span>.
               </p>
               <div className="space-y-4">
                 <div className="flex bg-zinc-900 p-1 rounded-lg">
                   <button
-                    onClick={() => setXpAction("give")}
-                    className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${xpAction === "give" ? "bg-zinc-800 text-green-500 shadow-sm" : "text-zinc-500 hover:text-white"}`}
+                    onClick={() => setXpAction('give')}
+                    className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${xpAction === 'give' ? 'bg-zinc-800 text-green-500 shadow-sm' : 'text-zinc-500 hover:text-white'}`}
                   >
                     Give XP
                   </button>
                   <button
-                    onClick={() => setXpAction("remove")}
-                    className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${xpAction === "remove" ? "bg-zinc-800 text-red-500 shadow-sm" : "text-zinc-500 hover:text-white"}`}
+                    onClick={() => setXpAction('remove')}
+                    className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${xpAction === 'remove' ? 'bg-zinc-800 text-red-500 shadow-sm' : 'text-zinc-500 hover:text-white'}`}
                   >
                     Remove XP
                   </button>
@@ -2029,7 +1831,7 @@ export default function AdminDashboard() {
                     <input
                       type="number"
                       value={xpAmount}
-                      onChange={(e) => setXpAmount(e.target.value)}
+                      onChange={e => setXpAmount(e.target.value)}
                       placeholder="0"
                       className="w-full bg-black border border-zinc-800 rounded-lg p-3 text-white focus:border-red-500 outline-none font-mono"
                     />
@@ -2040,7 +1842,7 @@ export default function AdminDashboard() {
                     </label>
                     <textarea
                       value={xpReason}
-                      onChange={(e) => setXpReason(e.target.value)}
+                      onChange={e => setXpReason(e.target.value)}
                       placeholder="Optional note..."
                       className="w-full bg-black border border-zinc-800 rounded-lg p-3 text-white text-sm focus:border-red-500 outline-none resize-none h-20"
                     />
@@ -2057,12 +1859,12 @@ export default function AdminDashboard() {
                     onClick={handleXPAction}
                     disabled={isSubmitting || !xpAmount}
                     className={`flex-1 py-3 text-white text-sm font-bold rounded-lg transition-colors ${
-                      xpAction === "give"
-                        ? "bg-green-600 hover:bg-green-700"
-                        : "bg-red-600 hover:bg-red-700"
+                      xpAction === 'give'
+                        ? 'bg-green-600 hover:bg-green-700'
+                        : 'bg-red-600 hover:bg-red-700'
                     } disabled:opacity-50 disabled:cursor-not-allowed`}
                   >
-                    {isSubmitting ? "Saving..." : "Confirm"}
+                    {isSubmitting ? 'Saving...' : 'Confirm'}
                   </button>
                 </div>
               </div>

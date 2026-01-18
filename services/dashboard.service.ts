@@ -8,10 +8,10 @@ import {
   orderBy,
   limit,
   DocumentSnapshot,
-} from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { listPublishedLessonsByCourseId } from "./lessons.service";
-import { listPublishedModulesByCourseId } from "./modules.service";
+} from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { listPublishedLessonsByCourseId } from './lessons.service';
+import { listPublishedModulesByCourseId } from './modules.service';
 
 // --- Types ---
 export interface TopicProgress {
@@ -56,46 +56,42 @@ const sanitizeData = (doc: DocumentSnapshot) => {
   return {
     id: doc.id,
     ...data,
-    createdAt: data.createdAt?.toDate
-      ? data.createdAt.toDate().toISOString()
-      : null,
-    updatedAt: data.updatedAt?.toDate
-      ? data.updatedAt.toDate().toISOString()
-      : null,
+    createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : null,
+    updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate().toISOString() : null,
   };
 };
 
 // Extract topic from lesson title and metadata
 const extractTopicFromLesson = (lesson: any): string => {
   // Try to extract topic from title or module
-  const title = lesson.title?.toLowerCase() || "";
-  const description = lesson.description?.toLowerCase() || "";
+  const title = lesson.title?.toLowerCase() || '';
+  const description = lesson.description?.toLowerCase() || '';
 
   // Common DSA topics
   const topics = [
-    "arrays",
-    "strings",
-    "linked list",
-    "stack",
-    "queue",
-    "tree",
-    "binary tree",
-    "graph",
-    "dynamic programming",
-    "dp",
-    "recursion",
-    "backtracking",
-    "sorting",
-    "searching",
-    "binary search",
-    "hashing",
-    "heap",
-    "trie",
-    "greedy",
-    "sliding window",
-    "two pointers",
-    "math",
-    "bit manipulation",
+    'arrays',
+    'strings',
+    'linked list',
+    'stack',
+    'queue',
+    'tree',
+    'binary tree',
+    'graph',
+    'dynamic programming',
+    'dp',
+    'recursion',
+    'backtracking',
+    'sorting',
+    'searching',
+    'binary search',
+    'hashing',
+    'heap',
+    'trie',
+    'greedy',
+    'sliding window',
+    'two pointers',
+    'math',
+    'bit manipulation',
   ];
 
   for (const topic of topics) {
@@ -105,48 +101,48 @@ const extractTopicFromLesson = (lesson: any): string => {
   }
 
   // Default fallback
-  return "General";
+  return 'General';
 };
 
 // Extract patterns from lesson
 const extractPatternsFromLesson = (lesson: any): string[] => {
   const patterns: string[] = [];
-  const title = lesson.title?.toLowerCase() || "";
-  const description = lesson.description?.toLowerCase() || "";
+  const title = lesson.title?.toLowerCase() || '';
+  const description = lesson.description?.toLowerCase() || '';
 
   // Common DSA patterns
   const patternKeywords = [
-    "sliding window",
-    "two pointers",
-    "fast slow",
-    "merge intervals",
-    "cyclic sort",
-    "in-place reversal",
-    "tree bfs",
-    "tree dfs",
-    "backtracking",
-    "dynamic programming",
-    "knapsack",
-    "unbounded knapsack",
-    "fibonacci",
-    "palindromic",
-    "longest common substring",
-    "top k elements",
-    "k-way merge",
-    "topological sort",
-    "modified binary search",
-    "simple binary search",
-    "breadth first search",
-    "depth first search",
-    "dijkstra",
-    "bellman ford",
-    "floyd warshall",
-    "minimum spanning tree",
-    "kruskal",
-    "prim",
+    'sliding window',
+    'two pointers',
+    'fast slow',
+    'merge intervals',
+    'cyclic sort',
+    'in-place reversal',
+    'tree bfs',
+    'tree dfs',
+    'backtracking',
+    'dynamic programming',
+    'knapsack',
+    'unbounded knapsack',
+    'fibonacci',
+    'palindromic',
+    'longest common substring',
+    'top k elements',
+    'k-way merge',
+    'topological sort',
+    'modified binary search',
+    'simple binary search',
+    'breadth first search',
+    'depth first search',
+    'dijkstra',
+    'bellman ford',
+    'floyd warshall',
+    'minimum spanning tree',
+    'kruskal',
+    'prim',
   ];
 
-  patternKeywords.forEach((pattern) => {
+  patternKeywords.forEach(pattern => {
     if (title.includes(pattern) || description.includes(pattern)) {
       patterns.push(pattern.charAt(0).toUpperCase() + pattern.slice(1));
     }
@@ -160,14 +156,14 @@ const extractPatternsFromLesson = (lesson: any): string[] => {
 // Get topic-wise progress for a user
 export async function getTopicWiseProgress(
   userId: string,
-  courseId: string,
+  courseId: string
 ): Promise<TopicProgress[]> {
   try {
     // Get all lessons for the course
     const lessons = await listPublishedLessonsByCourseId(courseId);
 
     // Get user's video progress
-    const progressRef = doc(db, "users", userId, "progress", courseId);
+    const progressRef = doc(db, 'users', userId, 'progress', courseId);
     const progressSnap = await getDoc(progressRef);
     const userProgress = progressSnap.exists() ? progressSnap.data() : {};
     const completedLessons = userProgress.completedLessons || [];
@@ -175,7 +171,7 @@ export async function getTopicWiseProgress(
     // Group lessons by topic
     const topicGroups: { [key: string]: any[] } = {};
 
-    lessons.forEach((lesson) => {
+    lessons.forEach(lesson => {
       const topic = extractTopicFromLesson(lesson);
       if (!topicGroups[topic]) {
         topicGroups[topic] = [];
@@ -186,11 +182,11 @@ export async function getTopicWiseProgress(
     // Calculate progress for each topic
     const topicProgress: TopicProgress[] = [];
 
-    Object.keys(topicGroups).forEach((topic) => {
+    Object.keys(topicGroups).forEach(topic => {
       const topicLessons = topicGroups[topic];
       const totalVideos = topicLessons.length;
-      const watchedVideos = topicLessons.filter((lesson) =>
-        completedLessons.includes(lesson.id),
+      const watchedVideos = topicLessons.filter(lesson =>
+        completedLessons.includes(lesson.id)
       ).length;
 
       const progressPercentage =
@@ -199,7 +195,7 @@ export async function getTopicWiseProgress(
 
       // Extract all patterns for this topic
       const allPatterns: string[] = [];
-      topicLessons.forEach((lesson) => {
+      topicLessons.forEach(lesson => {
         allPatterns.push(...extractPatternsFromLesson(lesson));
       });
 
@@ -214,31 +210,25 @@ export async function getTopicWiseProgress(
     });
 
     // Sort by progress percentage (descending)
-    return topicProgress.sort(
-      (a, b) => b.progressPercentage - a.progressPercentage,
-    );
+    return topicProgress.sort((a, b) => b.progressPercentage - a.progressPercentage);
   } catch (error) {
-    console.error("Error getting topic-wise progress:", error);
+    console.error('Error getting topic-wise progress:', error);
     return [];
   }
 }
 
 // Get weak topics based on progress
-export async function getWeakTopics(
-  userId: string,
-  courseId: string,
-): Promise<WeakTopic[]> {
+export async function getWeakTopics(userId: string, courseId: string): Promise<WeakTopic[]> {
   try {
     const topicProgress = await getTopicWiseProgress(userId, courseId);
 
     // Filter topics with low progress (< 50%) and have some videos
     const weakTopics = topicProgress
-      .filter((topic) => topic.progressPercentage < 50 && topic.totalVideos > 0)
+      .filter(topic => topic.progressPercentage < 50 && topic.totalVideos > 0)
       .slice(0, 5) // Top 5 weak topics
-      .map((topic) => ({
+      .map(topic => ({
         name: topic.topic,
-        reason:
-          topic.progressPercentage < 25 ? "Very Low Progress" : "Low Progress",
+        reason: topic.progressPercentage < 25 ? 'Very Low Progress' : 'Low Progress',
         progressPercentage: topic.progressPercentage,
         totalVideos: topic.totalVideos,
         watchedVideos: topic.watchedVideos,
@@ -246,32 +236,30 @@ export async function getWeakTopics(
 
     return weakTopics;
   } catch (error) {
-    console.error("Error getting weak topics:", error);
+    console.error('Error getting weak topics:', error);
     return [];
   }
 }
 
 // Get weekly activity for the last 7 days
-export async function getWeeklyActivity(
-  userId: string,
-): Promise<WeeklyActivity[]> {
+export async function getWeeklyActivity(userId: string): Promise<WeeklyActivity[]> {
   try {
-    const activityRef = collection(db, "users", userId, "activity_log");
+    const activityRef = collection(db, 'users', userId, 'activity_log');
     const activitySnap = await getDocs(activityRef);
 
     const weeklyData: WeeklyActivity[] = [];
-    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const today = new Date();
 
     // Get activity for the last 7 days
     for (let i = 6; i >= 0; i--) {
       const date = new Date(today);
       date.setDate(date.getDate() - i);
-      const dateKey = date.toISOString().split("T")[0];
+      const dateKey = date.toISOString().split('T')[0];
       const dayName = days[date.getDay()];
 
       // Find activity for this date
-      const dayActivity = activitySnap.docs.find((doc) => doc.id === dateKey);
+      const dayActivity = activitySnap.docs.find(doc => doc.id === dateKey);
       const activityCount = dayActivity?.data()?.count || 0;
 
       weeklyData.push({
@@ -282,7 +270,7 @@ export async function getWeeklyActivity(
 
     return weeklyData;
   } catch (error) {
-    console.error("Error getting weekly activity:", error);
+    console.error('Error getting weekly activity:', error);
     return [];
   }
 }
@@ -290,14 +278,14 @@ export async function getWeeklyActivity(
 // Get platform statistics
 export async function getPlatformStats(userId: string): Promise<PlatformStats> {
   try {
-    const userStatsRef = doc(db, "user_stats", userId);
+    const userStatsRef = doc(db, 'user_stats', userId);
     const userStatsSnap = await getDoc(userStatsRef);
 
     if (!userStatsSnap.exists()) {
       return {
         avgTimeOnPlatform: 0,
         totalWatchTime: 0,
-        lastActiveDate: new Date().toISOString().split("T")[0],
+        lastActiveDate: new Date().toISOString().split('T')[0],
       };
     }
 
@@ -311,15 +299,15 @@ export async function getPlatformStats(userId: string): Promise<PlatformStats> {
       avgTimeOnPlatform,
       totalWatchTime: avgTimeOnPlatform * 30, // Assume 30 days of activity
       lastActiveDate:
-        stats.lastActive?.toDate().toISOString().split("T")[0] ||
-        new Date().toISOString().split("T")[0],
+        stats.lastActive?.toDate().toISOString().split('T')[0] ||
+        new Date().toISOString().split('T')[0],
     };
   } catch (error) {
-    console.error("Error getting platform stats:", error);
+    console.error('Error getting platform stats:', error);
     return {
       avgTimeOnPlatform: 0,
       totalWatchTime: 0,
-      lastActiveDate: new Date().toISOString().split("T")[0],
+      lastActiveDate: new Date().toISOString().split('T')[0],
     };
   }
 }
@@ -327,27 +315,24 @@ export async function getPlatformStats(userId: string): Promise<PlatformStats> {
 // Get upcoming events for a user
 export async function getUpcomingEvents(userId: string): Promise<any[]> {
   try {
-    const eventsRef = collection(db, "users", userId, "events");
+    const eventsRef = collection(db, 'users', userId, 'events');
     const eventsSnap = await getDocs(eventsRef);
 
     const events: any[] = [];
     const now = new Date();
 
-    eventsSnap.docs.forEach((doc) => {
+    eventsSnap.docs.forEach(doc => {
       const eventData = doc.data();
-      const eventDate = eventData.date?.toDate
-        ? eventData.date.toDate()
-        : new Date(eventData.date);
+      const eventDate = eventData.date?.toDate ? eventData.date.toDate() : new Date(eventData.date);
 
       // Only include future events
       if (eventDate > now) {
         events.push({
           id: doc.id,
-          type: eventData.type || "meeting",
-          title: eventData.title || "Event",
+          type: eventData.type || 'meeting',
+          title: eventData.title || 'Event',
           time: eventData.time || formatEventTime(eventDate),
-          btnText:
-            eventData.type === "live_class" ? "Join Now" : "Set Reminder",
+          btnText: eventData.type === 'live_class' ? 'Join Now' : 'Set Reminder',
         });
       }
     });
@@ -357,7 +342,7 @@ export async function getUpcomingEvents(userId: string): Promise<any[]> {
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .slice(0, 2);
   } catch (error) {
-    console.error("Error getting upcoming events:", error);
+    console.error('Error getting upcoming events:', error);
     return [];
   }
 }
@@ -369,22 +354,22 @@ function formatEventTime(date: Date): string {
   tomorrow.setDate(tomorrow.getDate() + 1);
 
   if (date.toDateString() === today.toDateString()) {
-    return `Today | ${date.toLocaleTimeString("en-US", { hour: "numeric", hour12: true })}`;
+    return `Today | ${date.toLocaleTimeString('en-US', { hour: 'numeric', hour12: true })}`;
   } else if (date.toDateString() === tomorrow.toDateString()) {
-    return `Tomorrow | ${date.toLocaleTimeString("en-US", { hour: "numeric", hour12: true })}`;
+    return `Tomorrow | ${date.toLocaleTimeString('en-US', { hour: 'numeric', hour12: true })}`;
   } else {
-    return `${date.toLocaleDateString("en-US", { weekday: "short" })} | ${date.toLocaleTimeString("en-US", { hour: "numeric", hour12: true })}`;
+    return `${date.toLocaleDateString('en-US', { weekday: 'short' })} | ${date.toLocaleTimeString('en-US', { hour: 'numeric', hour12: true })}`;
   }
 }
 
 // Get time spent on platform (based on activity sessions)
 export async function getTimeSpentOnPlatform(userId: string): Promise<number> {
   try {
-    const activityRef = collection(db, "users", userId, "activity_log");
+    const activityRef = collection(db, 'users', userId, 'activity_log');
     const activitySnap = await getDocs(activityRef);
 
     let totalTime = 0;
-    activitySnap.docs.forEach((doc) => {
+    activitySnap.docs.forEach(doc => {
       const data = doc.data();
       // Estimate 15 minutes per activity event
       const eventCount = data.count || 0;
@@ -393,7 +378,7 @@ export async function getTimeSpentOnPlatform(userId: string): Promise<number> {
 
     return totalTime; // Total minutes
   } catch (error) {
-    console.error("Error getting time spent:", error);
+    console.error('Error getting time spent:', error);
     return 0;
   }
 }
@@ -407,9 +392,9 @@ export async function getWeeklyTimeSpent(userId: string): Promise<number[]> {
     for (let i = 6; i >= 0; i--) {
       const date = new Date(today);
       date.setDate(date.getDate() - i);
-      const dateKey = date.toISOString().split("T")[0];
+      const dateKey = date.toISOString().split('T')[0];
 
-      const activityRef = doc(db, "users", userId, "activity_log", dateKey);
+      const activityRef = doc(db, 'users', userId, 'activity_log', dateKey);
       const activitySnap = await getDoc(activityRef);
 
       const count = activitySnap.data()?.count || 0;
@@ -418,35 +403,27 @@ export async function getWeeklyTimeSpent(userId: string): Promise<number[]> {
 
     return weeklyData;
   } catch (error) {
-    console.error("Error getting weekly time spent:", error);
+    console.error('Error getting weekly time spent:', error);
     return [0, 0, 0, 0, 0, 0, 0];
   }
 }
 
 // Get XP by topic (for the main stat card)
-export async function getXPByTopic(
-  userId: string,
-  courseId: string,
-): Promise<number> {
+export async function getXPByTopic(userId: string, courseId: string): Promise<number> {
   try {
     const topicProgress = await getTopicWiseProgress(userId, courseId);
-    const totalXP = topicProgress.reduce(
-      (sum, topic) => sum + topic.xpEarned,
-      0,
-    );
+    const totalXP = topicProgress.reduce((sum, topic) => sum + topic.xpEarned, 0);
     return totalXP;
   } catch (error) {
-    console.error("Error getting XP by topic:", error);
+    console.error('Error getting XP by topic:', error);
     return 0;
   }
 }
 
 // Get user's problem solving statistics by difficulty
-export async function getUserProblemStats(
-  userId: string,
-): Promise<ProblemStats> {
+export async function getUserProblemStats(userId: string): Promise<ProblemStats> {
   try {
-    const solvedQuery = collection(db, "users", userId, "solved_problems");
+    const solvedQuery = collection(db, 'users', userId, 'solved_problems');
     const solvedSnap = await getDocs(solvedQuery);
 
     if (solvedSnap.size > 0) {
@@ -455,13 +432,13 @@ export async function getUserProblemStats(
         medium = 0,
         hard = 0;
 
-      solvedSnap.docs.forEach((doc) => {
+      solvedSnap.docs.forEach(doc => {
         const problem = doc.data();
         const difficulty = problem.difficulty?.toLowerCase();
 
-        if (difficulty === "easy") easy++;
-        else if (difficulty === "medium") medium++;
-        else if (difficulty === "hard") hard++;
+        if (difficulty === 'easy') easy++;
+        else if (difficulty === 'medium') medium++;
+        else if (difficulty === 'hard') hard++;
         else {
           // Randomly assign if no difficulty specified
           const rand = Math.random();
@@ -488,7 +465,7 @@ export async function getUserProblemStats(
       hard: 0,
     };
   } catch (error) {
-    console.error("Error getting problem stats:", error);
+    console.error('Error getting problem stats:', error);
     return {
       totalSolved: 0,
       easy: 0,

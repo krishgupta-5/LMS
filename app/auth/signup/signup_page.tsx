@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/components/layout/AuthProvider";
-import Link from "next/link";
-import { useToast } from "@/components/ui/Toast";
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/components/layout/AuthProvider';
+import Link from 'next/link';
+import { useToast } from '@/components/ui/Toast';
 import {
   GoogleAuthProvider,
   GithubAuthProvider,
@@ -13,16 +13,10 @@ import {
   fetchSignInMethodsForEmail,
   linkWithCredential,
   OAuthProvider,
-} from "firebase/auth";
-import {
-  getFirestore,
-  doc,
-  getDoc,
-  setDoc,
-  serverTimestamp,
-} from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
-import { Chrome, Github, GraduationCap } from "lucide-react";
+} from 'firebase/auth';
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
+import { Chrome, Github, GraduationCap } from 'lucide-react';
 
 export default function SignupPage() {
   const [loading, setLoading] = useState(false);
@@ -33,13 +27,13 @@ export default function SignupPage() {
 
   // --- Helper to save user to Firestore ---
   async function saveUserToFirestore(user: any, providerId: string) {
-    const userRef = doc(db, "users", user.uid);
+    const userRef = doc(db, 'users', user.uid);
     const userSnap = await getDoc(userRef);
 
     if (!userSnap.exists()) {
       await setDoc(userRef, {
         uid: user.uid,
-        name: user.displayName || "Anonymous",
+        name: user.displayName || 'Anonymous',
         email: user.email,
         photoURL: user.photoURL,
         provider: providerId,
@@ -50,7 +44,7 @@ export default function SignupPage() {
 
   // --- Handle Account Linking Logic ---
   async function handleAccountLinking(err: any) {
-    if (err.code === "auth/account-exists-with-different-credential") {
+    if (err.code === 'auth/account-exists-with-different-credential') {
       const pendingCred = OAuthProvider.credentialFromError(err);
       const email = err.customData?.email as string;
 
@@ -58,31 +52,31 @@ export default function SignupPage() {
 
       const methods = await fetchSignInMethodsForEmail(auth, email);
 
-      if (methods.includes("google.com")) {
+      if (methods.includes('google.com')) {
         addToast({
-          message: "Email already used with Google. Verifying...",
-          type: "success",
+          message: 'Email already used with Google. Verifying...',
+          type: 'success',
         });
         try {
           const googleProvider = new GoogleAuthProvider();
           const result = await signInWithPopup(auth, googleProvider);
           await linkWithCredential(result.user, pendingCred);
-          await saveUserToFirestore(result.user, "google.com");
+          await saveUserToFirestore(result.user, 'google.com');
           addToast({
-            message: "Accounts linked! You can now use both.",
-            type: "success",
+            message: 'Accounts linked! You can now use both.',
+            type: 'success',
           });
         } catch (linkErr) {
-          addToast({ message: "Failed to link accounts.", type: "error" });
+          addToast({ message: 'Failed to link accounts.', type: 'error' });
         }
       } else {
         addToast({
-          message: "Account exists. Please use your original login method.",
-          type: "error",
+          message: 'Account exists. Please use your original login method.',
+          type: 'error',
         });
       }
-    } else if (err.code !== "auth/popup-closed-by-user") {
-      addToast({ message: "Signup failed.", type: "error" });
+    } else if (err.code !== 'auth/popup-closed-by-user') {
+      addToast({ message: 'Signup failed.', type: 'error' });
     }
   }
 
@@ -92,8 +86,8 @@ export default function SignupPage() {
     try {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
-      await saveUserToFirestore(result.user, "google.com");
-      addToast({ message: "Account created with Google! 🎉", type: "success" });
+      await saveUserToFirestore(result.user, 'google.com');
+      addToast({ message: 'Account created with Google! 🎉', type: 'success' });
     } catch (err: any) {
       await handleAccountLinking(err);
     } finally {
@@ -106,10 +100,10 @@ export default function SignupPage() {
     setLoading(true);
     try {
       const provider = new GithubAuthProvider();
-      provider.addScope("user:email");
+      provider.addScope('user:email');
       const result = await signInWithPopup(auth, provider);
-      await saveUserToFirestore(result.user, "github.com");
-      addToast({ message: "Account created with GitHub! 🎉", type: "success" });
+      await saveUserToFirestore(result.user, 'github.com');
+      addToast({ message: 'Account created with GitHub! 🎉', type: 'success' });
     } catch (err: any) {
       await handleAccountLinking(err);
     } finally {
@@ -118,7 +112,7 @@ export default function SignupPage() {
   }
 
   useEffect(() => {
-    if (user) router.replace("/protected/dashboard");
+    if (user) router.replace('/protected/dashboard');
   }, [user, router]);
 
   return (
@@ -141,10 +135,7 @@ export default function SignupPage() {
 
           {/* Graph Illustration */}
           <div className="h-40 w-full bg-gradient-to-b from-transparent to-red-900/10 relative overflow-hidden rounded-lg">
-            <svg
-              viewBox="0 0 100 50"
-              className="w-full h-full absolute bottom-0"
-            >
+            <svg viewBox="0 0 100 50" className="w-full h-full absolute bottom-0">
               <path
                 d="M0 50 L0 35 Q15 10 25 35 T50 35 T75 20 T100 30 L100 50 Z"
                 fill="url(#gradient)"
@@ -168,12 +159,10 @@ export default function SignupPage() {
 
         {/* Marketing Text */}
         <div className="mt-14 text-center max-w-md">
-          <h2 className="text-2xl font-bold mb-3 tracking-tight text-white">
-            Unlock Pro Learning
-          </h2>
+          <h2 className="text-2xl font-bold mb-3 tracking-tight text-white">Unlock Pro Learning</h2>
           <p className="text-zinc-500 text-sm leading-relaxed font-medium">
-            Join thousands of students improving their skills with the Babua
-            Learning Management System.
+            Join thousands of students improving their skills with the Babua Learning Management
+            System.
           </p>
         </div>
       </div>
@@ -229,11 +218,11 @@ export default function SignupPage() {
 
           {/* Footer */}
           <p className="text-center mt-12 text-[10px] text-zinc-600 leading-normal font-medium">
-            By clicking continue, you agree to our{" "}
+            By clicking continue, you agree to our{' '}
             <a href="#" className="underline hover:text-zinc-500">
               Terms of Service
-            </a>{" "}
-            and{" "}
+            </a>{' '}
+            and{' '}
             <a href="#" className="underline hover:text-zinc-500">
               Privacy Policy
             </a>
