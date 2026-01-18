@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { ReactNode, MouseEvent } from "react";
-import { useAuth } from "@/components/layout/AuthProvider";
+import { ReactNode, MouseEvent } from 'react';
+import { useAuth } from '@/components/layout/AuthProvider';
 
 export default function LessonLink({
   href,
@@ -22,7 +22,7 @@ export default function LessonLink({
 
     if (user === null) {
       event.preventDefault();
-      window.open("/auth/login", "_blank", "noopener,noreferrer");
+      window.open('/auth/login', '_blank', 'noopener,noreferrer');
     }
   }
 

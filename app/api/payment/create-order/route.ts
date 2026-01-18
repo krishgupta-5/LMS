@@ -1,12 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextResponse } from 'next/server';
+import Razorpay from 'razorpay';
 
-export const runtime = "nodejs";
+export const runtime = 'nodejs';
 
 const SERVICES: Record<string, { amount: number }> = {
-  "mock-interview": { amount: 99 },
-  "resume-review": { amount: 99 },
-  "weekly-guidance": { amount: 299 },
-  "live-job-apply": { amount: 199 },
+  'mock-interview': { amount: 99 },
+  'resume-review': { amount: 99 },
+  'weekly-guidance': { amount: 299 },
+  'live-job-apply': { amount: 199 },
   hackathon: { amount: 59 },
 };
 
@@ -16,20 +17,28 @@ export async function POST(req: Request) {
     const { serviceId } = body;
 
     if (!serviceId || !SERVICES[serviceId]) {
-      return NextResponse.json({ error: "Invalid service" }, { status: 400 });
+      return NextResponse.json({ error: 'Invalid service' }, { status: 400 });
     }
 
-    // Payment processing disabled - Razorpay removed
-    return NextResponse.json(
-      { error: "Payment processing is currently unavailable" },
-      { status: 503 },
-    );
-  } catch (error: any) {
-    console.error("Payment Error:", error);
+    const razorpay = new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID!,
+      key_secret: process.env.RAZORPAY_KEY_SECRET!,
+    });
 
-    return NextResponse.json(
-      { error: "Payment service unavailable" },
-      { status: 503 },
-    );
+    const order = await razorpay.orders.create({
+      amount: SERVICES[serviceId].amount * 100,
+      currency: 'INR',
+      receipt: `receipt_${serviceId}_${Date.now()}`,
+    });
+
+    return NextResponse.json(order);
+  } catch (error: any) {
+    console.error('Razorpay Error:', {
+      message: error?.message,
+      statusCode: error?.statusCode,
+      error: error?.error,
+    });
+
+    return NextResponse.json({ error: error?.error || error?.message }, { status: 500 });
   }
 }

@@ -1,1 +1,1 @@
-export { default } from "./dashboard_page";
+export { default } from './dashboard_page';

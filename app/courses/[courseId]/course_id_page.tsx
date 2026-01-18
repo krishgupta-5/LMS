@@ -1,15 +1,16 @@
-import AppShell from "@/components/ui/AppShell";
-import Container from "@/components/ui/Container";
-import CourseDetailActions from "@/components/course/CourseDetailActions";
-import CourseAccordion from "@/components/course/CourseAccordion";
-import CertificateCard from "@/components/course/CertificateCard";
-import FAQAccordion from "@/components/course/FAQAccordion";
-import Footer from "@/components/layout/Footer";
-import { getCourseById } from "@/services/courses.service";
-import { listPublishedLessonsByCourseId } from "@/services/lessons.service";
-import { listPublishedModulesByCourseId } from "@/services/modules.service";
-import Image from "next/image";
-import Link from "next/link";
+import React from 'react';
+import AppShell from '@/components/ui/AppShell';
+import Container from '@/components/ui/Container';
+import CourseDetailActions from '@/components/course/CourseDetailActions';
+import CourseAccordion from '@/components/course/CourseAccordion';
+import CertificateCard from '@/components/course/CertificateCard';
+import FAQAccordion from '@/components/course/FAQAccordion';
+import Footer from '@/components/layout/Footer';
+import { getCourseById } from '@/services/courses.service';
+import { listPublishedLessonsByCourseId } from '@/services/lessons.service';
+import { listPublishedModulesByCourseId } from '@/services/modules.service';
+import Image from 'next/image';
+import Link from 'next/link';
 import {
   Terminal,
   CheckCircle2,
@@ -28,35 +29,35 @@ import {
   Swords,
   Youtube,
   Instagram,
-} from "lucide-react";
+} from 'lucide-react';
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
 // --- CONSTANTS ---
 const DSA_PREREQUISITES = [
-  "One programming language (Java, C++, or Python)",
-  "Time and space complexity knowledge",
-  "Onboarding sheet completion",
+  'One programming language (Java, C++, or Python)',
+  'Time and space complexity knowledge',
+  'Onboarding sheet completion',
 ];
 
 const DSA_RESOURCES = [
   {
-    title: "Git Repo",
-    type: "github",
-    link: "https://github.com/team-codebug/babua-dsa-patterns-course",
-    desc: "Access project repositories.",
+    title: 'Git Repo',
+    type: 'github',
+    link: 'https://github.com/team-codebug/babua-dsa-patterns-course',
+    desc: 'Access project repositories.',
   },
   {
-    title: "Onboarding Sheet",
-    type: "notes",
-    link: "https://github.com/team-codebug/babua-dsa-patterns-course/blob/main/ONBOARDING.md",
-    desc: "Solve the Questions.",
+    title: 'Onboarding Sheet',
+    type: 'notes',
+    link: 'https://github.com/team-codebug/babua-dsa-patterns-course/blob/main/ONBOARDING.md',
+    desc: 'Solve the Questions.',
   },
   {
-    title: "DSA Sheet",
-    type: "coding",
-    link: "/practice",
-    desc: "Practice DSA problems and patterns.",
+    title: 'DSA Sheet',
+    type: 'coding',
+    link: '/practice',
+    desc: 'Practice DSA problems and patterns.',
   },
 ];
 
@@ -65,7 +66,7 @@ const DSA_RESOURCES = [
 // 1. Parse "MM:SS" or "HH:MM:SS" to total seconds
 function parseDurationToSeconds(durationStr?: string) {
   if (!durationStr) return 0;
-  const parts = durationStr.split(":").map(Number);
+  const parts = durationStr.split(':').map(Number);
   if (parts.length === 2) return parts[0] * 60 + parts[1]; // MM:SS
   if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2]; // HH:MM:SS
   return 0;
@@ -73,7 +74,7 @@ function parseDurationToSeconds(durationStr?: string) {
 
 // 2. Format total seconds to "10h 30m"
 function formatTotalDuration(totalSeconds: number) {
-  if (!totalSeconds) return "0m";
+  if (!totalSeconds) return '0m';
 
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
@@ -85,13 +86,11 @@ function formatTotalDuration(totalSeconds: number) {
 }
 
 function getYouTubeEmbedUrl(url: string) {
-  if (!url) return "";
+  if (!url) return '';
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
   const match = url.match(regExp);
   const videoId = match && match[2].length === 11 ? match[2] : null;
-  return videoId
-    ? `https://www.youtube.com/embed/${videoId}?autoplay=0&rel=0`
-    : url;
+  return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=0&rel=0` : url;
 }
 
 const sanitizeData = (data: any) => {
@@ -134,23 +133,20 @@ export default async function CourseDetailPage({
     modules = fetchedModules.map(sanitizeData);
     lessons = fetchedLessons.map(sanitizeData);
   } catch (error) {
-    console.error("Using Mock Data");
+    console.error('Using Mock Data');
     course = {
-      title: "Mastering DSA Patterns",
+      title: 'Mastering DSA Patterns',
       description:
-        "Crack top-tier tech interviews by mastering the 15+ underlying patterns behind 99% of DSA problems.",
-      thumbnailUrl: "/course-placeholder.jpeg",
-      language: "Hinglish",
-      launchVideoUrl: "https://www.youtube.com/watch?v=zvK49innOZY",
+        'Crack top-tier tech interviews by mastering the 15+ underlying patterns behind 99% of DSA problems.',
+      thumbnailUrl: '/course-placeholder.jpeg',
+      language: 'Hinglish',
+      launchVideoUrl: 'https://www.youtube.com/watch?v=zvK49innOZY',
     };
-    modules = [{ id: "1", title: "Arrays & Hashing" }];
+    modules = [{ id: '1', title: 'Arrays & Hashing' }];
     lessons = Array(45).fill({});
   }
 
-  if (!course)
-    return (
-      <div className="p-20 text-center text-zinc-400">Course not found.</div>
-    );
+  if (!course) return <div className="p-20 text-center text-zinc-400">Course not found.</div>;
 
   const displayPrerequisites =
     course.prerequisites && course.prerequisites.length > 0
@@ -158,19 +154,15 @@ export default async function CourseDetailPage({
       : DSA_PREREQUISITES;
 
   const displayResources =
-    course.resources && course.resources.length > 0
-      ? course.resources
-      : DSA_RESOURCES;
+    course.resources && course.resources.length > 0 ? course.resources : DSA_RESOURCES;
 
   let firstLessonId: string | null = null;
   if (lessons.length > 0 && modules.length > 0) {
     // Sort lessons by module order first, then lesson order within each module
-    const moduleOrderMap = new Map(
-      modules.map((m: any) => [m.id, m.order ?? 999]),
-    );
+    const moduleOrderMap = new Map(modules.map((m: any) => [m.id, m.order ?? 999]));
     const sortedLessons = [...lessons].sort((a: any, b: any) => {
-      const modOrderA = moduleOrderMap.get(a.moduleId ?? "") ?? 999;
-      const modOrderB = moduleOrderMap.get(b.moduleId ?? "") ?? 999;
+      const modOrderA = moduleOrderMap.get(a.moduleId ?? '') ?? 999;
+      const modOrderB = moduleOrderMap.get(b.moduleId ?? '') ?? 999;
       if (modOrderA !== modOrderB) return modOrderA - modOrderB;
       return (a.order ?? 0) - (b.order ?? 0);
     });
@@ -180,12 +172,12 @@ export default async function CourseDetailPage({
   // ✅ CALCULATE TOTAL DURATION
   const totalSeconds = lessons.reduce(
     (acc, curr) => acc + parseDurationToSeconds(curr.duration),
-    0,
+    0
   );
   const durationString = formatTotalDuration(totalSeconds);
 
   const embedUrl = getYouTubeEmbedUrl(
-    course.launchVideoUrl || "https://www.youtube.com/watch?v=zvK49innOZY",
+    course.launchVideoUrl || 'https://www.youtube.com/watch?v=zvK49innOZY'
   );
 
   return (
@@ -216,10 +208,7 @@ export default async function CourseDetailPage({
               {/* Buttons */}
               <div className="flex flex-col sm:flex-row gap-4 mt-4">
                 <div className="flex-1 max-w-xs">
-                  <CourseDetailActions
-                    courseId={courseId}
-                    firstLessonId={firstLessonId}
-                  />
+                  <CourseDetailActions courseId={courseId} firstLessonId={firstLessonId} />
                 </div>
                 <Link
                   href="#syllabus"
@@ -233,25 +222,19 @@ export default async function CourseDetailPage({
               <div className="flex flex-wrap gap-8 pt-6 border-t border-zinc-800 mt-4">
                 <div>
                   {/* ✅ DISPLAY CALCULATED DURATION */}
-                  <div className="text-3xl font-black text-white italic">
-                    {durationString}
-                  </div>
+                  <div className="text-3xl font-black text-white italic">{durationString}</div>
                   <div className="text-xs text-zinc-500 font-bold uppercase tracking-wider">
                     Total Duration
                   </div>
                 </div>
                 <div>
-                  <div className="text-3xl font-black text-white italic">
-                    {modules.length}
-                  </div>
+                  <div className="text-3xl font-black text-white italic">{modules.length}</div>
                   <div className="text-xs text-zinc-500 font-bold uppercase tracking-wider">
                     Modules
                   </div>
                 </div>
                 <div>
-                  <div className="text-3xl font-black text-white italic">
-                    {lessons.length}
-                  </div>
+                  <div className="text-3xl font-black text-white italic">{lessons.length}</div>
                   <div className="text-xs text-zinc-500 font-bold uppercase tracking-wider">
                     Lessons
                   </div>
@@ -282,12 +265,12 @@ export default async function CourseDetailPage({
               {(course.learningOutcomes && course.learningOutcomes.length > 0
                 ? course.learningOutcomes
                 : [
-                    "Sliding Window & Two Pointers",
-                    "Fast & Slow Pointers (Cycle Detection)",
-                    "Merge Intervals & Cyclic Sort",
-                    "Tree BFS & DFS Patterns",
+                    'Sliding Window & Two Pointers',
+                    'Fast & Slow Pointers (Cycle Detection)',
+                    'Merge Intervals & Cyclic Sort',
+                    'Tree BFS & DFS Patterns',
                     "Two Heaps & Top 'K' Elements",
-                    "Dynamic Programming (0/1 Knapsack)",
+                    'Dynamic Programming (0/1 Knapsack)',
                   ]
               ).map((item: string, i: number) => (
                 <div
@@ -297,9 +280,7 @@ export default async function CourseDetailPage({
                   <div className="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center mb-4">
                     <BrainCircuit className="w-6 h-6 text-red-600" />
                   </div>
-                  <h3 className="text-lg font-bold text-zinc-200 leading-tight">
-                    {item}
-                  </h3>
+                  <h3 className="text-lg font-bold text-zinc-200 leading-tight">{item}</h3>
                 </div>
               ))}
             </div>
@@ -343,21 +324,16 @@ export default async function CourseDetailPage({
 
             <div className="grid sm:grid-cols-3 gap-6">
               {displayResources.map((res: any, i: number) => (
-                <Link
-                  href={res.link || "#"}
-                  key={i}
-                  target="_blank"
-                  className="group h-full"
-                >
+                <Link href={res.link || '#'} key={i} target="_blank" className="group h-full">
                   <div className="h-full p-8 rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-red-900/30 hover:bg-zinc-800 transition-all duration-300 flex flex-col items-center text-center group-hover:-translate-y-2 shadow-lg">
                     <div
                       className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-6 bg-zinc-800 group-hover:scale-110 transition-transform duration-300 border border-zinc-700`}
                     >
-                      {res.type === "github" ? (
+                      {res.type === 'github' ? (
                         <Github className="w-8 h-8 text-white" />
-                      ) : res.type === "notes" ? (
+                      ) : res.type === 'notes' ? (
                         <FileText className="w-8 h-8 text-red-400" />
-                      ) : res.type === "coding" ? (
+                      ) : res.type === 'coding' ? (
                         <Code2 className="w-8 h-8 text-red-600" />
                       ) : (
                         <MessageCircle className="w-8 h-8 text-[#5865F2]" />
@@ -366,9 +342,7 @@ export default async function CourseDetailPage({
                     <h4 className="text-xl font-bold text-white mb-2 uppercase tracking-tight">
                       {res.title}
                     </h4>
-                    <p className="text-sm text-zinc-400 mb-6 font-medium">
-                      {res.desc}
-                    </p>
+                    <p className="text-sm text-zinc-400 mb-6 font-medium">{res.desc}</p>
                     <span className="text-xs font-bold text-red-600 mt-auto uppercase tracking-widest flex items-center gap-2 group-hover:gap-3 transition-all">
                       Access Now <ArrowRight className="w-4 h-4" />
                     </span>
@@ -411,22 +385,42 @@ export default async function CourseDetailPage({
                       </span>
                       <span className="h-1 w-1 rounded-full bg-zinc-700"></span>
                       <span className="text-xs text-zinc-400 font-medium">
-                        Ex-Amazon, Ex-Urban Company
+                        Ex-CTO, Engineering Leader
                       </span>
                     </div>
 
                     <h3 className="text-3xl sm:text-4xl font-black text-white uppercase italic tracking-tighter mb-4">
-                      Anuj Kumar{" "}
-                      <span className="text-zinc-600 not-italic text-2xl block sm:inline sm:ml-2 font-bold tracking-normal">
-                        (CTO Bhaiya)
-                      </span>
+                      CTO Bhaiya
                     </h3>
 
-                    <p className="text-zinc-400 leading-relaxed text-base sm:text-lg max-w-lg">
-                      "I don't just teach code; I teach how to think. My goal is
-                      to make Data Structures & Algorithms intuitive by
-                      visualizing patterns rather than memorizing solutions."
+                    <p className="text-zinc-400 leading-relaxed text-base sm:text-lg max-w-lg mb-6">
+                      "I focus on real interview problem-solving, not just theory. My goal is to
+                      bridge the gap between college and industry expectations."
                     </p>
+
+                    {/* Instructor Stats */}
+                    <div className="grid sm:grid-cols-2 gap-4 mb-6">
+                      {[
+                        { title: 'NIT Surathkal', sub: 'B.Tech Alumni', icon: '🎓' },
+                        { title: 'Ex-CTO', sub: 'Engineering Leader', icon: '🧠' },
+                        { title: 'CEO', sub: 'NextGen CTO', icon: '🚀' },
+                        { title: 'Experience', sub: 'Adobe, Intuit, Monet', icon: '💼' },
+                        { title: 'YouTube', sub: 'CTO Bhaiya', icon: '📺' },
+                      ].map((stat, i) => (
+                        <div
+                          key={i}
+                          className="flex items-center gap-4 p-4 rounded-xl border border-zinc-800 bg-zinc-900/50"
+                        >
+                          <div className="text-2xl">{stat.icon}</div>
+                          <div>
+                            <div className="text-base font-bold text-white">{stat.title}</div>
+                            <div className="text-xs text-zinc-500 uppercase font-bold tracking-wider mt-0.5">
+                              {stat.sub}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
                   {/* Social Links */}
@@ -471,9 +465,8 @@ export default async function CourseDetailPage({
                   Get <span className="text-red-600">Certified</span>
                 </h2>
                 <p className="text-zinc-300 text-lg mb-8 leading-relaxed">
-                  Certification awarded upon successful Course Completion and
-                  Final Evaluation. Add value to your resume with verified
-                  skills.
+                  Certification awarded upon successful Course Completion and Final Evaluation. Add
+                  value to your resume with verified skills.
                 </p>
 
                 <div className="flex gap-6">
@@ -497,10 +490,7 @@ export default async function CourseDetailPage({
           </div>
 
           {/* CURRICULUM */}
-          <div
-            id="syllabus"
-            className="border-t border-zinc-800 pt-16 flex flex-col gap-10"
-          >
+          <div id="syllabus" className="border-t border-zinc-800 pt-16 flex flex-col gap-10">
             <div className="flex items-end justify-between">
               <div>
                 <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight uppercase">
@@ -511,7 +501,7 @@ export default async function CourseDetailPage({
                 </p>
               </div>
             </div>
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900 overflow-hidden">
+            <div>
               <CourseAccordion modules={modules} lessons={lessons} />
             </div>
           </div>
@@ -528,13 +518,8 @@ export default async function CourseDetailPage({
               {course.faq && course.faq.length > 0 ? (
                 <div className="space-y-4">
                   {course.faq.map((f: any, i: number) => (
-                    <div
-                      key={i}
-                      className="p-4 rounded-xl border border-zinc-800 bg-zinc-900"
-                    >
-                      <h3 className="font-bold text-white mb-2">
-                        {f.question}
-                      </h3>
+                    <div key={i} className="p-4 rounded-xl border border-zinc-800 bg-zinc-900">
+                      <h3 className="font-bold text-white mb-2">{f.question}</h3>
                       <p className="text-sm text-zinc-400">{f.answer}</p>
                     </div>
                   ))}

@@ -1,2 +1,2 @@
-export { default } from "./course_id_page";
-export const dynamic = "force-dynamic";
+export { default } from './course_id_page';
+export const dynamic = 'force-dynamic';

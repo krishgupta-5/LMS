@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef } from 'react';
 
 // Extend standard HTML Input attributes
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -23,15 +23,13 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           {...props}
         />
         {/* [FIX] Render the hint if provided, unless there is an error (error takes priority) */}
-        {hint && !error && (
-          <p className="text-xs text-muted-foreground">{hint}</p>
-        )}
+        {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
         {error && <p className="text-xs text-red-500">{error}</p>}
       </div>
     );
-  },
+  }
 );
 
-Input.displayName = "Input";
+Input.displayName = 'Input';
 
 export default Input;

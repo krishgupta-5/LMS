@@ -1,388 +1,559 @@
-import AppShell from "@/components/ui/AppShell";
-import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
-import Container from "@/components/ui/Container";
-import Footer from "@/components/layout/Footer";
-import CourseVideoPlayer from "@/components/course/CourseVideoPlayer";
-import Link from "next/link";
-import Image from "next/image";
+import AppShell from '@/components/ui/AppShell';
+import Footer from '@/components/layout/Footer';
+import Link from 'next/link';
+import Image from 'next/image';
+import {
+  Code,
+  Zap,
+  Trophy,
+  ArrowRight,
+  Play,
+  Star,
+  Building2,
+  Swords,
+  Timer,
+  Terminal,
+  Crown,
+  Target,
+  FileText,
+  Briefcase,
+  Users,
+} from 'lucide-react';
 
 export default function LandingPage() {
+  // Mock Data for Courses
+  const courses = [
+    {
+      id: 1,
+      title: 'Data Science and Analytics with GenAI',
+      tags: ['HINGLISH', 'AI'],
+      price: 6999,
+      originalPrice: 15000,
+      discount: '53% OFF',
+      gradient: 'from-blue-600 to-purple-600',
+    },
+    {
+      id: 2,
+      title: '2.0 Job Ready AI Powered Cohort: Web + DSA',
+      tags: ['LIVE BATCH', 'HINGLISH'],
+      price: 5999,
+      originalPrice: 11999,
+      discount: '50% OFF',
+      gradient: 'from-orange-500 to-red-600',
+    },
+    {
+      id: 3,
+      title: 'DSA Domination Cohort',
+      tags: ['HINGLISH', 'LOGIC BUILDING'],
+      price: 6600,
+      originalPrice: 7500,
+      discount: '12% OFF',
+      gradient: 'from-emerald-500 to-teal-600',
+    },
+    {
+      id: 4,
+      title: 'Three.js Domination',
+      tags: ['HINDI', 'ANIMATION'],
+      price: 2499,
+      originalPrice: 3500,
+      discount: '29% OFF',
+      gradient: 'from-pink-500 to-rose-600',
+    },
+    {
+      id: 5,
+      title: 'Java & DSA Domination',
+      tags: ['HINGLISH', 'INDEPTH'],
+      price: 4999,
+      originalPrice: 9999,
+      discount: '50% OFF',
+      gradient: 'from-violet-600 to-indigo-600',
+    },
+    {
+      id: 6,
+      title: 'Front-End Domination: Create Anything',
+      tags: ['HINDI', 'INDEPTH'],
+      price: 3999,
+      originalPrice: 9999,
+      discount: '60% OFF',
+      gradient: 'from-yellow-500 to-orange-500',
+    },
+    {
+      id: 7,
+      title: 'Aptitude & Reasoning for Placements',
+      tags: ['HINGLISH', 'PLACEMENTS'],
+      price: 1100,
+      originalPrice: 1999,
+      discount: '45% OFF',
+      gradient: 'from-cyan-500 to-blue-500',
+    },
+    {
+      id: 8,
+      title: 'System Design Masterclass',
+      tags: ['HINGLISH', 'ADVANCED'],
+      price: 2999,
+      originalPrice: 5000,
+      discount: '40% OFF',
+      gradient: 'from-zinc-500 to-zinc-700',
+    },
+  ];
+
+  // Updated Companies List (Using your provided Adobe path)
+  const companies = [
+    {
+      name: 'Google',
+      url: 'https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg',
+    },
+    {
+      name: 'Microsoft',
+      url: 'https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg',
+    },
+    { name: 'Amazon', url: 'https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg' },
+    { name: 'PayPal', url: 'https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg' },
+    {
+      name: 'Flipkart',
+      url: 'https://www.freepnglogos.com/uploads/flipkart-logo-png/flipkart-logo-transparent-png-download-0.png',
+    },
+    { name: 'Zomato', url: 'https://upload.wikimedia.org/wikipedia/commons/b/bd/Zomato_Logo.svg' },
+    {
+      name: 'Swiggy',
+      url: 'https://cdn.brandfetch.io/ideeTxiKQK/theme/dark/logo.svg?c=1bxid64Mup7aczewSAYMX&t=1764508826501',
+    },
+    {
+      name: 'Intuit',
+      url: 'https://cdn.brandfetch.io/idWrWLZ_I5/theme/dark/logo.svg?c=1bxid64Mup7aczewSAYMX&t=1676261446352',
+    },
+    {
+      name: 'Atlassian',
+      url: 'https://cdn.brandfetch.io/idlQIwGMOK/theme/dark/logo.svg?c=1bxid64Mup7aczewSAYMX&t=1667563471928',
+    },
+    { name: 'Adobe', url: '/logo-company/adobe.png' }, // Preserved local path
+    {
+      name: 'Meta',
+      url: 'https://upload.wikimedia.org/wikipedia/commons/7/7b/Meta_Platforms_Inc._logo.svg',
+    },
+  ];
+
   return (
     <AppShell>
-      {/* 1. BACKGROUND & ANIMATION (UPDATED) */}
-      <div className="fixed top-0 left-0 right-0 h-full bg-[#02040a] -z-50" />
-
-      {/* --- NEW: ANIMATED "MYSTIC BLUE FIRE" BACKGROUND --- */}
-      {/* This replaces the previous static blur with animated blue energy */}
-      <div className="fixed inset-0 -z-40 pointer-events-none overflow-hidden flex justify-center items-center">
-        {/* CSS Styles for the animation */}
-        <style>{`
-          @keyframes mystic-fire-rise {
-              0% { transform: translateY(0) scale(1); opacity: 0.4; }
-              50% { transform: translateY(-40px) scale(1.15); opacity: 0.7; }
-              100% { transform: translateY(0) scale(1); opacity: 0.4; }
-          }
-          @keyframes mystic-pulse {
-              0%, 100% { opacity: 0.3; transform: scale(1) translateY(0); }
-              50% { opacity: 0.6; transform: scale(1.1) translateY(-10px); }
-          }
-          .animate-mystic-rise { animation: mystic-fire-rise 9s ease-in-out infinite; }
-          .animate-mystic-pulse { animation: mystic-pulse 6s ease-in-out infinite; }
-          `}</style>
-
-        {/* Core Blue Energy (The main "fire" body) - Positioned near the top center */}
-        <div className="absolute top-[-10%] w-[70vw] h-[70vh] bg-blue-700/20 blur-[130px] rounded-full animate-mystic-rise" />
-
-        {/* Secondary Indigo/Purple Accents (Flickering edges) */}
+      {/* --- BACKGROUND LAYER --- */}
+      <div className="fixed inset-0 z-0 bg-black">
+        {/* Grid Pattern */}
         <div
-          className="absolute top-[5%] w-[50vw] h-[50vh] bg-indigo-600/20 blur-[100px] rounded-full animate-mystic-pulse"
-          style={{ animationDelay: "1.5s" }}
+          className="absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: `linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)`,
+            backgroundSize: '40px 40px',
+          }}
         />
-        <div
-          className="absolute top-[0%] w-[40vw] h-[40vh] bg-blue-500/10 blur-[80px] rounded-full animate-mystic-pulse"
-          style={{ animationDelay: "3s" }}
-        />
+        {/* Radial Fade (Vignette) */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_10%,#000_90%)]" />
       </div>
 
-      <Container className="pt-8 pb-20 relative z-10">
-        {/* --- 1. HERO SECTION --- */}
-        <div className="flex flex-col items-center text-center gap-8 mb-24">
+      {/* --- MAIN CONTENT --- */}
+      <main className="relative z-10 flex flex-col items-center justify-center pt-20 pb-0 min-h-screen">
+        {/* =========================================
+            SECTION 1: HERO
+           ========================================= */}
+        <div className="text-center max-w-5xl w-full px-4 mb-32">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/20 bg-blue-900/10 px-4 py-1.5 text-xs font-bold text-blue-400 uppercase tracking-widest">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-red-900/50 bg-red-950/20 text-red-400 text-xs font-bold uppercase tracking-widest mb-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+            FREE EDUCATION • REAL SKILLS • REAL OUTCOMES
+          </div>
+
+          {/* Logo Container */}
+          <div className="relative w-48 h-48 md:w-64 md:h-64 mx-auto mb-8 animate-in zoom-in-50 duration-700">
+            <div className="absolute inset-0 bg-orange-600/30 blur-[80px] rounded-full" />
+            <div className="relative w-full h-full">
+              <Image
+                src="/logo_gif-s5Eujut_.gif"
+                alt="Babua LMS Logo"
+                fill
+                className="object-contain drop-shadow-2xl"
+                unoptimized
+              />
+            </div>
+          </div>
+
+          {/* Headline */}
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-8 leading-tight px-4">
+            BABUA{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500 pr-2">
+              LMS
             </span>
-            Next Cohort Starting Soon
-          </div>
+          </h1>
 
-          {/* Title */}
-          <div className="space-y-2">
-            <h1 className="text-5xl sm:text-7xl font-black text-white leading-[0.95] tracking-tighter uppercase max-w-5xl mx-auto">
-              Learn Together. <br />
-              Build{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
-                Discipline
-              </span>
-              . <br />
-              Grow For Real.
-            </h1>
-          </div>
-
-          {/* Description */}
-          <p className="text-xl text-gray-400 leading-relaxed max-w-2xl mx-auto">
-            A community-first platform. No fake promises. No noisy content.
-            <br />
-            Just structured learning, peer accountability, and real-world
-            clarity.
+          {/* Subheadline */}
+          <p className="text-lg sm:text-xl md:text-2xl text-zinc-300 font-normal mb-8 leading-relaxed">
+            Learn. Practice. Build. Get Job-Ready.
           </p>
 
-          {/* CTAs */}
-          <div className="flex flex-wrap items-center justify-center gap-4 mt-4 relative z-20">
-            <Link href="/courses">
-              <Button
-                size="md"
-                className="h-12 px-8 text-base font-bold shadow-[0_0_30px_-5px_rgba(59,130,246,0.4)] hover:shadow-[0_0_30px_-5px_rgba(59,130,246,0.6)] bg-white text-black hover:bg-gray-200 border-0"
-              >
-                Join Free Cohort ↗
-              </Button>
-            </Link>
-            <CourseVideoPlayer videoUrl="https://www.youtube.com/watch?v=zvK49innOZY" />
-          </div>
-        </div>
+          {/* Description */}
+          <p className="text-zinc-300 text-sm sm:text-base md:text-lg mb-12 max-w-3xl mx-auto leading-relaxed">
+            A cohort-based learning platform focused on structured learning, daily practice, and
+            measurable progress.
+            <br className="hidden md:block" />
+            <span className="text-zinc-300 font-medium">
+              No fake promises. No shortcuts. Learn for free — pay only if you need guidance.
+            </span>
+          </p>
 
-        {/* --- 2. WHAT IS A COHORT? --- */}
-        <div className="mb-24">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight uppercase">
-              Why <span className="text-blue-500">Cohort Based?</span>
-            </h2>
-            <p className="mt-4 text-gray-400 max-w-xl mx-auto">
-              Most learners fail because learning alone is boring and lacks
-              direction.
-            </p>
+          {/* CTA Buttons */}
+          <div className="flex flex-col items-center justify-center gap-4 mb-20 pr-4">
+            <div className="flex flex-wrap justify-center gap-4">
+              <Link href="/courses" className="w-full sm:w-auto">
+                <button className="w-full sm:w-auto px-6 py-3 text-sm font-black uppercase italic tracking-wider bg-red-600 text-white hover:bg-red-500 shadow-[0_0_30px_rgba(220,38,38,0.5)] border border-red-500 rounded transform skew-x-[-10deg] transition-all hover:scale-105 hover:-translate-y-1 flex items-center justify-center gap-2 min-w-[200px]">
+                  <div className="skew-x-[10deg] flex items-center gap-2 whitespace-nowrap">
+                    Start Learning Free <ArrowRight className="w-4 h-4" />
+                  </div>
+                </button>
+              </Link>
+
+              <Link href="/practice" className="w-full sm:w-auto">
+                <button className="w-full sm:w-auto px-6 py-3 text-sm font-black uppercase italic tracking-wider bg-white text-black hover:bg-zinc-200 border border-white rounded transform skew-x-[-10deg] transition-all hover:scale-105 hover:-translate-y-1 flex items-center justify-center gap-2 min-w-[200px]">
+                  <div className="skew-x-[10deg] flex items-center gap-2 whitespace-nowrap">
+                    <Code className="w-4 h-4" /> Practice in Arena
+                  </div>
+                </button>
+              </Link>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto items-center">
-            {[
-              { title: "Structured Plan", sub: "Time-bound goals", icon: "📅" },
-              { title: "Accountability", sub: "Learn with peers", icon: "🤝" },
-              { title: "Real Growth", sub: "Zero fluff content", icon: "🚀" },
-            ].map((step, i) => (
-              <div
-                key={i}
-                className="flex flex-col items-center gap-4 p-6 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-all text-center"
-              >
-                <div className="text-4xl mb-2">{step.icon}</div>
-                <div>
-                  <h3 className="text-xl font-bold text-white">{step.title}</h3>
-                  <p className="text-sm text-gray-500 mt-1">{step.sub}</p>
+          {/* --- SOCIAL PROOF STRIP --- */}
+          <div className="w-full max-w-4xl mx-auto animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
+            <div className="bg-zinc-900/30 backdrop-blur-sm border border-white/5 rounded-2xl p-8 md:p-10">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 items-center justify-center">
+                {/* Stat 1 */}
+                <div className="flex flex-col items-center justify-center relative group">
+                  <div className="absolute inset-0 bg-red-500/10 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <span className="text-3xl sm:text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-white to-zinc-500 tracking-tight mb-2 relative z-10">
+                    250k+
+                  </span>
+                  <span className="text-zinc-300 text-xs sm:text-sm font-semibold uppercase tracking-wide relative z-10">
+                    Students Taught
+                  </span>
+                </div>
+                {/* Stat 2 */}
+                <div className="flex flex-col items-center justify-center relative group">
+                  <div className="absolute inset-0 bg-orange-500/10 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <span className="text-3xl sm:text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-white to-zinc-500 tracking-tight mb-2 relative z-10">
+                    20+
+                  </span>
+                  <span className="text-zinc-300 text-xs sm:text-sm font-semibold uppercase tracking-wide relative z-10">
+                    Instructors
+                  </span>
+                </div>
+                {/* Stat 3 */}
+                <div className="flex flex-col items-center justify-center relative group">
+                  <div className="absolute inset-0 bg-red-500/10 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <span className="text-3xl sm:text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-white to-zinc-500 tracking-tight mb-2 relative z-10">
+                    623K+
+                  </span>
+                  <span className="text-zinc-300 text-xs sm:text-sm font-semibold uppercase tracking-wide relative z-10">
+                    YouTube Subs
+                  </span>
                 </div>
               </div>
-            ))}
+            </div>
           </div>
         </div>
 
-        {/* --- 3. FREE BENEFITS (Everything You Get) --- */}
-        <div className="mb-24">
+        {/* =========================================
+            SECTION 2: OUR JOURNEY (Video)
+           ========================================= */}
+        <section className="w-full max-w-5xl mx-auto px-4 mb-32">
+          <div className="text-center">
+            <h3 className="text-orange-500 text-xs sm:text-sm font-semibold uppercase tracking-wide mb-4">
+              Our Journey
+            </h3>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6 tracking-tight leading-tight">
+              This is not a platform built for selling courses.
+              <br className="hidden md:block" />{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500">
+                It is built to fix how people actually learn.
+              </span>
+            </h2>
+            <div className="relative w-full aspect-video bg-zinc-900 rounded-2xl overflow-hidden border border-white/10 shadow-[0_0_100px_rgba(234,88,12,0.15)] group cursor-pointer mb-12 hover:border-orange-500/30 transition-all duration-300">
+              <div className="absolute inset-0 bg-gradient-to-br from-zinc-900 to-black"></div>
+              <div className="absolute inset-0 flex items-center justify-center z-10">
+                <div className="w-20 h-20 bg-red-600/90 rounded-full flex items-center justify-center pl-1 shadow-lg group-hover:scale-110 group-hover:bg-red-500 transition-all duration-300">
+                  <Play className="w-8 h-8 text-white fill-white" />
+                </div>
+              </div>
+              <div className="absolute bottom-6 left-6 flex gap-3 z-10">
+                <div className="px-3 py-1 bg-yellow-500 text-black text-xs font-bold rounded shadow-lg rotate-[-2deg]">
+                  Open Source ??
+                </div>
+                <div className="px-3 py-1 bg-white text-black text-xs font-bold rounded shadow-lg rotate-[3deg]">
+                  Projects 💩
+                </div>
+              </div>
+            </div>
+            <Link href="/free-learning">
+              <button className="px-8 py-3 rounded-md bg-zinc-800 text-white font-bold hover:bg-zinc-700 hover:text-orange-400 transition-colors border border-white/5 shadow-lg">
+                Explore free learning
+              </button>
+            </Link>
+          </div>
+        </section>
+
+        {/* =========================================
+            SECTION 2.5: SPECIAL TOOLS (FREE TO USE)
+           ========================================= */}
+        <section className="w-full max-w-7xl mx-auto px-4 mb-32">
+          {/* Header */}
           <div className="text-center mb-16">
-            <h2 className="text-4xl sm:text-5xl font-bold text-white tracking-tight uppercase">
-              Everything You Get{" "}
-              <span className="text-green-400 text-2xl block font-medium mt-2">
-                (For Free)
+            <span className="text-orange-500 text-xs sm:text-sm font-bold uppercase tracking-wide mb-2 block">
+              Built for Practice, Not Just Watching
+            </span>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight">
+              Special Tools{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500">
+                (Free to Use)
               </span>
             </h2>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto">
-            {[
-              {
-                title: "Free Content",
-                desc: "Complete DSA & Dev roadmap access without paywalls.",
-                color: "text-green-400",
-                icon: "📚",
-              },
-              {
-                title: "Live Peer Groups",
-                desc: "Find your coding buddy and build projects together.",
-                color: "text-blue-400",
-                icon: "👥",
-              },
-              {
-                title: "Weekly Targets",
-                desc: "Don't get lost. Know exactly what to study this week.",
-                color: "text-yellow-400",
-                icon: "🎯",
-              },
-              {
-                title: "Doubt Support",
-                desc: "Community-driven doubt solving on Discord.",
-                color: "text-purple-400",
-                icon: "💬",
-              },
-              {
-                title: "Project Ideas",
-                desc: "Curated list of projects to build for your portfolio.",
-                color: "text-pink-400",
-                icon: "💡",
-              },
-              {
-                title: "Real Roadmaps",
-                desc: "Step-by-step guides from industry experts.",
-                color: "text-red-400",
-                icon: "🗺️",
-              },
-            ].map((feature, i) => (
-              <Card
-                key={i}
-                className="group p-6 border-white/5 bg-[#0A0A0A] hover:bg-white/[0.02] hover:border-white/10 transition-all cursor-default flex flex-col gap-4"
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* Tool 1 */}
+            <div className="group relative p-8 bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-red-500/50 transition-all duration-300">
+              <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                <Swords className="w-24 h-24 text-red-500 rotate-12" />
+              </div>
+              <div className="relative z-10">
+                <div className="w-14 h-14 bg-red-500/10 rounded-xl flex items-center justify-center mb-6 border border-red-500/20 group-hover:scale-110 transition-transform">
+                  <Swords className="w-7 h-7 text-red-500" />
+                </div>
+                <h3 className="text-2xl font-bold text-white mb-3">Practice Arena</h3>
+                <p className="text-zinc-400 text-sm leading-relaxed">
+                  Solve carefully curated DSA and problem-solving questions. Practice pattern-wise,
+                  track progress, and build consistency that interviews demand.
+                </p>
+              </div>
+            </div>
+
+            {/* Tool 2 */}
+            <div className="group relative p-8 bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-orange-500/50 transition-all duration-300">
+              <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                <Timer className="w-24 h-24 text-orange-500 rotate-12" />
+              </div>
+              <div className="relative z-10">
+                <div className="w-14 h-14 bg-orange-500/10 rounded-xl flex items-center justify-center mb-6 border border-orange-500/20 group-hover:scale-110 transition-transform">
+                  <Timer className="w-7 h-7 text-orange-500" />
+                </div>
+                <h3 className="text-2xl font-bold text-white mb-3">Time Arena</h3>
+                <p className="text-zinc-400 text-sm leading-relaxed">
+                  Built to maintain consistency, stay focused, help others, and win rewards. Solve
+                  timed challenges, build discipline, and grow together as a community.
+                </p>
+              </div>
+            </div>
+
+            {/* Tool 3 */}
+            <div className="group relative p-8 bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-blue-500/50 transition-all duration-300">
+              <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                <Terminal className="w-24 h-24 text-blue-500 rotate-12" />
+              </div>
+              <div className="relative z-10">
+                <div className="w-14 h-14 bg-blue-500/10 rounded-xl flex items-center justify-center mb-6 border border-blue-500/20 group-hover:scale-110 transition-transform">
+                  <Terminal className="w-7 h-7 text-blue-500" />
+                </div>
+                <h3 className="text-2xl font-bold text-white mb-3">Built-in Code Editor</h3>
+                <p className="text-zinc-400 text-sm leading-relaxed">
+                  Code directly in your browser with instant feedback. No setup, no distractions —
+                  just logic, execution, and learning.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =========================================
+            SECTION 3: COURSES OFFERED
+           ========================================= */}
+        <section className="w-full max-w-7xl mx-auto px-4 mb-32">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-12 text-left tracking-tight">
+            Courses Offered.
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {courses.map(course => (
+              <div
+                key={course.id}
+                className="group flex flex-col bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden hover:border-red-500/50 hover:shadow-[0_0_20px_rgba(220,38,38,0.2)] transition-all duration-300"
               >
+                {/* Image Placeholder */}
                 <div
-                  className={`h-10 w-10 flex items-center justify-center rounded-lg bg-white/5 text-2xl group-hover:scale-110 transition-transform`}
+                  className={`h-40 w-full bg-gradient-to-br ${course.gradient} relative overflow-hidden`}
                 >
-                  {feature.icon}
+                  <div className="absolute inset-0 bg-black/20" />
+                  <div className="absolute top-3 right-3">
+                    <span className="px-2 py-1 bg-white/90 text-black text-[10px] font-bold uppercase tracking-wide rounded">
+                      {course.tags[1]}
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-lg font-bold text-white mb-2">
-                    {feature.title}
+
+                {/* Content */}
+                <div className="flex flex-col flex-grow p-5">
+                  <h3 className="text-base sm:text-lg font-semibold text-white leading-tight mb-4 min-h-[2.5rem]">
+                    {course.title}
                   </h3>
-                  <p className="text-sm text-gray-500 leading-relaxed group-hover:text-gray-400 transition-colors">
-                    {feature.desc}
-                  </p>
-                </div>
-              </Card>
-            ))}
-          </div>
-        </div>
 
-        {/* --- 4. PREMIUM SERVICES OVERVIEW --- */}
-        <div className="mb-24">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl sm:text-5xl font-bold text-white tracking-tight uppercase">
-              Optional <span className="text-yellow-500">Upgrades</span>
-            </h2>
-            <p className="mt-4 text-gray-400">
-              Need personalized attention? We offer premium support when you're
-              ready.
-            </p>
-          </div>
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    {course.tags.map((tag, i) => (
+                      <span
+                        key={i}
+                        className="px-2 py-0.5 bg-zinc-800 border border-zinc-700 text-zinc-400 text-[10px] font-semibold uppercase rounded-sm"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 max-w-6xl mx-auto">
-            {/* 1. Guidance */}
-            <div className="p-6 rounded-2xl border border-yellow-500/20 bg-yellow-500/5 hover:bg-yellow-500/10 transition-all text-center">
-              <div className="text-4xl mb-4">👑</div>
-              <h3 className="text-lg font-bold text-white">Babua Guidance</h3>
-              <p className="text-sm text-gray-400 mt-2">
-                Weekly live mentorship & accountability.
-              </p>
-            </div>
+                  <div className="flex-grow" />
 
-            {/* 2. Mock Interviews */}
-            <div className="p-6 rounded-2xl border border-white/10 bg-[#0A0A0A] hover:border-white/20 transition-all text-center">
-              <div className="text-4xl mb-4">🎯</div>
-              <h3 className="text-lg font-bold text-white">Mock Interviews</h3>
-              <p className="text-sm text-gray-400 mt-2">
-                1:1 practice with industry seniors.
-              </p>
-            </div>
+                  <div className="mt-4 pt-4 border-t border-zinc-800">
+                    <div className="flex items-end gap-2 mb-4">
+                      <span className="text-lg font-bold text-white">₹{course.price}</span>
+                      <span className="text-sm text-zinc-500 line-through mb-1">
+                        ₹{course.originalPrice}
+                      </span>
+                      <span className="ml-auto text-xs font-semibold text-green-400 bg-green-400/10 px-2 py-1 rounded">
+                        {course.discount}
+                      </span>
+                    </div>
 
-            {/* 3. Resume Review */}
-            <div className="p-6 rounded-2xl border border-white/10 bg-[#0A0A0A] hover:border-white/20 transition-all text-center">
-              <div className="text-4xl mb-4">📝</div>
-              <h3 className="text-lg font-bold text-white">Resume Reviews</h3>
-              <p className="text-sm text-gray-400 mt-2">
-                Expert feedback on your CV & projects.
-              </p>
-            </div>
-
-            {/* 4. Hackathons */}
-            <div className="p-6 rounded-2xl border border-white/10 bg-[#0A0A0A] hover:border-white/20 transition-all text-center">
-              <div className="text-4xl mb-4">🏆</div>
-              <h3 className="text-lg font-bold text-white">
-                Sponsored Hackathons
-              </h3>
-              <p className="text-sm text-gray-400 mt-2">
-                Compete for prizes and referrals.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* --- 5. INSTRUCTOR SECTION --- */}
-        <div className="mb-24">
-          <div className="max-w-5xl mx-auto bg-[#0A0A0A] border border-white/10 rounded-3xl p-8 sm:p-12 relative overflow-hidden">
-            <div className="grid md:grid-cols-12 gap-10 items-center relative z-10">
-              {/* Image */}
-              <div className="md:col-span-4 flex flex-col items-center">
-                <div className="relative h-48 w-48 sm:h-56 sm:w-56 mb-6 rounded-full border-4 border-white/5 overflow-hidden shadow-2xl">
-                  <Image
-                    src="/mentor.png"
-                    alt="CTO Bhaiya"
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                <div className="text-center">
-                  <h3 className="text-2xl font-black text-white uppercase">
-                    CTO Bhaiya
-                  </h3>
-                  <div className="bg-blue-500/10 text-blue-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest mt-2 inline-block border border-blue-500/20">
-                    Ex-CTO • Engineer • Mentor
+                    <button className="w-full py-2.5 bg-zinc-100 text-black text-sm font-bold uppercase tracking-wide rounded hover:bg-zinc-300 transition-colors">
+                      View Details
+                    </button>
                   </div>
                 </div>
               </div>
-
-              {/* Content */}
-              <div className="md:col-span-8 space-y-8">
-                <div className="space-y-4">
-                  <h2 className="text-3xl font-bold text-white">
-                    Meet the Instructor
-                  </h2>
-                  <p className="text-gray-400 text-lg leading-relaxed italic">
-                    "I focus on real interview problem-solving, not just theory.
-                    My goal is to bridge the gap between college and industry
-                    expectations."
-                  </p>
-                </div>
-
-                {/* ✅ UPDATED: Font Sizes Increased for Readability */}
-                <div className="grid sm:grid-cols-2 gap-4">
-                  {[
-                    {
-                      title: "NIT Surathkal",
-                      sub: "B.Tech Alumni",
-                      icon: "🎓",
-                    },
-                    { title: "Ex-CTO", sub: "Engineering Leader", icon: "🧠" },
-                    { title: "CEO", sub: "NextGen CTO", icon: "🚀" },
-                    {
-                      title: "Experience",
-                      sub: "Adobe, Intuit, Monet",
-                      icon: "💼",
-                    },
-                    { title: "YouTube", sub: "CTO Bhaiya", icon: "📺" },
-                  ].map((stat, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center gap-4 p-4 rounded-xl border border-white/5 bg-white/[0.02]"
-                    >
-                      <div className="text-3xl">{stat.icon}</div>
-                      <div>
-                        {/* Increased Title to text-base (16px) */}
-                        <div className="text-base font-bold text-white">
-                          {stat.title}
-                        </div>
-                        {/* Increased Subtitle to text-xs (12px) from text-[10px] */}
-                        <div className="text-xs text-gray-500 uppercase font-bold tracking-wider mt-0.5">
-                          {stat.sub}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* --- 6. FAQ --- */}
-        <div className="mb-24 max-w-3xl mx-auto">
-          <h2 className="text-3xl font-bold text-white text-center mb-10">
-            Common Questions
-          </h2>
-          <div className="space-y-4">
-            {[
-              {
-                q: "Is this really free?",
-                a: "Yes. The learning content, cohort access, and community are 100% free. We only charge for optional personalized career services.",
-              },
-              {
-                q: "Do I get a certificate?",
-                a: "No. Certificates don't get you hired. Skills do. We focus on building projects that you can show on your resume.",
-              },
-              {
-                q: "Who is this for?",
-                a: "Engineering students and early professionals who want structured learning without the fluff.",
-              },
-            ].map((faq, i) => (
-              <details
-                key={i}
-                className="group p-4 rounded-xl bg-white/5 border border-white/5 open:bg-white/[0.08] transition-all"
-              >
-                <summary className="font-bold text-white cursor-pointer flex justify-between items-center list-none">
-                  {faq.q}
-                  <span className="text-gray-500 group-open:rotate-180 transition-transform">
-                    ▼
-                  </span>
-                </summary>
-                <p className="mt-4 text-sm text-gray-400 leading-relaxed">
-                  {faq.a}
-                </p>
-              </details>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* --- 7. FINAL CTA --- */}
-        <div className="text-center py-12 border-t border-white/5">
-          <h2 className="text-3xl font-bold text-white mb-6">
-            Ready to stop learning alone?
-          </h2>
-          <Link href="/courses">
-            <Button
-              size="lg"
-              className="px-10 h-14 text-lg bg-white text-black hover:bg-gray-200 font-bold border-0 shadow-2xl shadow-blue-500/20"
-            >
-              Join the Cohort Now
-            </Button>
-          </Link>
-          <p className="mt-4 text-sm text-gray-500">
-            No credit card required. Starts immediately.
-          </p>
-        </div>
-      </Container>
+        {/* =========================================
+            SECTION 3.5: PREMIUM / PLUS FEATURES (GLIMPSE)
+           ========================================= */}
+        <section className="w-full max-w-7xl mx-auto px-4 mb-32">
+          {/* Header */}
+          <div className="flex flex-col md:flex-row items-end justify-between mb-12 gap-6">
+            <div>
+              <span className="text-yellow-500 text-xs sm:text-sm font-semibold uppercase tracking-wide mb-2 block">
+                Premium Ecosystem
+              </span>
+              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight">
+                Unlock{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500">
+                  Exclusive Services
+                </span>
+              </h2>
+            </div>
 
+            <Link href="/premium">
+              <button className="px-6 py-3 border border-yellow-500/50 text-yellow-400 font-semibold uppercase tracking-wide rounded hover:bg-yellow-500/10 transition-colors flex items-center gap-2 group">
+                Explore All Features{' '}
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </button>
+            </Link>
+          </div>
+
+          {/* Feature Grid (Glimpse of "Group") */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {/* Card 1: Mock Interviews */}
+            <div className="group bg-zinc-900 border border-zinc-800 hover:border-red-500/50 rounded-xl p-6 flex flex-col items-start transition-all duration-300 cursor-default">
+              <div className="w-10 h-10 bg-red-900/20 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <Target className="w-5 h-5 text-red-500" />
+              </div>
+              <h3 className="text-base sm:text-lg font-semibold text-white mb-2">
+                Mock Interviews
+              </h3>
+              <p className="text-zinc-400 text-sm leading-relaxed mb-4">
+                Practice real interviews with experienced mentors and receive actionable feedback.
+              </p>
+            </div>
+
+            {/* Card 2: Resume Reviews */}
+            <div className="group bg-zinc-900 border border-zinc-800 hover:border-orange-500/50 rounded-xl p-6 flex flex-col items-start transition-all duration-300 cursor-default">
+              <div className="w-10 h-10 bg-orange-900/20 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <FileText className="w-5 h-5 text-orange-500" />
+              </div>
+              <h3 className="text-base sm:text-lg font-semibold text-white mb-2">Resume Review</h3>
+              <p className="text-zinc-400 text-sm leading-relaxed mb-4">
+                Get your resume reviewed by professionals who know what recruiters actually look
+                for.
+              </p>
+            </div>
+
+            {/* Card 3: Career Guidance */}
+            <div className="group bg-zinc-900 border border-zinc-800 hover:border-yellow-500/50 rounded-xl p-6 flex flex-col items-start transition-all duration-300 cursor-default">
+              <div className="w-10 h-10 bg-yellow-900/20 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <Crown className="w-5 h-5 text-yellow-500" />
+              </div>
+              <h3 className="text-base sm:text-lg font-semibold text-white mb-2">
+                Career Guidance
+              </h3>
+              <p className="text-zinc-400 text-sm leading-relaxed mb-4">
+                Regular mentorship sessions to help you plan, course-correct, and stay focused.
+              </p>
+            </div>
+
+            {/* Card 4: Job Support */}
+            <div className="group bg-zinc-900 border border-zinc-800 hover:border-blue-500/50 rounded-xl p-6 flex flex-col items-start transition-all duration-300 cursor-default">
+              <div className="w-10 h-10 bg-blue-900/20 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <Briefcase className="w-5 h-5 text-blue-500" />
+              </div>
+              <h3 className="text-base sm:text-lg font-semibold text-white mb-2">Job Support</h3>
+              <p className="text-zinc-400 text-sm leading-relaxed mb-4">
+                Learn how to apply strategically, write cold emails, and approach referrals
+                correctly.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* =========================================
+            SECTION 4: TOP COMPANIES
+           ========================================= */}
+        <section className="w-full border-t border-zinc-800 bg-black py-24">
+          <div className="max-w-7xl mx-auto px-4">
+            {/* Header */}
+            <div className="text-center mb-16">
+              <div className="inline-flex items-center justify-center p-3 bg-zinc-900 border border-zinc-800 rounded-full mb-6">
+                <Building2 className="w-6 h-6 text-zinc-400" />
+              </div>
+              <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white tracking-tight mb-4">
+                Our graduates are making an impact at the world's leading technology companies.
+              </h2>
+              <p className="text-zinc-400 text-sm leading-relaxed">
+                Our graduates are making an impact at the world's leading technology companies.
+              </p>
+            </div>
+
+            {/* Companies Grid with SVG Logos - Size: h-20 */}
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-8 md:gap-12 items-center justify-items-center">
+              {companies.map((company, index) => (
+                <div
+                  key={index}
+                  className="group relative flex items-center justify-center w-full h-20"
+                >
+                  <div className="relative w-full h-full transition-all duration-500 transform group-hover:scale-110">
+                    <Image
+                      src={company.url}
+                      alt={`${company.name} logo`}
+                      fill
+                      className="object-contain grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
+                      unoptimized={!company.url.startsWith('/')} // Optimizes local, skips external if needed
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
       <Footer />
     </AppShell>
   );

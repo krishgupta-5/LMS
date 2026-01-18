@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { motion } from "framer-motion";
+import Link from 'next/link';
+import { motion } from 'framer-motion';
 import {
   Github,
   Twitter,
@@ -12,54 +12,54 @@ import {
   Linkedin,
   Instagram,
   GraduationCap,
-} from "lucide-react";
+} from 'lucide-react';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   const featuresLinks = [
-    { name: "Courses", href: "/courses" },
-    { name: "Practice Arena", href: "/practice" },
-    { name: "Community", href: "/community" },
+    { name: 'Courses', href: '/courses' },
+    { name: 'Practice Arena', href: '/practice' },
+    { name: 'Community', href: '/community' },
   ];
 
   const quickLinks = [
-    { name: "Terms & Conditions", href: "/policies/terms" },
-    { name: "Privacy Policy", href: "/policies/privacy" },
-    { name: "Refund Policy", href: "/policies/refund" },
-    { name: "Support", href: "mailto:support@babualms.com", external: true },
+    { name: 'Terms & Conditions', href: '/policies/terms' },
+    { name: 'Privacy Policy', href: '/policies/privacy' },
+    { name: 'Refund Policy', href: '/policies/refund' },
+    { name: 'Support', href: 'mailto:support@babualms.com', external: true },
   ];
 
   const socialLinks = [
     {
-      name: "YouTube",
-      href: "https://www.youtube.com/@CodingwithCTOBhaiya",
+      name: 'YouTube',
+      href: 'https://www.youtube.com/@CodingwithCTOBhaiya',
       icon: <Youtube className="h-5 w-5" />,
     },
     {
-      name: "Discord",
-      href: "https://discord.com/invite/bbJXxFcauK",
+      name: 'Discord',
+      href: 'https://discord.com/invite/bbJXxFcauK',
       icon: <DiscordIcon className="h-5 w-5" />,
     },
     {
-      name: "LinkedIn",
-      href: "https://linkedin.com/in/anuj-kumar-9a188968",
+      name: 'LinkedIn',
+      href: 'https://linkedin.com/in/anuj-kumar-9a188968',
       icon: <Linkedin className="h-5 w-5" />,
     },
     {
-      name: "GitHub",
-      href: "https://github.com/team-codebug",
+      name: 'GitHub',
+      href: 'https://github.com/team-codebug',
       icon: <Github className="h-5 w-5" />,
     },
     {
-      name: "Instagram",
-      href: "https://www.instagram.com/cto_bhaiya_",
+      name: 'Instagram',
+      href: 'https://www.instagram.com/cto_bhaiya_',
       icon: <Instagram className="h-5 w-5" />,
     },
   ];
 
   return (
-    <footer className="bg-black border-t border-white/5 mt-auto text-gray-400 relative overflow-hidden">
+    <footer className="bg-black mt-auto text-gray-400 relative overflow-hidden">
       <div className="max-w-6xl mx-auto py-12 px-6 relative z-0">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 mb-12">
           {/* Logo & Description */}
@@ -69,18 +69,13 @@ export default function Footer() {
               className="flex items-center gap-3 text-white hover:text-red-500 transition-colors mb-2 w-fit group"
             >
               <div className="relative">
-                <div className="h-10 w-10 rounded-full bg-zinc-800 flex items-center justify-center relative z-10">
-                  <GraduationCap className="h-6 w-6 text-red-500" />
+                <div className="h-10 w-10 rounded-lg bg-zinc-900/50 backdrop-blur-sm border border-zinc-700/50 flex items-center justify-center relative z-10 overflow-hidden">
+                  <img
+                    src="/main-logo.png"
+                    alt="Babua LMS"
+                    className="h-7 w-7 object-contain opacity-90"
+                  />
                 </div>
-                <motion.div
-                  className="absolute inset-0 rounded-full bg-red-500/20 -z-0"
-                  animate={{ scale: [1, 1.4, 1], opacity: [0.5, 0.2, 0.5] }}
-                  transition={{
-                    duration: 3,
-                    repeat: Infinity,
-                    repeatType: "loop",
-                  }}
-                />
               </div>
               <span className="font-bold text-2xl tracking-tight group-hover:text-white transition-colors">
                 Babua <span className="text-red-500">LMS</span>
@@ -88,12 +83,12 @@ export default function Footer() {
             </Link>
 
             <p className="text-gray-500 max-w-sm leading-relaxed text-sm font-medium">
-              We are an open-source community dedicated to helping students and
-              professionals master full-stack development without the fluff.
+              We are an open-source community dedicated to helping students and professionals master
+              full-stack development without the fluff.
             </p>
 
             <div className="flex items-center gap-3 pt-4">
-              {socialLinks.map((link) => (
+              {socialLinks.map(link => (
                 <motion.a
                   key={link.name}
                   href={link.href}
@@ -119,7 +114,7 @@ export default function Footer() {
               Platform
             </h3>
             <ul className="space-y-3">
-              {featuresLinks.map((link) => (
+              {featuresLinks.map(link => (
                 <li key={link.name}>
                   <Link
                     href={link.href}
@@ -138,7 +133,7 @@ export default function Footer() {
               Legal & Support
             </h3>
             <ul className="space-y-3">
-              {quickLinks.map((link) => (
+              {quickLinks.map(link => (
                 <li key={link.name}>
                   {link.external ? (
                     <a
@@ -167,7 +162,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="flex flex-col sm:flex-row items-center gap-4 text-xs font-medium text-gray-600">
             <span>&copy; {currentYear} Babua LMS. All rights reserved.</span>
           </div>
@@ -175,7 +170,7 @@ export default function Footer() {
             <span>Made with</span>
             <Heart className="h-3.5 w-3.5 mx-1.5 text-red-500 fill-current animate-pulse" />
             <span>
-              by{" "}
+              by{' '}
               <a
                 href="https://github.com/team-codebug"
                 target="_blank"
