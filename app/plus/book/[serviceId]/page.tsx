@@ -9,7 +9,6 @@ import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
-import Script from "next/script"; // ✅ Added Script for Razorpay
 
 // --- CONFIGURATION: Service Details ---
 const SERVICES: Record<string, {
@@ -132,92 +131,16 @@ export default function BookingPage() {
     );
   }
 
-  // ✅ FIXED: Proper Async Razorpay Integration
+  // Payment processing disabled - Razorpay removed
   const handlePayment = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsProcessing(true);
-
-    try {
-        console.log("Starting payment for service:", serviceId);
-        
-        // 1. Create Order on Server
-        const res = await fetch("/api/payment/create-order", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ serviceId }),
-        });
-        
-        if (!res.ok) {
-            const errorData = await res.json();
-            console.error("Order creation failed:", errorData);
-            throw new Error(errorData.error || "Failed to create order");
-        }
-        
-        const order = await res.json();
-        console.log("Order created:", order);
-
-        if (!order.id) {
-            throw new Error("Invalid order response");
-        }
-
-        // 2. Check if Razorpay key is available
-        const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-        if (!razorpayKey) {
-            throw new Error("Razorpay key not configured");
-        }
-
-        // 3. Razorpay Options
-        const options = {
-            key: razorpayKey, 
-            amount: order.amount,
-            currency: order.currency,
-            name: "Babua LMS",
-            description: `Booking: ${service.title}`,
-            order_id: order.id, 
-            handler: function (response: any) {
-                console.log("Payment successful:", response);
-                alert(`Payment Successful! Payment ID: ${response.razorpay_payment_id}`);
-                router.push("/dashboard");
-            },
-            prefill: {
-                name: user?.displayName || "User",
-                email: email,
-                contact: "9999999999", // Can be dynamic if you collect phone
-            },
-            theme: {
-                color: "#EAB308", // Matches the Gold/Yellow theme
-            },
-            modal: {
-                ondismiss: function() {
-                    console.log("Payment modal dismissed");
-                    setIsProcessing(false);
-                }
-            }
-        };
-
-        // 4. Check if Razorpay is loaded
-        if (typeof (window as any).Razorpay === 'undefined') {
-            throw new Error("Razorpay SDK not loaded");
-        }
-
-        // 5. Open Razorpay
-        const paymentObject = new (window as any).Razorpay(options);
-        paymentObject.open();
-
-    } catch (error) {
-        console.error("Payment Error:", error);
-        alert(error instanceof Error ? error.message : "Something went wrong while initializing payment. Please try again.");
-    } finally {
-        setIsProcessing(false);
-    }
+    alert("Payment processing is currently unavailable. Please contact support for booking.");
   };
 
   const nextDays = getNextDays();
 
   return (
     <AppShell>
-      {/* ✅ Added Script for Razorpay */}
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" />
 
       {/* Background Ambience */}
       <div className="fixed top-0 left-0 right-0 h-full bg-[#02040a] -z-50" />

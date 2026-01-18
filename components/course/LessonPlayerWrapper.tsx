@@ -2,10 +2,20 @@
 
 import { useState, useEffect } from "react";
 import YouTube, { YouTubeEvent } from 'react-youtube';
-import { X, ThumbsUp, MessageCircle, ArrowRight, Play } from "lucide-react";
+import { X, ThumbsUp, MessageCircle, ArrowRight, Play, CheckCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getCourseProgress, markLessonCompleted, addMarkedVideoXP, updateLastAccessedLesson } from "@/services/progress.service";
+
+// ✅ FIXED: Import from the correct 'courseProgress' service for Dashboard compatibility
+import { 
+  getCourseProgress, 
+  markLessonCompleted, 
+  updateCourseEnrollment 
+} from "@/services/courseProgress.service";
+
+// Keep these from the old service for XP and History
+import { addMarkedVideoXP, updateLastAccessedLesson } from "@/services/progress.service";
+
 import { useAuthGuard } from "@/lib/useAuthGuard";
 import LessonActions from "@/components/course/LessonActions";
 
@@ -35,11 +45,15 @@ export default function LessonPlayerWrapper({
 
   // Video State
   const [isVideoCompleted, setIsVideoCompleted] = useState(false);
-  const [showNextPrompt, setShowNextPrompt] = useState(false);
+  const [loading, setLoading] = useState(false); // Added loading state for button
 
   // Fetch User Progress on Mount
   useEffect(() => {
     if (user?.uid && courseId) {
+        // ✅ 1. Ensure user is enrolled so document exists
+        updateCourseEnrollment(user.uid, courseId);
+
+        // ✅ 2. Fetch progress from the CORRECT service
         getCourseProgress(user.uid, courseId).then((data) => {
             if (data?.completedLessons) {
                 setCompletedLessonIds(data.completedLessons);
@@ -60,9 +74,7 @@ export default function LessonPlayerWrapper({
   const handleVideoStart = async () => {
     if (user && courseId && lesson.id) {
       try {
-        // Update last accessed lesson when user starts watching
         await updateLastAccessedLesson(user.uid, courseId, lesson.id);
-        console.log("Updated last accessed lesson:", lesson.id);
       } catch (err) {
         console.error("Failed to update last accessed lesson", err);
       }
@@ -71,24 +83,35 @@ export default function LessonPlayerWrapper({
 
   const handleVideoEnded = async (event: YouTubeEvent) => {
     setIsVideoCompleted(true);
-    setShowNextPrompt(true);
+    if (user) {
+        // Trigger the completion logic automatically when video ends
+        await handleMarkCompleted(); 
+    }
+  };
 
-    if (user && courseId && lesson.id) {
-       // Optimistically update UI
-       if (!completedLessonIds.includes(lesson.id)) {
-           setCompletedLessonIds(prev => [...prev, lesson.id]);
-       }
+  // ✅ FIXED: New Handler to use the correct Service
+  const handleMarkCompleted = async () => {
+    if (!user || !courseId || !lesson.id) return;
+    
+    setLoading(true);
+    try {
+        // 1. Mark as complete in the NEW courseProgress collection (Fixes Dashboard)
+        await markLessonCompleted(user.uid, courseId, lesson.id);
+        
+        // 2. Add XP (Keep existing XP logic)
+        await addMarkedVideoXP(user.uid, lesson.title);
 
-       try {
-         // Add XP for marking video as watched (20 XP) - ONLY XP REWARD
-         await addMarkedVideoXP(user.uid, lesson.title);
-         
-         // Mark lesson as complete (no XP)
-         await markLessonCompleted(user.uid, courseId, lesson.id, lesson.title); 
-         console.log("Lesson marked as complete!");
-       } catch (err) {
-         console.error("Failed to auto-mark complete", err);
-       }
+        // 3. Update Local State
+        if (!completedLessonIds.includes(lesson.id)) {
+            setCompletedLessonIds(prev => [...prev, lesson.id]);
+        }
+        setIsVideoCompleted(true);
+        console.log("Lesson marked as complete in Course Progress DB");
+        
+    } catch (err) {
+        console.error("Failed to mark lesson complete:", err);
+    } finally {
+        setLoading(false);
     }
   };
 
@@ -100,24 +123,14 @@ export default function LessonPlayerWrapper({
 
   // --- LOGIC: HANDLE YOUTUBE REDIRECT ---
   const handleLikeCommentClick = () => {
-    console.log('handleLikeCommentClick called');
-    console.log('lesson.youtubeUrl:', lesson.youtubeUrl);
-    console.log('lesson.videoUrl:', lesson.videoUrl);
-    
-    // Try youtubeUrl first, then fallback to videoUrl
     const url = lesson.youtubeUrl || lesson.videoUrl;
-    console.log('Final URL to open:', url);
     
     if (url) {
       try {
         window.open(url, "_blank", "noopener,noreferrer");
       } catch (error) {
-        console.error('Error opening URL:', error);
-        // Fallback: try opening in same tab
         window.location.href = url;
       }
-    } else {
-      console.error('No URL found to open');
     }
   };
 
@@ -308,7 +321,7 @@ export default function LessonPlayerWrapper({
                             DAY {lesson.day}
                             </span>
                         )}
-                        {(isVideoCompleted || completedLessonIds.includes(lesson.id)) && (
+                        {(completedLessonIds.includes(lesson.id)) && (
                              <span className="text-green-500 text-xs font-bold flex items-center gap-1">
                                 ✓ Completed
                              </span>
@@ -317,13 +330,29 @@ export default function LessonPlayerWrapper({
                     <h1 className="text-2xl md:text-3xl font-bold text-white leading-tight">{lesson.title}</h1>
                 </div>
                 
+                {/* MANUAL MARK COMPLETED BUTTON (Updated to use new handler) */}
                 <div className="shrink-0">
-                    <LessonActions
-                        courseId={courseId}
-                        lessonId={lesson.id}
-                        lessonTitle={lesson.title}
-                        nextLessonId={nextLessonId}
-                    />
+                    <button
+                        onClick={handleMarkCompleted}
+                        disabled={loading || completedLessonIds.includes(lesson.id)}
+                        className={`flex items-center gap-2 px-6 py-3 rounded-lg font-bold text-sm uppercase tracking-wider transition-all ${
+                        completedLessonIds.includes(lesson.id)
+                            ? "bg-green-500/10 text-green-500 border border-green-500/20 cursor-default"
+                            : "bg-red-600 text-white hover:bg-red-700 shadow-lg shadow-red-900/20"
+                        }`}
+                    >
+                        {loading ? (
+                        <span className="animate-pulse">Saving...</span>
+                        ) : completedLessonIds.includes(lesson.id) ? (
+                        <>
+                            <CheckCircle className="w-5 h-5" /> Completed
+                        </>
+                        ) : (
+                        <>
+                            <CheckCircle className="w-5 h-5" /> Mark as Completed
+                        </>
+                        )}
+                    </button>
                 </div>
             </div>
             <p className="text-sm text-gray-400 leading-relaxed max-w-4xl">{lesson.description}</p>

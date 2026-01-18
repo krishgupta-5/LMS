@@ -270,26 +270,52 @@ export async function getPlatformStats(userId: string): Promise<PlatformStats> {
   }
 }
 
-// Get user's solved problems from practice arena
-export async function getUserSolvedProblems(userId: string): Promise<number> {
+// Get upcoming events for a user
+export async function getUpcomingEvents(userId: string): Promise<any[]> {
   try {
-    const solvedQuery = collection(db, "users", userId, "solved_problems");
-    const solvedSnap = await getDocs(solvedQuery);
+    const eventsRef = collection(db, "users", userId, "events");
+    const eventsSnap = await getDocs(eventsRef);
     
-    // If we have real data, return it
-    if (solvedSnap.size > 0) {
-      console.log(`Found ${solvedSnap.size} solved problems for user ${userId}`);
-      return solvedSnap.size;
-    }
+    const events: any[] = [];
+    const now = new Date();
     
-    // For demo purposes, return a mock number if no real data exists
-    // In production, you would remove this and handle the 0 case appropriately
-    console.log(`No solved problems found for user ${userId}, returning demo data`);
-    return Math.floor(Math.random() * 50) + 10; // Random number between 10-59 for demo
+    eventsSnap.docs.forEach(doc => {
+      const eventData = doc.data();
+      const eventDate = eventData.date?.toDate ? eventData.date.toDate() : new Date(eventData.date);
+      
+      // Only include future events
+      if (eventDate > now) {
+        events.push({
+          id: doc.id,
+          type: eventData.type || 'meeting',
+          title: eventData.title || 'Event',
+          time: eventData.time || formatEventTime(eventDate),
+          btnText: eventData.type === 'live_class' ? 'Join Now' : 'Set Reminder'
+        });
+      }
+    });
+    
+    // Sort by date and return next 2 events
+    return events.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()).slice(0, 2);
     
   } catch (error) {
-    console.error("Error getting solved problems:", error);
-    return 0;
+    console.error("Error getting upcoming events:", error);
+    return [];
+  }
+}
+
+// Helper function to format event time
+function formatEventTime(date: Date): string {
+  const today = new Date();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  
+  if (date.toDateString() === today.toDateString()) {
+    return `Today | ${date.toLocaleTimeString('en-US', { hour: 'numeric', hour12: true })}`;
+  } else if (date.toDateString() === tomorrow.toDateString()) {
+    return `Tomorrow | ${date.toLocaleTimeString('en-US', { hour: 'numeric', hour12: true })}`;
+  } else {
+    return `${date.toLocaleDateString('en-US', { weekday: 'short' })} | ${date.toLocaleTimeString('en-US', { hour: 'numeric', hour12: true })}`;
   }
 }
 
@@ -385,17 +411,13 @@ export async function getUserProblemStats(userId: string): Promise<ProblemStats>
       };
     }
     
-    // Return demo data if no real data exists
-    const total = Math.floor(Math.random() * 50) + 10;
-    const easyCount = Math.floor(total * 0.4);
-    const mediumCount = Math.floor(total * 0.35);
-    const hardCount = total - easyCount - mediumCount;
-    
+    // Return real data only if no real data exists (removed demo random data)
+    console.log(`No problem stats found for user ${userId}, returning zeros`);
     return {
-      totalSolved: total,
-      easy: easyCount,
-      medium: mediumCount,
-      hard: hardCount
+      totalSolved: 0,
+      easy: 0,
+      medium: 0,
+      hard: 0
     };
     
   } catch (error) {

@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import Razorpay from "razorpay";
 
 export const runtime = "nodejs";
 
@@ -23,28 +22,17 @@ export async function POST(req: Request) {
       );
     }
 
-    const razorpay = new Razorpay({
-      key_id: process.env.RAZORPAY_KEY_ID!,
-      key_secret: process.env.RAZORPAY_KEY_SECRET!,
-    });
-
-    const order = await razorpay.orders.create({
-      amount: SERVICES[serviceId].amount * 100,
-      currency: "INR",
-      receipt: `receipt_${serviceId}_${Date.now()}`,
-    });
-
-    return NextResponse.json(order);
+    // Payment processing disabled - Razorpay removed
+    return NextResponse.json(
+      { error: "Payment processing is currently unavailable" },
+      { status: 503 }
+    );
   } catch (error: any) {
-    console.error("Razorpay Error:", {
-      message: error?.message,
-      statusCode: error?.statusCode,
-      error: error?.error,
-    });
+    console.error("Payment Error:", error);
 
     return NextResponse.json(
-      { error: error?.error || error?.message },
-      { status: 500 }
+      { error: "Payment service unavailable" },
+      { status: 503 }
     );
   }
 }

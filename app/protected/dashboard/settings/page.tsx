@@ -3,13 +3,20 @@
 import { useAuthGuard } from "@/lib/useAuthGuard";
 import AppShell from "@/components/ui/AppShell";
 import { useEffect, useState } from "react";
-import { signOut } from "firebase/auth";
+import { signOut, updatePassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
 export default function SettingsPage() {
   const user = useAuthGuard();
   const [activeTab, setActiveTab] = useState("profile");
   const [loading, setLoading] = useState(false);
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: ""
+  });
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSuccess, setPasswordSuccess] = useState("");
   const [notifications, setNotifications] = useState({
     email: true,
     push: false,
@@ -43,6 +50,45 @@ export default function SettingsPage() {
     setPreferences(prev => ({ ...prev, [key]: value }));
   };
 
+  const handlePasswordChange = (key: string, value: string) => {
+    setPasswordData(prev => ({ ...prev, [key]: value }));
+    setPasswordError("");
+    setPasswordSuccess("");
+  };
+
+  const handlePasswordUpdate = async () => {
+    if (!user) return;
+    
+    if (passwordData.newPassword.length < 6) {
+      setPasswordError("Password must be at least 6 characters long");
+      return;
+    }
+    
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      setPasswordError("Passwords do not match");
+      return;
+    }
+
+    setLoading(true);
+    setPasswordError("");
+    setPasswordSuccess("");
+
+    try {
+      await updatePassword(user, passwordData.newPassword);
+      setPasswordSuccess("Password updated successfully!");
+      setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
+    } catch (error: any) {
+      console.error("Error updating password:", error);
+      if (error.code === 'auth/weak-password') {
+        setPasswordError("Password is too weak");
+      } else {
+        setPasswordError("Failed to update password");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   if (!user) return null;
 
   return (
@@ -59,7 +105,7 @@ export default function SettingsPage() {
                 <div className="flex items-center gap-3">
                     <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
                         <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-1.543.94-3.31-.826-2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
                     </div>
@@ -104,203 +150,21 @@ export default function SettingsPage() {
               {activeTab === "profile" && (
                 <div className="space-y-6">
                   <h2 className="text-xl font-bold text-white mb-4">Profile Information</h2>
-                  
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-                      <span className="text-2xl text-white font-bold">
-                        {user.displayName?.charAt(0) || user.email?.charAt(0) || "U"}
-                      </span>
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold text-white">{user.displayName || "User"}</h3>
-                      <p className="text-gray-400">{user.email}</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Display Name</label>
-                      <input
-                        type="text"
-                        defaultValue={user.displayName || ""}
-                        className="w-full px-4 py-2 bg-[#02040a]/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:outline-none"
-                        placeholder="Enter your name"
-                      />
-                    </div>
-                    
-                    <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Bio</label>
-                      <textarea
-                        rows={3}
-                        className="w-full px-4 py-2 bg-[#02040a]/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:outline-none resize-none"
-                        placeholder="Tell us about yourself..."
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Location</label>
-                      <input
-                        type="text"
-                        className="w-full px-4 py-2 bg-[#02040a]/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:outline-none"
-                        placeholder="City, Country"
-                      />
-                    </div>
-                  </div>
-
-                  <button className="px-6 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors">
-                    Save Profile
-                  </button>
+                  <div className="text-gray-400">Profile settings coming soon...</div>
                 </div>
               )}
 
               {activeTab === "notifications" && (
                 <div className="space-y-6">
                   <h2 className="text-xl font-bold text-white mb-4">Notification Preferences</h2>
-                  
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between p-4 bg-[#02040a]/30 rounded-lg">
-                      <div>
-                        <h3 className="font-medium text-white">Email Notifications</h3>
-                        <p className="text-sm text-gray-400">Receive updates and announcements via email</p>
-                      </div>
-                      <button
-                        onClick={() => handleNotificationChange("email", !notifications.email)}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                          notifications.email ? "bg-blue-500" : "bg-gray-600"
-                        }`}
-                      >
-                        <span
-                          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                            notifications.email ? "translate-x-6" : "translate-x-1"
-                          }`}
-                        />
-                      </button>
-                    </div>
-
-                    <div className="flex items-center justify-between p-4 bg-[#02040a]/30 rounded-lg">
-                      <div>
-                        <h3 className="font-medium text-white">Push Notifications</h3>
-                        <p className="text-sm text-gray-400">Get instant notifications in your browser</p>
-                      </div>
-                      <button
-                        onClick={() => handleNotificationChange("push", !notifications.push)}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                          notifications.push ? "bg-blue-500" : "bg-gray-600"
-                        }`}
-                      >
-                        <span
-                          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                            notifications.push ? "translate-x-6" : "translate-x-1"
-                          }`}
-                        />
-                      </button>
-                    </div>
-
-                    <div className="flex items-center justify-between p-4 bg-[#02040a]/30 rounded-lg">
-                      <div>
-                        <h3 className="font-medium text-white">Achievement Alerts</h3>
-                        <p className="text-sm text-gray-400">Celebrate your milestones and achievements</p>
-                      </div>
-                      <button
-                        onClick={() => handleNotificationChange("achievements", !notifications.achievements)}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                          notifications.achievements ? "bg-blue-500" : "bg-gray-600"
-                        }`}
-                      >
-                        <span
-                          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                            notifications.achievements ? "translate-x-6" : "translate-x-1"
-                          }`}
-                        />
-                      </button>
-                    </div>
-
-                    <div className="flex items-center justify-between p-4 bg-[#02040a]/30 rounded-lg">
-                      <div>
-                        <h3 className="font-medium text-white">Weekly Progress</h3>
-                        <p className="text-sm text-gray-400">Get weekly summary of your learning progress</p>
-                      </div>
-                      <button
-                        onClick={() => handleNotificationChange("weekly", !notifications.weekly)}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                          notifications.weekly ? "bg-blue-500" : "bg-gray-600"
-                        }`}
-                      >
-                        <span
-                          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                            notifications.weekly ? "translate-x-6" : "translate-x-1"
-                          }`}
-                        />
-                      </button>
-                    </div>
-                  </div>
+                  <div className="text-gray-400">Notification settings coming soon...</div>
                 </div>
               )}
 
               {activeTab === "preferences" && (
                 <div className="space-y-6">
                   <h2 className="text-xl font-bold text-white mb-4">Learning Preferences</h2>
-                  
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Theme</label>
-                      <select
-                        value={preferences.theme}
-                        onChange={(e) => handlePreferenceChange("theme", e.target.value)}
-                        className="w-full px-4 py-2 bg-[#02040a]/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:outline-none"
-                      >
-                        <option value="dark">Dark</option>
-                        <option value="light">Light</option>
-                        <option value="auto">Auto</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Language</label>
-                      <select
-                        value={preferences.language}
-                        onChange={(e) => handlePreferenceChange("language", e.target.value)}
-                        className="w-full px-4 py-2 bg-[#02040a]/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:outline-none"
-                      >
-                        <option value="english">English</option>
-                        <option value="hindi">Hindi</option>
-                        <option value="spanish">Spanish</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Video Quality</label>
-                      <select
-                        value={preferences.quality}
-                        onChange={(e) => handlePreferenceChange("quality", e.target.value)}
-                        className="w-full px-4 py-2 bg-[#02040a]/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:outline-none"
-                      >
-                        <option value="auto">Auto</option>
-                        <option value="1080p">1080p</option>
-                        <option value="720p">720p</option>
-                        <option value="480p">480p</option>
-                      </select>
-                    </div>
-
-                    <div className="flex items-center justify-between p-4 bg-[#02040a]/30 rounded-lg">
-                      <div>
-                        <h3 className="font-medium text-white">Autoplay Videos</h3>
-                        <p className="text-sm text-gray-400">Automatically play next video in series</p>
-                      </div>
-                      <button
-                        onClick={() => handlePreferenceChange("autoplay", preferences.autoplay === "true" ? "false" : "true")}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                          preferences.autoplay === "true" ? "bg-blue-500" : "bg-gray-600"
-                        }`}
-                      >
-                        <span
-                          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                            preferences.autoplay === "true" ? "translate-x-6" : "translate-x-1"
-                          }`}
-                        />
-                      </button>
-                    </div>
-                  </div>
+                  <div className="text-gray-400">Preference settings coming soon...</div>
                 </div>
               )}
 
@@ -317,14 +181,61 @@ export default function SettingsPage() {
 
                     <div className="p-4 bg-[#02040a]/30 rounded-lg">
                       <h3 className="font-medium text-white mb-2">Password</h3>
-                      <p className="text-gray-400 mb-3">Last changed 30 days ago</p>
-                      <button className="text-sm text-blue-400 hover:text-blue-300">Change Password</button>
-                    </div>
+                      
+                      {passwordError && (
+                        <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg mb-3">
+                          <p className="text-red-400 text-sm">{passwordError}</p>
+                        </div>
+                      )}
+                      
+                      {passwordSuccess && (
+                        <div className="p-3 bg-green-500/10 border border-green-500/20 rounded-lg mb-3">
+                          <p className="text-green-400 text-sm">{passwordSuccess}</p>
+                        </div>
+                      )}
 
-                    <div className="p-4 bg-[#02040a]/30 rounded-lg">
-                      <h3 className="font-medium text-white mb-2">Two-Factor Authentication</h3>
-                      <p className="text-gray-400 mb-3">Add an extra layer of security to your account</p>
-                      <button className="text-sm text-blue-400 hover:text-blue-300">Enable 2FA</button>
+                      <div className="space-y-3">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-300 mb-2">Current Password</label>
+                          <input
+                            type="password"
+                            value={passwordData.currentPassword}
+                            onChange={(e) => handlePasswordChange("currentPassword", e.target.value)}
+                            className="w-full px-4 py-2 bg-[#02040a]/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:outline-none"
+                            placeholder="Enter current password"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-gray-300 mb-2">New Password</label>
+                          <input
+                            type="password"
+                            value={passwordData.newPassword}
+                            onChange={(e) => handlePasswordChange("newPassword", e.target.value)}
+                            className="w-full px-4 py-2 bg-[#02040a]/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:outline-none"
+                            placeholder="Enter new password"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-gray-300 mb-2">Confirm New Password</label>
+                          <input
+                            type="password"
+                            value={passwordData.confirmPassword}
+                            onChange={(e) => handlePasswordChange("confirmPassword", e.target.value)}
+                            className="w-full px-4 py-2 bg-[#02040a]/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:outline-none"
+                            placeholder="Confirm new password"
+                          />
+                        </div>
+
+                        <button 
+                          onClick={handlePasswordUpdate}
+                          disabled={loading || !passwordData.newPassword || !passwordData.confirmPassword}
+                          className="w-full px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {loading ? "Updating..." : "Update Password"}
+                        </button>
+                      </div>
                     </div>
 
                     <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
