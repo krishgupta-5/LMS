@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/layout/AuthProvider';
 import { Problem } from '@/services/questions.service';
 import {
@@ -22,6 +23,7 @@ import {
   Crown,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useAlert } from '@/components/ui/Alert';
 
 interface PracticeClientProps {
   initialProblems: Problem[];
@@ -37,6 +39,8 @@ const fadeInUp = {
 
 export default function PracticeClient({ initialProblems }: PracticeClientProps) {
   const { user } = useAuth();
+  const { showAlert } = useAlert();
+  const router = useRouter();
 
   // --- STATE ---
   const [viewMode, setViewMode] = useState<'sheet' | 'revision'>('sheet');
@@ -67,7 +71,26 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
   // --- ACTIONS ---
   const handleToggleStatus = async (problemId: string, problemTitle: string) => {
     if (!user) {
-      alert('Login required.');
+      await showAlert({
+        title: 'Login Required',
+        message: 'You need to be logged in to track your progress and mark problems as solved.',
+        type: 'warning',
+        large: true,
+        actions: [
+          {
+            text: 'Go to Login',
+            variant: 'primary',
+            onClick: () => {
+              router.push('/login');
+            },
+          },
+          {
+            text: 'Maybe Later',
+            variant: 'secondary',
+            onClick: () => {},
+          },
+        ],
+      });
       return;
     }
     const existing = progress[problemId];

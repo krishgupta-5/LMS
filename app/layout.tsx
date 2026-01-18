@@ -3,6 +3,7 @@ import AuthProvider from '@/components/layout/AuthProvider';
 import { ThemeProvider } from '@/components/layout/ThemeProvider';
 import ConditionalNavbar from '@/components/layout/ConditionalNavbar';
 import { ToastProvider, ToastContainer } from '@/components/ui/Toast';
+import { AlertProvider } from '@/components/ui/Alert';
 
 export const metadata = {
   title: 'Babua LMS',
@@ -41,11 +42,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           disableTransitionOnChange
         >
           <AuthProvider>
-            <ToastProvider>
-              <ConditionalNavbar />
-              <main>{children}</main>
-              <ToastContainer />
-            </ToastProvider>
+            <AlertProvider>
+              <ToastProvider>
+                <ConditionalNavbar />
+                <main>{children}</main>
+                <ToastContainer />
+              </ToastProvider>
+            </AlertProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

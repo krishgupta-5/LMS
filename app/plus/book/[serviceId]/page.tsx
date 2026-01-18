@@ -10,6 +10,7 @@ import Container from '@/components/ui/Container';
 import Footer from '@/components/layout/Footer';
 import Link from 'next/link';
 import Script from 'next/script'; // ✅ Added Script for Razorpay
+import { useAlert } from '@/components/ui/Alert';
 
 // --- CONFIGURATION: Service Details ---
 const SERVICES: Record<
@@ -100,6 +101,7 @@ export default function BookingPage() {
   const params = useParams();
   const router = useRouter();
   const { user } = useAuth();
+  const { showAlert } = useAlert();
   const serviceId = params?.serviceId as string;
   const service = SERVICES[serviceId];
 
@@ -178,9 +180,12 @@ export default function BookingPage() {
         name: 'Babua LMS',
         description: `Booking: ${service.title}`,
         order_id: order.id,
-        handler: function (response: any) {
+        handler: async function (response: any) {
           console.log('Payment successful:', response);
-          alert(`Payment Successful! Payment ID: ${response.razorpay_payment_id}`);
+          await showAlert({
+            message: `Payment Successful! Payment ID: ${response.razorpay_payment_id}`,
+            type: 'success',
+          });
           router.push('/dashboard');
         },
         prefill: {
@@ -209,11 +214,13 @@ export default function BookingPage() {
       paymentObject.open();
     } catch (error) {
       console.error('Payment Error:', error);
-      alert(
-        error instanceof Error
-          ? error.message
-          : 'Something went wrong while initializing payment. Please try again.'
-      );
+      await showAlert({
+        message:
+          error instanceof Error
+            ? error.message
+            : 'Something went wrong while initializing payment. Please try again.',
+        type: 'error',
+      });
     } finally {
       setIsProcessing(false);
     }

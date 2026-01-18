@@ -18,6 +18,7 @@ import {
   CheckCircle,
   RefreshCw,
   Power,
+  Heart,
 } from 'lucide-react';
 import {
   getHackathonConfig,
@@ -26,12 +27,15 @@ import {
   type TimelineEvent,
   updateHackathonConfig,
 } from '@/services/hackathon.service';
+import { db } from '@/lib/firebase';
+import { doc, getDoc } from 'firebase/firestore';
 
 export const dynamic = 'force-dynamic';
 
 export default function BPLPage() {
   const [hackathonConfig, setHackathonConfig] = useState<HackathonConfig | null>(null);
   const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
+  const [pageVisibility, setPageVisibility] = useState({ bpl: true });
   const [loading, setLoading] = useState(true);
 
   const handleHackathonConfigUpdate = async (updates: Partial<HackathonConfig>) => {
@@ -46,9 +50,15 @@ export default function BPLPage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [config, timeline] = await Promise.all([getHackathonConfig(), getTimelineEvents()]);
+        const [config, timeline, visibilitySnap] = await Promise.all([
+          getHackathonConfig(),
+          getTimelineEvents(),
+          getDoc(doc(db, 'pageVisibility', 'settings')),
+        ]);
         setHackathonConfig(config);
         setTimelineEvents(timeline);
+        if (visibilitySnap.exists())
+          setPageVisibility(visibilitySnap.data() as typeof pageVisibility);
       } catch (error) {
         console.error('Error fetching hackathon data:', error);
       } finally {
@@ -88,22 +98,51 @@ export default function BPLPage() {
     );
   }
 
+  if (!pageVisibility.bpl) {
+    return (
+      <AppShell>
+        <div
+          className="fixed inset-0 z-0 pointer-events-none opacity-20"
+          style={{
+            backgroundImage: `linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)`,
+            backgroundSize: '40px 40px',
+          }}
+        />
+        <div className="fixed top-0 left-0 right-0 h-full bg-[#000000] -z-50" />
+        <Container className="pt-8 sm:pt-16 pb-20 relative z-10">
+          <div className="flex flex-col items-center justify-center min-h-[60vh] text-center animate-in fade-in zoom-in duration-500">
+            <Heart className="w-16 h-16 text-red-500 fill-red-500 mx-auto mb-6 animate-pulse" />
+            <h1 className="text-4xl md:text-6xl font-black text-white italic uppercase tracking-tighter mb-4 drop-shadow-2xl">
+              Coming Soon
+            </h1>
+            <p className="text-zinc-400 text-lg uppercase tracking-widest font-bold">
+              Babua Premier League
+            </p>
+          </div>
+        </Container>
+      </AppShell>
+    );
+  }
+
   if (!hackathonConfig.isActive) {
     return (
       <AppShell>
+        <div
+          className="fixed inset-0 z-0 pointer-events-none opacity-20"
+          style={{
+            backgroundImage: `linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)`,
+            backgroundSize: '40px 40px',
+          }}
+        />
+        <div className="fixed top-0 left-0 right-0 h-full bg-[#000000] -z-50" />
         <Container className="pt-8 sm:pt-16 pb-20 relative z-10">
-          <div className="flex flex-col items-center justify-center min-h-[50vh] text-center space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900/50 px-6 py-3 text-sm font-bold text-zinc-400 uppercase tracking-widest backdrop-blur-md">
-              <Power className="w-4 h-4" /> Coming Soon
-            </div>
-            <h1 className="text-4xl md:text-6xl font-black italic tracking-tighter uppercase leading-[0.85] text-zinc-600">
-              BABUA <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-b from-zinc-600 to-zinc-800">
-                PREMIER LEAGUE
-              </span>
+          <div className="flex flex-col items-center justify-center min-h-[60vh] text-center animate-in fade-in zoom-in duration-500">
+            <Heart className="w-16 h-16 text-red-500 fill-red-500 mx-auto mb-6 animate-pulse" />
+            <h1 className="text-4xl md:text-6xl font-black text-white italic uppercase tracking-tighter mb-4 drop-shadow-2xl">
+              Coming Soon
             </h1>
-            <p className="text-lg text-zinc-500 max-w-2xl mx-auto">
-              The hackathon is not yet active. Check back soon for updates!
+            <p className="text-zinc-400 text-lg uppercase tracking-widest font-bold">
+              Babua Premier League
             </p>
           </div>
         </Container>
@@ -129,11 +168,15 @@ export default function BPLPage() {
           {/* Badge */}
           <div className="inline-flex items-center gap-3 px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/50 backdrop-blur-md">
             <div className="flex relative w-1.5 h-1.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500"></span>
+              <span
+                className={`animate-ping absolute inline-flex h-full w-full rounded-full ${pageVisibility.bpl ? 'bg-red-500' : 'bg-zinc-500'} opacity-75`}
+              ></span>
+              <span
+                className={`relative inline-flex rounded-full h-1.5 w-1.5 ${pageVisibility.bpl ? 'bg-red-500' : 'bg-zinc-500'}`}
+              ></span>
             </div>
             <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-300">
-              BPL Hackathon • Season 1
+              BPL Hackathon • {pageVisibility.bpl ? 'Season 1' : 'Offline'}
             </span>
           </div>
 

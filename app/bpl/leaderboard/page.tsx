@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import AppShell from '@/components/ui/AppShell';
 import Container from '@/components/ui/Container';
 import Footer from '@/components/layout/Footer';
-import { Trophy, Crown, Medal, ExternalLink, Timer, Users, Star } from 'lucide-react';
+import { Trophy, Crown, Medal, ExternalLink, Timer, Users, Star, Heart } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 

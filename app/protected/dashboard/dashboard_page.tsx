@@ -40,6 +40,7 @@ import {
   Clock,
   Lock,
   AlertCircle,
+  Heart,
 } from 'lucide-react';
 
 // --- NAVIGATION DATA (Your Specific Tabs) ---
@@ -324,7 +325,6 @@ export default function DashboardPage() {
               <span className="text-sm font-bold text-white">{user.displayName}</span>
             </div>
           </div>
-
           {/* --- TAB CONTENT --- */}
           {activeTab === 'dashboard' && (
             <>
@@ -529,7 +529,6 @@ export default function DashboardPage() {
               {/* No Footer - Dashboard Only */}
             </>
           )}
-
           {activeTab === 'course-analysis' && (
             <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-8">
               <h2 className="text-2xl font-bold text-white mb-4">Course Analysis</h2>
@@ -547,7 +546,6 @@ export default function DashboardPage() {
               </p>
             </div>
           )}
-
           {activeTab === 'hackathon' && (
             <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-8">
               <h2 className="text-2xl font-bold text-white mb-4">Hackathons</h2>

@@ -25,13 +25,16 @@ import {
   Power,
   Heart,
 } from 'lucide-react';
+import { useAlert } from '@/components/ui/Alert';
 
 export default function CommunityPage() {
   const [announcements, setAnnouncements] = useState<any[]>([]);
   const [events, setEvents] = useState<any[]>([]);
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [communityConfig, setCommunityConfig] = useState<any>(null);
+  const [pageVisibility, setPageVisibility] = useState({ community: true });
   const [loading, setLoading] = useState(true);
+  const { showAlert } = useAlert();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -40,7 +43,12 @@ export default function CommunityPage() {
         const metaSnap = await getDoc(doc(db, 'community', 'metadata'));
         if (metaSnap.exists()) setCommunityConfig(metaSnap.data());
 
-        // 2. Fetch Announcements
+        // 2. Fetch Page Visibility Settings
+        const visibilitySnap = await getDoc(doc(db, 'pageVisibility', 'settings'));
+        if (visibilitySnap.exists())
+          setPageVisibility(visibilitySnap.data() as typeof pageVisibility);
+
+        // 3. Fetch Announcements
         const annQuery = query(
           collection(db, 'announcements'),
           orderBy('timestamp', 'desc'),
@@ -49,12 +57,12 @@ export default function CommunityPage() {
         const annSnap = await getDocs(annQuery);
         setAnnouncements(annSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
 
-        // 3. Fetch Events
+        // 4. Fetch Events
         const eventQuery = query(collection(db, 'events'), orderBy('timestamp', 'desc'), limit(5));
         const eventSnap = await getDocs(eventQuery);
         setEvents(eventSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
 
-        // 4. Fetch Leaderboard
+        // 5. Fetch Leaderboard
         const usersQuery = query(collection(db, 'user_stats'), orderBy('xp', 'desc'), limit(10));
         const userSnap = await getDocs(usersQuery);
         setLeaderboard(
@@ -87,7 +95,7 @@ export default function CommunityPage() {
       </div>
     );
 
-  const isActive = communityConfig?.isActive ?? true;
+  const isActive = pageVisibility.community && (communityConfig?.isActive ?? true);
 
   if (!isActive) {
     return (
@@ -131,11 +139,15 @@ export default function CommunityPage() {
         <div className="flex flex-col items-center text-center gap-10 mb-32">
           <div className="inline-flex items-center gap-3 px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/50 backdrop-blur-md">
             <div className="flex relative w-1.5 h-1.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500"></span>
+              <span
+                className={`animate-ping absolute inline-flex h-full w-full rounded-full ${pageVisibility.community ? 'bg-green-500' : 'bg-red-500'} opacity-75`}
+              ></span>
+              <span
+                className={`relative inline-flex rounded-full h-1.5 w-1.5 ${pageVisibility.community ? 'bg-green-500' : 'bg-red-500'}`}
+              ></span>
             </div>
             <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-300">
-              Babua Community • Live
+              Babua Community • {pageVisibility.community ? 'Live' : 'Offline'}
             </span>
           </div>
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-black italic tracking-tighter uppercase leading-none mb-6">
@@ -153,9 +165,12 @@ export default function CommunityPage() {
                 href="https://chat.whatsapp.com/BTlYJt2pCxj1m3H4aJZOGX"
                 target="_blank"
                 className="w-full flex items-center justify-center gap-3 px-8 py-4 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-400 font-black uppercase italic tracking-wider text-sm rounded transform skew-x-[-10deg] transition-all opacity-60 cursor-not-allowed"
-                onClick={e => {
+                onClick={async e => {
                   e.preventDefault();
-                  alert('WhatsApp group is full! Please join our Telegram community instead.');
+                  await showAlert({
+                    message: 'WhatsApp group is full! Please join our Telegram community instead.',
+                    type: 'warning',
+                  });
                 }}
               >
                 <div className="skew-x-[10deg] flex items-center gap-2">
