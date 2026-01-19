@@ -12,13 +12,15 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full space-y-2">
         {label && (
-          <label className="text-sm font-medium leading-none text-white peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+          <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
             {label}
           </label>
         )}
         <input
           type={type}
-          className={`flex h-10 w-full rounded-md border border-white/10 bg-black/50 px-3 py-2 text-sm text-white ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+          className={`flex h-12 w-full rounded-xl border border-zinc-700 bg-black px-4 py-3 text-base text-white placeholder:text-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all ${
+            type === 'date' || type === 'time' ? 'min-w-[140px]' : ''
+          } ${className}`}
           ref={ref}
           {...props}
         />

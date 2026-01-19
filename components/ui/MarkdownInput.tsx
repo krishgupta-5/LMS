@@ -98,13 +98,13 @@ const MarkdownInput: React.FC<MarkdownInputProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="space-y-2">
             {label && (
-              <label className="text-sm font-medium text-white">
+              <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
                 {label} {required && <span className="text-red-500">*</span>}
               </label>
             )}
             <div className="border border-zinc-700 rounded-xl overflow-hidden bg-black">
               {/* Toolbar */}
-              <div className="flex items-center gap-1 p-2 border-b border-zinc-700 bg-zinc-900/50">
+              <div className="flex items-center gap-2 p-2 border-b border-zinc-700 bg-zinc-900/50">
                 <div className="flex items-center gap-1">
                   {toolbarActions.map((action, index) => (
                     <button
@@ -123,7 +123,7 @@ const MarkdownInput: React.FC<MarkdownInputProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsPreviewMode(!isPreviewMode)}
-                    className="p-1.5 rounded hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors"
+                    className="p-1.5 rounded hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors border border-zinc-600"
                     title={isPreviewMode ? 'Edit' : 'Preview'}
                   >
                     {isPreviewMode
@@ -141,7 +141,7 @@ const MarkdownInput: React.FC<MarkdownInputProps> = ({
                   onChange={e => onChange(e.target.value)}
                   placeholder={placeholder}
                   rows={rows}
-                  className={`w-full p-3 text-sm text-white bg-transparent outline-none resize-none font-mono placeholder:text-zinc-600 ${className} ${error ? 'border-red-500' : ''}`}
+                  className={`w-full p-4 text-base text-white bg-transparent outline-none resize-none font-mono placeholder:text-zinc-500 ${className} ${error ? 'border-red-500' : ''}`}
                 />
               ) : (
                 <div className="p-3 min-h-[150px] max-h-[400px] overflow-y-auto">
@@ -166,14 +166,14 @@ const MarkdownInput: React.FC<MarkdownInputProps> = ({
     return (
       <div className="space-y-2">
         {label && (
-          <label className="text-sm font-medium text-white">
+          <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
             {label} {required && <span className="text-red-500">*</span>}
           </label>
         )}
 
         <div className="border border-zinc-700 rounded-xl overflow-hidden bg-black">
           {/* Toolbar */}
-          <div className="flex items-center gap-1 p-2 border-b border-zinc-700 bg-zinc-900/50">
+          <div className="flex items-center gap-2 p-2 border-b border-zinc-700 bg-zinc-900/50">
             <div className="flex items-center gap-1">
               {toolbarActions.map((action, index) => (
                 <button
@@ -220,7 +220,7 @@ const MarkdownInput: React.FC<MarkdownInputProps> = ({
               onChange={e => onChange(e.target.value)}
               placeholder={placeholder}
               rows={rows}
-              className={`w-full p-3 text-sm text-white bg-transparent outline-none resize-none font-mono placeholder:text-zinc-600 ${className} ${error ? 'border-red-500' : ''}`}
+              className={`w-full p-4 text-base text-white bg-transparent outline-none resize-none font-mono placeholder:text-zinc-500 ${className} ${error ? 'border-red-500' : ''}`}
             />
           ) : (
             <div className="p-3 min-h-[150px] max-h-[400px] overflow-y-auto">

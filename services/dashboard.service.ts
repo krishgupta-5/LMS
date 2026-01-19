@@ -12,6 +12,7 @@ import {
 import { db } from '@/lib/firebase';
 import { listPublishedLessonsByCourseId } from './lessons.service';
 import { listPublishedModulesByCourseId } from './modules.service';
+import { checkUserPremiumStatus } from './users.service';
 
 // --- Types ---
 export interface TopicProgress {
@@ -390,7 +391,61 @@ export async function getUpcomingEvents(userId: string): Promise<any[]> {
       }
     });
 
-    // 3. Sort merged list by Date (Nearest first)
+    // 3. Fetch Subscription Events for Pro Members
+    try {
+      // Check if user is premium using the correct function
+      const isPremium = await checkUserPremiumStatus(userId);
+      console.log(`User ${userId} isPremium: ${isPremium}`);
+
+      if (isPremium) {
+        const subscriptionEventsRef = collection(db, 'subscriptionEvents');
+        const subscriptionEventsSnap = await getDocs(subscriptionEventsRef);
+        console.log(`Found ${subscriptionEventsSnap.size} subscription events`);
+
+        subscriptionEventsSnap.docs.forEach(doc => {
+          const data = doc.data();
+          console.log(`Subscription event: ${doc.id}`, data);
+
+          // Only show events that are plus-only and upcoming/live
+          if (data.isPlusOnly && (data.status === 'upcoming' || data.status === 'live')) {
+            // Parse date and time
+            let eventDate;
+            if (data.date && data.time) {
+              const dateString = `${data.date} ${data.time}`;
+              eventDate = new Date(dateString);
+
+              if (isNaN(eventDate.getTime())) {
+                eventDate = new Date(data.date);
+              }
+            } else if (data.date) {
+              eventDate = new Date(data.date);
+            } else {
+              return; // Skip if no valid date
+            }
+
+            // Only show future events or events that are live today
+            if (!isNaN(eventDate.getTime()) && (eventDate > now || data.status === 'live')) {
+              events.push({
+                id: doc.id,
+                type: 'subscription', // New type for subscription events
+                title: data.title,
+                time: formatEventTime(eventDate),
+                rawDate: eventDate,
+                btnText: data.meetingLink ? 'Join Session' : 'View Details',
+                isPremium: true,
+                meetingLink: data.meetingLink,
+                eventType: data.type, // 'meeting' or 'live'
+                status: data.status,
+              });
+            }
+          }
+        });
+      }
+    } catch (e) {
+      console.log('Error fetching subscription events or user not premium:', e);
+    }
+
+    // 4. Sort merged list by Date (Nearest first)
     const finalEvents = events
       .sort((a, b) => a.rawDate.getTime() - b.rawDate.getTime())
       .slice(0, 4); // Limit to 4 items

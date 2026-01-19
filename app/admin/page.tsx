@@ -156,9 +156,9 @@ export default function AdminDashboard() {
   } | null>(null);
 
   // --- TABS STATE ---
-  // ✅ Added 'plus' to activeTab type
+  // ✅ Added 'plus' and 'subscription' to activeTab type
   const [activeTab, setActiveTab] = useState<
-    'courses' | 'users' | 'hackathon' | 'community' | 'plus' | 'visibility'
+    'courses' | 'users' | 'hackathon' | 'community' | 'plus' | 'visibility' | 'subscription'
   >('courses');
 
   // --- HACKATHON SUB-TABS STATE ---
@@ -275,6 +275,20 @@ export default function AdminDashboard() {
   const [meetingLinkInput, setMeetingLinkInput] = useState<string>('');
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
 
+  // --- SUBSCRIPTION MANAGER STATE ---
+  const [subscriptionEvents, setSubscriptionEvents] = useState<any[]>([]);
+  const [subscriptionForm, setSubscriptionForm] = useState({
+    title: '',
+    description: '',
+    type: 'meeting', // 'meeting' or 'live'
+    date: '',
+    time: '',
+    meetingLink: '',
+    isPlusOnly: true,
+    status: 'upcoming',
+  });
+  const [editingSubscriptionId, setEditingSubscriptionId] = useState<string | null>(null);
+
   // --- HELPERS ---
   const showToast = (message: string, type: 'success' | 'error') => {
     const id = Date.now();
@@ -314,6 +328,7 @@ export default function AdminDashboard() {
         communitySnap,
         visibilitySnap,
         bookingsRes, // ✅ Added Fetch
+        subscriptionSnap, // ✅ Added Subscription Events Fetch
       ] = await Promise.all([
         getAllCourses(),
         getDocs(query(collection(db, 'announcements'), orderBy('timestamp', 'desc'))),
@@ -326,6 +341,7 @@ export default function AdminDashboard() {
         getDoc(doc(db, 'community', 'metadata')),
         getDoc(doc(db, 'pageVisibility', 'settings')),
         getAllBookings(), // ✅ Fetch bookings
+        getDocs(query(collection(db, 'subscriptionEvents'), orderBy('timestamp', 'desc'))), // ✅ Fetch subscription events
       ]);
 
       setCourses(coursesRes);
@@ -340,6 +356,9 @@ export default function AdminDashboard() {
 
       // Set Bookings
       setBookings(bookingsRes);
+
+      // Set Subscription Events
+      setSubscriptionEvents(subscriptionSnap.docs.map(d => ({ id: d.id, ...d.data() })));
 
       // Community Data
       if (communitySnap.exists()) {
@@ -406,7 +425,91 @@ export default function AdminDashboard() {
     }
   };
 
-  // --- NEW HANDLER: Send Custom Email for Resume/Project Review ---
+  // --- SUBSCRIPTION MANAGER HANDLERS ---
+  const handleSubscriptionEventSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!subscriptionForm.title || !subscriptionForm.date || !subscriptionForm.time) {
+      showToast('Title, date and time are required', 'error');
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const eventData = {
+        ...subscriptionForm,
+        timestamp: serverTimestamp(),
+        createdAt: new Date().toISOString(),
+      };
+
+      if (editingSubscriptionId) {
+        await updateDoc(doc(db, 'subscriptionEvents', editingSubscriptionId), eventData);
+        showToast('Event updated successfully', 'success');
+        setEditingSubscriptionId(null);
+      } else {
+        await addDoc(collection(db, 'subscriptionEvents'), eventData);
+        showToast('Event created successfully', 'success');
+      }
+
+      setSubscriptionForm({
+        title: '',
+        description: '',
+        type: 'meeting',
+        date: '',
+        time: '',
+        meetingLink: '',
+        isPlusOnly: true,
+        status: 'upcoming',
+      });
+      fetchAllData();
+    } catch (error) {
+      showToast('Failed to save event', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleEditSubscriptionEvent = (event: any) => {
+    setSubscriptionForm({
+      title: event.title || '',
+      description: event.description || '',
+      type: event.type || 'meeting',
+      date: event.date || '',
+      time: event.time || '',
+      meetingLink: event.meetingLink || '',
+      isPlusOnly: event.isPlusOnly !== false,
+      status: event.status || 'upcoming',
+    });
+    setEditingSubscriptionId(event.id);
+  };
+
+  const handleDeleteSubscriptionEvent = async (id: string) => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Delete Event',
+      message: 'Are you sure you want to delete this event?',
+      actionLabel: 'Delete',
+      isDestructive: true,
+      onConfirm: async () => {
+        await deleteDoc(doc(db, 'subscriptionEvents', id));
+        fetchAllData();
+        showToast('Event deleted successfully', 'success');
+        setConfirmModal(null);
+      },
+    });
+  };
+
+  const handleCancelSubscriptionEdit = () => {
+    setEditingSubscriptionId(null);
+    setSubscriptionForm({
+      title: '',
+      description: '',
+      type: 'meeting',
+      date: '',
+      time: '',
+      meetingLink: '',
+      isPlusOnly: true,
+      status: 'upcoming',
+    });
+  };
   const handleSendCustomEmail = (booking: Booking) => {
     const subject = encodeURIComponent(`Review Feedback: ${booking.serviceName}`);
     const body = encodeURIComponent(
@@ -1031,15 +1134,21 @@ export default function AdminDashboard() {
 
         {/* --- MAIN TABS --- */}
         <div className="flex gap-2 mb-8 bg-zinc-900/50 p-1.5 rounded-xl w-fit border border-zinc-800 overflow-x-auto">
-          {['courses', 'users', 'hackathon', 'community', 'plus', 'visibility'].map(tab => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab as any)}
-              className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap ${activeTab === tab ? 'bg-red-600 text-white shadow-lg shadow-red-900/20' : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/5'}`}
-            >
-              {tab === 'plus' ? 'Babua Plus' : tab}
-            </button>
-          ))}
+          {['courses', 'users', 'hackathon', 'community', 'plus', 'subscription', 'visibility'].map(
+            tab => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab as any)}
+                className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap ${activeTab === tab ? 'bg-red-600 text-white shadow-lg shadow-red-900/20' : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/5'}`}
+              >
+                {tab === 'plus'
+                  ? 'Babua Plus'
+                  : tab === 'subscription'
+                    ? 'Subscription Manager'
+                    : tab}
+              </button>
+            )
+          )}
         </div>
 
         <div className="grid gap-10 lg:grid-cols-12 items-start">
@@ -2818,6 +2927,324 @@ export default function AdminDashboard() {
                   </table>
                 </div>
               </Card>
+            </div>
+          )}
+
+          {/* ======================= SUBSCRIPTION MANAGER TAB ======================= */}
+          {activeTab === 'subscription' && (
+            <div className="lg:col-span-12">
+              <div className="grid lg:grid-cols-3 gap-8">
+                {/* Event Form */}
+                <div className="lg:col-span-1">
+                  <Card className="p-6 border-zinc-800 bg-zinc-900 sticky top-24 shadow-xl max-h-[85vh] overflow-y-auto custom-scrollbar">
+                    <div className="flex items-center justify-between mb-6">
+                      <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                        <Calendar className="w-5 h-5 text-purple-500" />{' '}
+                        {editingSubscriptionId ? 'Edit Event' : 'Create Event'}
+                      </h3>
+                      {editingSubscriptionId && (
+                        <button
+                          onClick={handleCancelSubscriptionEdit}
+                          className="p-2 bg-zinc-800 rounded-lg text-zinc-400 hover:text-white border border-zinc-700 hover:border-white transition-colors"
+                          title="Cancel Edit"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                    <form onSubmit={handleSubscriptionEventSubmit} className="space-y-4">
+                      <Input
+                        label="Event Title"
+                        placeholder="e.g. Advanced React Workshop"
+                        value={subscriptionForm.title}
+                        onChange={e =>
+                          setSubscriptionForm({ ...subscriptionForm, title: e.target.value })
+                        }
+                        required
+                      />
+
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold text-zinc-400 uppercase flex items-center gap-2">
+                          Event Type
+                        </label>
+                        <select
+                          className="w-full rounded-xl border border-zinc-700 bg-black px-4 py-3 text-base text-white placeholder:text-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all"
+                          value={subscriptionForm.type}
+                          onChange={e =>
+                            setSubscriptionForm({ ...subscriptionForm, type: e.target.value })
+                          }
+                        >
+                          <option value="meeting">🤝 Meeting</option>
+                          <option value="live">🔴 Live Session</option>
+                        </select>
+                      </div>
+
+                      <MarkdownInput
+                        label="Description"
+                        value={subscriptionForm.description}
+                        onChange={value =>
+                          setSubscriptionForm({ ...subscriptionForm, description: value })
+                        }
+                        placeholder="Event description with **markdown** support..."
+                        rows={4}
+                        previewPosition="bottom"
+                      />
+
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-white">Date & Time</label>
+                        <div className="grid grid-cols-2 gap-4">
+                          <Input
+                            label="Date"
+                            type="date"
+                            value={subscriptionForm.date}
+                            onChange={e =>
+                              setSubscriptionForm({ ...subscriptionForm, date: e.target.value })
+                            }
+                            required
+                          />
+                          <Input
+                            label="Time"
+                            type="time"
+                            value={subscriptionForm.time}
+                            onChange={e =>
+                              setSubscriptionForm({ ...subscriptionForm, time: e.target.value })
+                            }
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-white">Meeting Link</label>
+                        <Input
+                          placeholder="https://meet.google.com/..."
+                          value={subscriptionForm.meetingLink}
+                          onChange={e =>
+                            setSubscriptionForm({
+                              ...subscriptionForm,
+                              meetingLink: e.target.value,
+                            })
+                          }
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold text-zinc-400 uppercase flex items-center gap-2">
+                          <Activity className="w-3 h-3" /> Status
+                        </label>
+                        <select
+                          className="w-full rounded-xl border border-zinc-700 bg-black px-4 py-3 text-base text-white placeholder:text-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all"
+                          value={subscriptionForm.status}
+                          onChange={e =>
+                            setSubscriptionForm({ ...subscriptionForm, status: e.target.value })
+                          }
+                        >
+                          <option value="upcoming">📅 Upcoming</option>
+                          <option value="live">🔴 Live Now</option>
+                          <option value="completed">✅ Completed</option>
+                          <option value="cancelled">❌ Cancelled</option>
+                        </select>
+                      </div>
+
+                      <div className="flex items-center justify-between bg-gradient-to-r from-purple-900/20 to-pink-900/20 p-4 rounded-xl border border-purple-700/30">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 bg-purple-500/10 rounded-lg border border-purple-500/20">
+                            <Crown className="w-4 h-4 text-yellow-400" />
+                          </div>
+                          <div>
+                            <h4 className="font-bold text-white text-sm">Plus Members Only</h4>
+                            <p className="text-xs text-zinc-400">Only visible to premium members</p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSubscriptionForm({
+                              ...subscriptionForm,
+                              isPlusOnly: !subscriptionForm.isPlusOnly,
+                            })
+                          }
+                          className={`w-12 h-6 rounded-full transition-colors relative ${
+                            subscriptionForm.isPlusOnly ? 'bg-purple-600' : 'bg-zinc-700'
+                          }`}
+                        >
+                          <div
+                            className={`w-5 h-5 bg-white rounded-full transition-transform absolute top-0.5 ${
+                              subscriptionForm.isPlusOnly ? 'translate-x-6' : 'translate-x-0.5'
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      <div className="flex gap-3 pt-4 border-t border-zinc-800">
+                        {editingSubscriptionId && (
+                          <Button
+                            fullWidth
+                            variant="secondary"
+                            onClick={handleCancelSubscriptionEdit}
+                            type="button"
+                            className="flex items-center gap-2"
+                          >
+                            <X className="w-4 h-4" /> Cancel
+                          </Button>
+                        )}
+                        <Button
+                          fullWidth
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="flex items-center justify-center gap-2"
+                        >
+                          {isSubmitting ? (
+                            <>
+                              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                              Saving...
+                            </>
+                          ) : editingSubscriptionId ? (
+                            <>
+                              <CheckCircle2 className="w-4 h-4" /> Update Event
+                            </>
+                          ) : (
+                            <>
+                              <Calendar className="w-4 h-4" /> Create Event
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    </form>
+                  </Card>
+                </div>
+
+                {/* Events List */}
+                <div className="lg:col-span-2">
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-3">
+                      <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                        <Video className="w-5 h-5 text-purple-500" /> Subscription Events
+                      </h3>
+                      <div className="px-3 py-1 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 text-xs font-bold">
+                        {subscriptionEvents.length} events
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-zinc-500 bg-zinc-800/50 px-3 py-2 rounded-lg border border-zinc-700">
+                      <Crown className="w-4 h-4 text-yellow-500" />
+                      Plus Members Only
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    {subscriptionEvents.length === 0 ? (
+                      <Card className="p-12 border-zinc-800 bg-zinc-900/50 text-center">
+                        <div className="w-16 h-16 bg-zinc-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                          <Calendar className="w-8 h-8 text-zinc-600" />
+                        </div>
+                        <h4 className="text-white font-semibold text-lg mb-2">No Events Yet</h4>
+                        <p className="text-zinc-500 text-sm max-w-md mx-auto">
+                          Create your first meeting or live event for plus members to get started.
+                        </p>
+                        <div className="mt-6 flex justify-center">
+                          <div className="text-xs text-zinc-600 flex items-center gap-2">
+                            <Crown className="w-3 h-3" />
+                            Events will be visible to premium members only
+                          </div>
+                        </div>
+                      </Card>
+                    ) : (
+                      subscriptionEvents.map(event => (
+                        <Card
+                          key={event.id}
+                          className="p-6 border-zinc-800 bg-zinc-900/50 hover:border-purple-700/50 hover:bg-zinc-900/70 transition-all group overflow-hidden"
+                        >
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-3 mb-3">
+                                <h4 className="font-bold text-white text-lg">{event.title}</h4>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  {event.isPlusOnly && (
+                                    <span className="px-2 py-1 rounded-full bg-gradient-to-r from-yellow-500/20 to-orange-500/20 text-yellow-400 border border-yellow-500/30 text-[10px] font-bold uppercase flex items-center gap-1">
+                                      <Crown className="w-3 h-3" /> Plus Only
+                                    </span>
+                                  )}
+                                  <span
+                                    className={`px-2 py-1 rounded-full text-[10px] uppercase font-bold tracking-wider border ${
+                                      event.status === 'completed'
+                                        ? 'bg-green-500/10 text-green-400 border-green-500/30'
+                                        : event.status === 'live'
+                                          ? 'bg-red-500/10 text-red-400 border-red-500/30 animate-pulse'
+                                          : event.status === 'cancelled'
+                                            ? 'bg-red-500/10 text-red-400 border-red-500/30'
+                                            : 'bg-blue-500/10 text-blue-400 border-blue-500/30'
+                                    }`}
+                                  >
+                                    {event.status === 'live' && '🔴 '}
+                                    {event.status === 'upcoming' && '📅 '}
+                                    {event.status === 'completed' && '✅ '}
+                                    {event.status === 'cancelled' && '❌ '}
+                                    {event.status}
+                                  </span>
+                                  <span className="px-2 py-1 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/30 text-[10px] font-bold uppercase">
+                                    {event.type === 'meeting' ? '🤝 Meeting' : '🔴 Live'}
+                                  </span>
+                                </div>
+                              </div>
+
+                              {event.description && (
+                                <div className="text-sm text-zinc-300 mb-4 bg-zinc-800/30 p-3 rounded-lg border border-zinc-700/50">
+                                  <MarkdownRenderer
+                                    content={event.description}
+                                    className="text-sm prose prose-invert prose-headings:text-white prose-p:text-zinc-300"
+                                  />
+                                </div>
+                              )}
+
+                              <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
+                                <span className="flex items-center gap-1 bg-zinc-800/50 px-2 py-1 rounded border border-zinc-700">
+                                  <Calendar className="w-3 h-3 text-purple-400" />
+                                  {new Date(event.date).toLocaleDateString('en-US', {
+                                    weekday: 'short',
+                                    month: 'short',
+                                    day: 'numeric',
+                                  })}
+                                </span>
+                                <span className="flex items-center gap-1 bg-zinc-800/50 px-2 py-1 rounded border border-zinc-700">
+                                  <Clock className="w-3 h-3 text-purple-400" />
+                                  {event.time}
+                                </span>
+                                {event.meetingLink && (
+                                  <a
+                                    href={event.meetingLink}
+                                    target="_blank"
+                                    className="flex items-center gap-1 text-purple-400 hover:text-purple-300 bg-purple-500/10 px-2 py-1 rounded border border-purple-500/30 transition-colors"
+                                  >
+                                    <LinkIcon className="w-3 h-3" />
+                                    Join Meeting
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-all ml-4">
+                              <button
+                                onClick={() => handleEditSubscriptionEvent(event)}
+                                className="p-2 bg-zinc-800 rounded-lg text-zinc-500 hover:text-white border border-zinc-700 hover:border-purple-500 transition-all hover:bg-purple-500/10"
+                                title="Edit Event"
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => handleDeleteSubscriptionEvent(event.id)}
+                                className="p-2 bg-zinc-800 rounded-lg text-zinc-500 hover:text-red-500 border border-zinc-700 hover:border-red-500 transition-all hover:bg-red-500/10"
+                                title="Delete Event"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        </Card>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </div>

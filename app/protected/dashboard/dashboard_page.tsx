@@ -565,13 +565,20 @@ export default function DashboardPage() {
                             <div
                               key={ev.id}
                               className={`
-                                flex items-center gap-4 p-4 rounded-2xl border transition-all group
+                                flex items-center gap-4 p-4 rounded-2xl border transition-all group cursor-pointer
                                 ${
                                   ev.type === 'booking'
                                     ? 'bg-yellow-900/10 border-yellow-500/20 hover:border-yellow-500/40' // ✨ Gold style for bookings
-                                    : 'bg-black/40 border-zinc-800 hover:border-zinc-700' // Standard style
+                                    : ev.type === 'subscription'
+                                      ? 'bg-purple-900/10 border-purple-500/20 hover:border-purple-500/40' // Purple style for subscription events
+                                      : 'bg-black/40 border-zinc-800 hover:border-zinc-700' // Standard style
                                 }
                               `}
+                              onClick={() => {
+                                if (ev.meetingLink) {
+                                  window.open(ev.meetingLink, '_blank');
+                                }
+                              }}
                             >
                               {/* ICON CONTAINER */}
                               <div
@@ -580,30 +587,62 @@ export default function DashboardPage() {
                                     ? 'bg-red-500/10 text-red-500'
                                     : ev.type === 'booking'
                                       ? 'bg-yellow-500/10 text-yellow-500' // ✨ Gold Icon Background
-                                      : 'bg-blue-500/10 text-blue-500'
+                                      : ev.type === 'subscription'
+                                        ? 'bg-purple-500/10 text-purple-500' // Purple Icon Background
+                                        : 'bg-blue-500/10 text-blue-500'
                                 }`}
                               >
                                 {ev.type === 'live_class' && <Video className="w-5 h-5" />}
                                 {ev.type === 'booking' && <Crown className="w-5 h-5" />}{' '}
                                 {/* ✨ Crown Icon */}
+                                {ev.type === 'subscription' && <Crown className="w-5 h-5" />}{' '}
+                                {/* Crown for subscription events */}
                                 {ev.type === 'meeting' && <Users className="w-5 h-5" />}
                               </div>
 
                               {/* TEXT CONTENT */}
                               <div className="flex-1">
-                                <h4
-                                  className={`text-sm font-bold transition-colors ${
-                                    ev.type === 'booking'
-                                      ? 'text-yellow-100 group-hover:text-yellow-400'
-                                      : 'text-white group-hover:text-red-400'
-                                  }`}
-                                >
-                                  {ev.title}
-                                </h4>
+                                <div className="flex items-center gap-2 mb-1">
+                                  <h4
+                                    className={`text-sm font-bold transition-colors ${
+                                      ev.type === 'booking'
+                                        ? 'text-yellow-100 group-hover:text-yellow-400'
+                                        : ev.type === 'subscription'
+                                          ? 'text-purple-100 group-hover:text-purple-400'
+                                          : 'text-white group-hover:text-red-400'
+                                    }`}
+                                  >
+                                    {ev.title}
+                                  </h4>
+                                  {ev.type === 'subscription' && ev.status === 'live' && (
+                                    <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 text-[10px] font-bold uppercase animate-pulse">
+                                      LIVE NOW
+                                    </span>
+                                  )}
+                                  {ev.type === 'subscription' && ev.eventType && (
+                                    <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400 text-[10px] font-bold uppercase">
+                                      {ev.eventType === 'meeting' ? 'Meeting' : 'Live'}
+                                    </span>
+                                  )}
+                                </div>
                                 <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide">
                                   {ev.time}
                                 </p>
+                                {ev.type === 'subscription' && ev.meetingLink && (
+                                  <p className="text-xs text-purple-400 mt-1 flex items-center gap-1">
+                                    Click to join →
+                                  </p>
+                                )}
                               </div>
+
+                              {/* ACTION INDICATOR */}
+                              {ev.meetingLink && (
+                                <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                                  <div className="p-2 bg-purple-500/20 rounded-lg border border-purple-500/30">
+                                    <ArrowUpRight className="w-4 h-4 text-purple-400" />
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           ))
                         ) : (
