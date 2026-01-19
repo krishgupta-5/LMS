@@ -6,6 +6,7 @@ import CourseAccordion from '@/components/course/CourseAccordion';
 import CertificateCard from '@/components/course/CertificateCard';
 import FAQAccordion from '@/components/course/FAQAccordion';
 import Footer from '@/components/layout/Footer';
+import MarkdownRenderer from '@/components/ui/MarkdownRenderer';
 import { getCourseById } from '@/services/courses.service';
 import { listPublishedLessonsByCourseId } from '@/services/lessons.service';
 import { listPublishedModulesByCourseId } from '@/services/modules.service';
@@ -201,9 +202,9 @@ export default async function CourseDetailPage({
                 {course.title} <span className="text-red-600">COHORT</span>
               </h1>
 
-              <p className="text-lg text-zinc-400 font-medium leading-relaxed max-w-xl">
-                {course.description}
-              </p>
+              <div className="text-lg text-zinc-400 font-medium leading-relaxed max-w-xl">
+                <MarkdownRenderer content={course.description || ''} />
+              </div>
 
               {/* Buttons */}
               <div className="flex flex-col sm:flex-row gap-4 mt-4">
@@ -280,7 +281,9 @@ export default async function CourseDetailPage({
                   <div className="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center mb-4">
                     <BrainCircuit className="w-6 h-6 text-red-600" />
                   </div>
-                  <h3 className="text-lg font-bold text-zinc-200 leading-tight">{item}</h3>
+                  <h3 className="text-lg font-bold text-zinc-200 leading-tight">
+                    <MarkdownRenderer content={item} />
+                  </h3>
                 </div>
               ))}
             </div>
@@ -306,7 +309,7 @@ export default async function CourseDetailPage({
                     <CheckCircle2 className="w-4 h-4 text-green-500" />
                   </div>
                   <span className="text-sm text-zinc-300 font-medium leading-relaxed group-hover:text-white transition-colors">
-                    {item}
+                    <MarkdownRenderer content={item} />
                   </span>
                 </div>
               ))}
@@ -366,7 +369,7 @@ export default async function CourseDetailPage({
                 {/* ✅ FIX: Added md:min-h-[500px] so the container always has height on desktop. 
                          Changed object-top to object-center for safer crop.
                        */}
-                <div className="md:w-2/5 relative h-80 md:h-auto md:min-h-[500px] overflow-hidden bg-zinc-800">
+                <div className="md:w-2/5 relative h-40 md:h-auto md:min-h-[220px] overflow-hidden bg-zinc-800">
                   <Image
                     src="/mentor.png"
                     alt="CTO Bhaiya - Anuj Kumar"
@@ -377,8 +380,8 @@ export default async function CourseDetailPage({
                 </div>
 
                 {/* Content Section */}
-                <div className="p-8 md:p-10 flex flex-col justify-center flex-1">
-                  <div className="mb-6">
+                <div className="p-3 md:p-4 flex flex-col justify-center flex-1">
+                  <div className="mb-3">
                     <div className="flex items-center gap-3 mb-3">
                       <span className="px-3 py-1 rounded-full bg-red-500/10 text-red-500 text-[10px] font-bold uppercase tracking-widest border border-red-500/20">
                         Lead Instructor
@@ -389,17 +392,17 @@ export default async function CourseDetailPage({
                       </span>
                     </div>
 
-                    <h3 className="text-3xl sm:text-4xl font-black text-white uppercase italic tracking-tighter mb-4">
+                    <h3 className="text-3xl sm:text-4xl font-black text-white uppercase italic tracking-tighter mb-3">
                       CTO Bhaiya
                     </h3>
 
-                    <p className="text-zinc-400 leading-relaxed text-base sm:text-lg max-w-lg mb-6">
+                    <p className="text-zinc-400 leading-relaxed text-base sm:text-lg max-w-lg mb-3">
                       "I focus on real interview problem-solving, not just theory. My goal is to
                       bridge the gap between college and industry expectations."
                     </p>
 
                     {/* Instructor Stats */}
-                    <div className="grid sm:grid-cols-2 gap-4 mb-6">
+                    <div className="grid sm:grid-cols-2 gap-4 mb-3">
                       {[
                         { title: 'NIT Surathkal', sub: 'B.Tech Alumni', icon: '🎓' },
                         { title: 'Ex-CTO', sub: 'Engineering Leader', icon: '🧠' },
@@ -409,7 +412,7 @@ export default async function CourseDetailPage({
                       ].map((stat, i) => (
                         <div
                           key={i}
-                          className="flex items-center gap-4 p-4 rounded-xl border border-zinc-800 bg-zinc-900/50"
+                          className="flex items-center gap-3 p-3 rounded-xl border border-zinc-800 bg-zinc-900/50"
                         >
                           <div className="text-2xl">{stat.icon}</div>
                           <div>
@@ -520,7 +523,9 @@ export default async function CourseDetailPage({
                   {course.faq.map((f: any, i: number) => (
                     <div key={i} className="p-4 rounded-xl border border-zinc-800 bg-zinc-900">
                       <h3 className="font-bold text-white mb-2">{f.question}</h3>
-                      <p className="text-sm text-zinc-400">{f.answer}</p>
+                      <div className="text-sm text-zinc-400">
+                        <MarkdownRenderer content={f.answer || ''} />
+                      </div>
                     </div>
                   ))}
                 </div>

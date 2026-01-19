@@ -4,7 +4,12 @@ import { useTimeTracking } from '@/hooks/useTimeTracking';
 import AppShell from '@/components/ui/AppShell';
 import Button from '@/components/ui/Button';
 import { useEffect, useState } from 'react';
-import { getUserXPDirect, getUserStats, initializeUserStats, checkUserPremiumStatus } from '@/services/users.service';
+import {
+  getUserXPDirect,
+  getUserStats,
+  initializeUserStats,
+  checkUserPremiumStatus,
+} from '@/services/users.service';
 import { getUpcomingEvents } from '@/services/dashboard.service';
 import { getQuestions } from '@/services/questions.service';
 import { subscribeToProgress } from '@/services/userProgress.service';
@@ -97,10 +102,11 @@ function WeeklyAnalysisChart({ weeklyTime }: { weeklyTime: number[] }) {
             <div key={i} className="w-full flex flex-col items-center gap-2 group/bar">
               <div className="w-full relative h-full flex items-end">
                 <div
-                  className={`w-full rounded-t-sm relative transition-all duration-500 group-hover/bar:shadow-[0_0_20px_rgba(220,38,38,0.6)] ${time > 0
-                    ? 'bg-gradient-to-t from-red-500 to-orange-500 group-hover/bar:from-red-400 group-hover/bar:to-orange-400'
-                    : 'bg-zinc-700 group-hover/bar:bg-zinc-600'
-                    } ${isToday ? 'ring-2 ring-white/50 animate-pulse' : ''}`}
+                  className={`w-full rounded-t-sm relative transition-all duration-500 group-hover/bar:shadow-[0_0_20px_rgba(220,38,38,0.6)] ${
+                    time > 0
+                      ? 'bg-gradient-to-t from-red-500 to-orange-500 group-hover/bar:from-red-400 group-hover/bar:to-orange-400'
+                      : 'bg-zinc-700 group-hover/bar:bg-zinc-600'
+                  } ${isToday ? 'ring-2 ring-white/50 animate-pulse' : ''}`}
                   style={{ height: `${height}%` }}
                 >
                   {isToday && (
@@ -114,8 +120,9 @@ function WeeklyAnalysisChart({ weeklyTime }: { weeklyTime: number[] }) {
                 </div>
               </div>
               <span
-                className={`text-[9px] font-bold uppercase transition-colors ${isToday ? 'text-white' : 'text-zinc-600 group-hover/bar:text-white'
-                  }`}
+                className={`text-[9px] font-bold uppercase transition-colors ${
+                  isToday ? 'text-white' : 'text-zinc-600 group-hover/bar:text-white'
+                }`}
               >
                 {days[i]}
               </span>
@@ -238,10 +245,10 @@ export default function DashboardPage() {
   const normalizeId = (id: string) =>
     id
       ? id
-        .toLowerCase()
-        .trim()
-        .replace(/^[0-9]+[\.\-\s]*/, '')
-        .replace(/[^a-z0-9]+/g, '-')
+          .toLowerCase()
+          .trim()
+          .replace(/^[0-9]+[\.\-\s]*/, '')
+          .replace(/[^a-z0-9]+/g, '-')
       : '';
 
   const loadPracticeArena = async () => {
@@ -498,9 +505,10 @@ export default function DashboardPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`
                     flex-1 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-300
-                    ${activeTab === tab.id
-                      ? 'bg-zinc-800 text-white shadow-lg shadow-black/50'
-                      : 'text-zinc-500 hover:text-zinc-300 hover:bg-zinc-900/50'
+                    ${
+                      activeTab === tab.id
+                        ? 'bg-zinc-800 text-white shadow-lg shadow-black/50'
+                        : 'text-zinc-500 hover:text-zinc-300 hover:bg-zinc-900/50'
                     }
                   `}
                 >
@@ -558,49 +566,44 @@ export default function DashboardPage() {
                               key={ev.id}
                               className={`
                                 flex items-center gap-4 p-4 rounded-2xl border transition-all group
-                                ${ev.type === 'booking'
-                                  ? 'bg-yellow-900/10 border-yellow-500/20 hover:border-yellow-500/40' // ✨ Gold style for bookings
-                                  : 'bg-black/40 border-zinc-800 hover:border-zinc-700' // Standard style
+                                ${
+                                  ev.type === 'booking'
+                                    ? 'bg-yellow-900/10 border-yellow-500/20 hover:border-yellow-500/40' // ✨ Gold style for bookings
+                                    : 'bg-black/40 border-zinc-800 hover:border-zinc-700' // Standard style
                                 }
                               `}
                             >
                               {/* ICON CONTAINER */}
                               <div
-                                className={`p-3 rounded-xl ${ev.type === 'live_class'
-                                  ? 'bg-red-500/10 text-red-500'
-                                  : ev.type === 'booking'
-                                    ? 'bg-yellow-500/10 text-yellow-500' // ✨ Gold Icon Background
-                                    : 'bg-blue-500/10 text-blue-500'
-                                  }`}
+                                className={`p-3 rounded-xl ${
+                                  ev.type === 'live_class'
+                                    ? 'bg-red-500/10 text-red-500'
+                                    : ev.type === 'booking'
+                                      ? 'bg-yellow-500/10 text-yellow-500' // ✨ Gold Icon Background
+                                      : 'bg-blue-500/10 text-blue-500'
+                                }`}
                               >
                                 {ev.type === 'live_class' && <Video className="w-5 h-5" />}
-                                {ev.type === 'booking' && <Crown className="w-5 h-5" />} {/* ✨ Crown Icon */}
+                                {ev.type === 'booking' && <Crown className="w-5 h-5" />}{' '}
+                                {/* ✨ Crown Icon */}
                                 {ev.type === 'meeting' && <Users className="w-5 h-5" />}
                               </div>
 
                               {/* TEXT CONTENT */}
                               <div className="flex-1">
-                                <h4 className={`text-sm font-bold transition-colors ${ev.type === 'booking'
-                                  ? 'text-yellow-100 group-hover:text-yellow-400'
-                                  : 'text-white group-hover:text-red-400'
-                                  }`}>
+                                <h4
+                                  className={`text-sm font-bold transition-colors ${
+                                    ev.type === 'booking'
+                                      ? 'text-yellow-100 group-hover:text-yellow-400'
+                                      : 'text-white group-hover:text-red-400'
+                                  }`}
+                                >
                                   {ev.title}
                                 </h4>
                                 <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide">
                                   {ev.time}
                                 </p>
                               </div>
-
-                              {/* ACTION BUTTON */}
-                              <Button
-                                size="sm"
-                                className={`h-8 text-xs font-bold ${ev.type === 'booking'
-                                  ? 'bg-yellow-500 text-black hover:bg-yellow-400 border-0' // ✨ Gold Button
-                                  : 'bg-white text-black hover:bg-zinc-200'
-                                  }`}
-                              >
-                                {ev.btnText || 'Join'}
-                              </Button>
                             </div>
                           ))
                         ) : (
@@ -731,9 +734,10 @@ export default function DashboardPage() {
                               key={module.id}
                               className={`
                                 rounded-2xl transition-all duration-300 overflow-hidden relative
-                                ${isOpen
-                                  ? 'bg-zinc-900/40 backdrop-blur-lg ring-1 ring-zinc-700/50 border border-zinc-700/30'
-                                  : 'bg-zinc-900/20 backdrop-blur-md hover:bg-zinc-900/30 border border-zinc-800/50'
+                                ${
+                                  isOpen
+                                    ? 'bg-zinc-900/40 backdrop-blur-lg ring-1 ring-zinc-700/50 border border-zinc-700/30'
+                                    : 'bg-zinc-900/20 backdrop-blur-md hover:bg-zinc-900/30 border border-zinc-800/50'
                                 }
                               `}
                             >
@@ -748,19 +752,21 @@ export default function DashboardPage() {
                                   <div
                                     className={`
                                     w-2 h-2 rounded-full transition-colors
-                                    ${isOpen
+                                    ${
+                                      isOpen
                                         ? 'bg-white shadow-[0_0_10px_white]'
                                         : 'bg-zinc-700 group-hover:bg-zinc-500'
-                                      }
+                                    }
                                   `}
                                   />
 
                                   <div>
                                     <h4
-                                      className={`text-lg font-bold transition-colors ${isOpen
-                                        ? 'text-white'
-                                        : 'text-zinc-400 group-hover:text-zinc-200'
-                                        }`}
+                                      className={`text-lg font-bold transition-colors ${
+                                        isOpen
+                                          ? 'text-white'
+                                          : 'text-zinc-400 group-hover:text-zinc-200'
+                                      }`}
                                     >
                                       {module.title}
                                     </h4>
@@ -775,14 +781,16 @@ export default function DashboardPage() {
 
                                 <div className="flex items-center gap-4">
                                   <span
-                                    className={`text-sm font-bold ${modProgress === 100 ? 'text-emerald-500' : 'text-zinc-600'
-                                      }`}
+                                    className={`text-sm font-bold ${
+                                      modProgress === 100 ? 'text-emerald-500' : 'text-zinc-600'
+                                    }`}
                                   >
                                     {modProgress}%
                                   </span>
                                   <ChevronRight
-                                    className={`w-5 h-5 text-zinc-600 transition-transform duration-300 ${isOpen ? 'rotate-90 text-white' : ''
-                                      }`}
+                                    className={`w-5 h-5 text-zinc-600 transition-transform duration-300 ${
+                                      isOpen ? 'rotate-90 text-white' : ''
+                                    }`}
                                   />
                                 </div>
                               </button>
@@ -803,14 +811,16 @@ export default function DashboardPage() {
                                           >
                                             <div className="flex items-center gap-3">
                                               <div
-                                                className={`w-1.5 h-1.5 rounded-full ${completed ? 'bg-emerald-500' : 'bg-zinc-700'
-                                                  }`}
+                                                className={`w-1.5 h-1.5 rounded-full ${
+                                                  completed ? 'bg-emerald-500' : 'bg-zinc-700'
+                                                }`}
                                               />
                                               <span
-                                                className={`text-sm font-medium ${completed
-                                                  ? 'text-zinc-300 line-through decoration-zinc-600'
-                                                  : 'text-zinc-400 group-hover/lesson:text-white'
-                                                  }`}
+                                                className={`text-sm font-medium ${
+                                                  completed
+                                                    ? 'text-zinc-300 line-through decoration-zinc-600'
+                                                    : 'text-zinc-400 group-hover/lesson:text-white'
+                                                }`}
                                                 title={completed ? 'Completed' : ''}
                                               >
                                                 {lesson.title}
@@ -922,10 +932,11 @@ export default function DashboardPage() {
                         onClick={() => setSelectedCategory(cat)}
                         className={`
                             px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-300 border backdrop-blur-md
-                            ${selectedCategory === cat
-                            ? 'bg-white text-black border-white shadow-[0_0_15px_rgba(255,255,255,0.2)] scale-105'
-                            : 'bg-white/5 border-white/10 text-zinc-400 hover:bg-white/10 hover:border-white/20 hover:text-white'
-                          }
+                            ${
+                              selectedCategory === cat
+                                ? 'bg-white text-black border-white shadow-[0_0_15px_rgba(255,255,255,0.2)] scale-105'
+                                : 'bg-white/5 border-white/10 text-zinc-400 hover:bg-white/10 hover:border-white/20 hover:text-white'
+                            }
                         `}
                       >
                         {cat}

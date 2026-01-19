@@ -144,7 +144,7 @@ export default function LeaderboardPage() {
             <div className="order-2 md:order-1 relative group">
               <div className="bg-[#09090b] border border-zinc-700/50 rounded-3xl p-6 text-center relative overflow-hidden transition-all hover:border-zinc-500 hover:-translate-y-2 duration-300">
                 <div className="absolute top-0 inset-x-0 h-1 bg-zinc-400"></div>
-                <div className="text-6xl mb-4 mt-2 grayscale opacity-80">🥈</div>
+                <div className="text-6xl mb-4 mt-2 grayscale opacity-80">🦅</div>
 
                 <div className="inline-block mb-3">
                   <span className="flex items-center gap-1 text-xs font-black text-zinc-400 uppercase tracking-widest border border-zinc-700 px-2 py-1 rounded bg-zinc-900">
@@ -175,7 +175,7 @@ export default function LeaderboardPage() {
                 </div>
                 <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-yellow-600 via-yellow-400 to-yellow-600"></div>
 
-                <div className="text-7xl mb-6 mt-6">🏆</div>
+                <div className="text-7xl mb-6 mt-6">🦁</div>
 
                 <div className="inline-block mb-4">
                   <span className="text-xs font-black text-yellow-500 uppercase tracking-widest bg-yellow-500/10 border border-yellow-500/30 px-3 py-1 rounded-full">
@@ -201,7 +201,7 @@ export default function LeaderboardPage() {
             <div className="order-3 relative group">
               <div className="bg-[#09090b] border border-orange-800/50 rounded-3xl p-6 text-center relative overflow-hidden transition-all hover:border-orange-600 hover:-translate-y-2 duration-300">
                 <div className="absolute top-0 inset-x-0 h-1 bg-orange-700"></div>
-                <div className="text-6xl mb-4 mt-2 grayscale opacity-80">🥉</div>
+                <div className="text-6xl mb-4 mt-2 grayscale opacity-80">🐯</div>
 
                 <div className="inline-block mb-3">
                   <span className="flex items-center gap-1 text-xs font-black text-orange-700 uppercase tracking-widest border border-orange-900/30 px-2 py-1 rounded bg-orange-950/10">

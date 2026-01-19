@@ -340,46 +340,62 @@ export async function getUpcomingEvents(userId: string): Promise<any[]> {
         }
       });
     } catch (e) {
-      console.log("No standard events found or error fetching them.");
+      console.log('No standard events found or error fetching them.');
     }
 
     // 2. Fetch Babua Plus Paid Bookings
     const bookingsRef = collection(db, 'bookings');
-    // We fetch all user bookings and filter for future dates in JS 
+    // We fetch all user bookings and filter for future dates in JS
     // to avoid complex composite index issues for now.
-    const bookingsQuery = query(
-      bookingsRef, 
-      where('userId', '==', userId)
-    );
-    
+    const bookingsQuery = query(bookingsRef, where('userId', '==', userId));
+
     const bookingsSnap = await getDocs(bookingsQuery);
 
     bookingsSnap.docs.forEach(doc => {
       const data = doc.data();
-      
-      // Combine Date & Time strings (e.g., "2024-05-20" + "10:00 AM")
-      const dateString = `${data.bookingDate} ${data.bookingTime}`;
-      const bookingDate = new Date(dateString);
+
+      // Improved date parsing - handle various date/time formats
+      let bookingDate;
+      if (data.bookingDate && data.bookingTime) {
+        // Try to parse combined date and time
+        const dateString = `${data.bookingDate} ${data.bookingTime}`;
+        bookingDate = new Date(dateString);
+
+        // If parsing failed, try alternative formats
+        if (isNaN(bookingDate.getTime())) {
+          // Try parsing with different formats
+          const cleanDate = data.bookingDate.replace(/[^\d\-]/g, '');
+          const cleanTime = data.bookingTime.replace(/[^\d:APMapm ]/g, '');
+          bookingDate = new Date(`${cleanDate} ${cleanTime}`);
+        }
+      } else if (data.bookingDate) {
+        // Fallback to date only
+        bookingDate = new Date(data.bookingDate);
+      } else {
+        // Skip if no valid date
+        return;
+      }
 
       // Only show FUTURE bookings
-      if (bookingDate > now) {
+      if (!isNaN(bookingDate.getTime()) && bookingDate > now) {
         events.push({
           id: doc.id,
-          type: 'booking', // ✅ Unique type for Premium Services
+          type: 'booking', // Unique type for Premium Services
           title: data.serviceName, // e.g., "1-on-1 Mock Interview"
           time: formatEventTime(bookingDate),
           rawDate: bookingDate,
           btnText: 'View Details',
-          isPremium: true
+          isPremium: true,
         });
       }
     });
 
     // 3. Sort merged list by Date (Nearest first)
-    return events
+    const finalEvents = events
       .sort((a, b) => a.rawDate.getTime() - b.rawDate.getTime())
       .slice(0, 4); // Limit to 4 items
 
+    return finalEvents;
   } catch (error) {
     console.error('Error getting upcoming events:', error);
     return [];

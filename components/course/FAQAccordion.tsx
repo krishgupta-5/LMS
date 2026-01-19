@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import MarkdownRenderer from '@/components/ui/MarkdownRenderer';
 
 const FAQ_DATA = [
   {
@@ -80,7 +81,9 @@ export default function FAQAccordion() {
                 isOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'
               }`}
             >
-              <p className="px-6 pb-6 text-sm text-gray-400 leading-relaxed">{item.a}</p>
+              <div className="px-6 pb-6 text-sm text-gray-400 leading-relaxed">
+                <MarkdownRenderer content={item.a} />
+              </div>
             </div>
           </div>
         );

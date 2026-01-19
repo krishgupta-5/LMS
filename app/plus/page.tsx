@@ -1,241 +1,271 @@
 import AppShell from '@/components/ui/AppShell';
-import Button from '@/components/ui/Button';
-import Card from '@/components/ui/Card';
-import Container from '@/components/ui/Container';
 import Footer from '@/components/layout/Footer';
+import BookNowButton from '@/components/ui/BookNowButton';
 import Link from 'next/link';
+import {
+  Target,
+  FileText,
+  Crown,
+  Briefcase,
+  Trophy,
+  CheckCircle2,
+  ArrowRight,
+  Sparkles,
+  Zap,
+} from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
 export default function BabuaPlusPage() {
-  // Reusable Dark Button Style
-  const darkButtonStyle =
-    'w-full bg-white/5 border border-white/10 text-white hover:bg-white/10 font-medium py-3 rounded-lg transition-all shadow-[0_0_20px_-10px_rgba(255,255,255,0.1)]';
-
   return (
     <AppShell>
-      {/* BACKGROUND */}
-      <div className="fixed top-0 left-0 right-0 h-full bg-[#02040a] -z-50" />
-      <div className="fixed top-[-20%] right-0 h-[600px] w-[800px] bg-yellow-600/10 blur-[150px] -z-40 pointer-events-none" />
-      <div className="fixed bottom-0 left-0 h-[500px] w-[500px] bg-amber-600/5 blur-[150px] -z-40 pointer-events-none" />
+      {/* --- BACKGROUND LAYER (Matches Landing Page) --- */}
+      <div className="fixed inset-0 z-0 bg-black">
+        {/* Grid Pattern */}
+        <div
+          className="absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: `linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)`,
+            backgroundSize: '40px 40px',
+          }}
+        />
+        {/* Radial Fade (Vignette) */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_10%,#000_90%)]" />
+      </div>
 
-      <Container className="pt-2 sm:pt-4 pb-20">
-        {/* HERO */}
-        <div className="flex flex-col items-center text-center gap-8 mb-24">
-          <div className="inline-flex items-center gap-2 rounded-full border border-yellow-500/20 bg-yellow-900/10 px-4 py-1.5 text-xs font-bold text-yellow-400 uppercase tracking-widest">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-yellow-500"></span>
-            </span>
-            Career Support Program
+      {/* --- MAIN CONTENT --- */}
+      <main className="relative z-10 flex flex-col items-center justify-start pt-8 pb-0 min-h-screen">
+        {/* =========================================
+            SECTION 1: HERO
+           ========================================= */}
+        <div className="text-center max-w-5xl w-full px-4 mb-8 md:mb-12">
+          {/* Badge */}
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-yellow-500/30 bg-yellow-900/10 text-yellow-500 text-[10px] md:text-xs font-bold uppercase tracking-widest mb-6">
+            <span className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" />
+            CAREER SUPPORT PROGRAM
           </div>
 
-          {/* --- FIXED SECTION STARTS HERE --- */}
-          {/* Changed leading-[0.9] to leading-none for better spacing */}
-          <h1 className="text-5xl sm:text-7xl md:text-8xl font-black text-white leading-none tracking-tighter uppercase">
-            BABUA <br />
-            {/* Added 'inline-block', 'pr-4', 'pb-2' to prevent S cutting */}
-            <span className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-500 pr-4 pb-2">
+          {/* Headline */}
+          <h1 className="text-5xl sm:text-6xl md:text-8xl font-black tracking-tighter text-white mb-6 leading-none">
+            BABUA{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-600">
               PLUS
             </span>
           </h1>
-          {/* --- FIXED SECTION ENDS HERE --- */}
 
-          <p className="text-xl text-gray-400 leading-relaxed max-w-2xl mx-auto">
-            Practical guidance for students and early professionals. Get help with interviews,
-            resumes, job applications, and career clarity — only when you need it.
+          {/* Subheadline */}
+          <p className="text-lg md:text-2xl text-zinc-400 font-light mb-8 max-w-2xl mx-auto">
+            Practical guidance for students and early professionals.
+          </p>
+
+          {/* Description */}
+          <p className="text-zinc-500 text-sm md:text-base mb-12 max-w-3xl mx-auto leading-relaxed">
+            Get expert help with interviews, resumes, job applications, and career clarity.
+            <br />
+            <span className="text-zinc-300 font-medium">
+              Only when you need it — no forced subscriptions, no long-term lock-ins.
+            </span>
           </p>
         </div>
 
-        {/* GRID */}
-        <div className="grid gap-6 lg:grid-cols-2 max-w-6xl mx-auto mb-24">
+        {/* =========================================
+            SECTION 2: FEATURE GRID
+           ========================================= */}
+        <div className="w-full max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-6 mb-24">
           {/* 1. MOCK INTERVIEWS */}
-          <Card className="p-8 border-white/10 bg-[#0A0A0A] hover:border-yellow-500/30 transition-all group relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-32 bg-yellow-600/5 blur-[80px] group-hover:bg-yellow-600/10 transition-colors pointer-events-none"></div>
-            <div className="relative z-10 h-full flex flex-col">
-              <div className="h-12 w-12 rounded-lg bg-yellow-500/10 flex items-center justify-center text-2xl mb-6">
-                🎯
+          <div className="group relative p-8 bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-yellow-500/50 hover:shadow-[0_0_30px_-10px_rgba(234,179,8,0.2)] transition-all duration-300 flex flex-col">
+            <div className="absolute top-0 right-0 p-32 bg-yellow-500/5 blur-[80px] group-hover:bg-yellow-500/10 transition-colors pointer-events-none" />
+
+            <div className="relative z-10 flex flex-col h-full">
+              <div className="w-14 h-14 bg-yellow-500/10 rounded-xl flex items-center justify-center mb-6 border border-yellow-500/20 group-hover:scale-110 transition-transform">
+                <Target className="w-7 h-7 text-yellow-500" />
               </div>
-              <h3 className="text-2xl font-bold text-white mb-2">Mock Interviews</h3>
-              <p className="text-gray-400 mb-6 flex-1">
-                Practice real interviews in a safe, low-pressure environment. Get clear feedback on
-                problem-solving, communication, and approach so you feel confident in actual
-                interviews.
+
+              <h3 className="text-2xl font-bold text-white mb-3">Mock Interviews</h3>
+              <p className="text-zinc-400 mb-8 leading-relaxed flex-1">
+                Simulate real technical interviews in a focused environment. Get clear feedback on
+                your problem-solving approach, communication, and code quality — so you walk into
+                real interviews with confidence.
               </p>
-              <div className="flex items-center justify-between mt-auto border-t border-white/5 pt-6 gap-4">
-                <span className="text-2xl font-bold text-white whitespace-nowrap">
-                  ₹99
-                  <span className="text-sm text-gray-500 font-normal"> / session</span>
-                </span>
-                {/* Linked to Booking Page */}
-                <Link href="/plus/book/mock-interview" className="w-full">
-                  <button className={darkButtonStyle}>Book Now</button>
-                </Link>
+
+              <div className="flex items-center justify-between pt-6 border-t border-zinc-800">
+                <div>
+                  <span className="block text-xs text-zinc-500 font-bold uppercase tracking-wider mb-1">
+                    Price
+                  </span>
+                  <span className="text-2xl font-black text-white">
+                    ₹99 <span className="text-sm font-medium text-zinc-600">/ session</span>
+                  </span>
+                </div>
+                <BookNowButton href="/plus/book/mock-interview" />
               </div>
             </div>
-          </Card>
+          </div>
 
           {/* 2. RESUME REVIEW */}
-          <Card className="p-8 border-white/10 bg-[#0A0A0A] hover:border-amber-500/30 transition-all group relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-32 bg-amber-600/5 blur-[80px] group-hover:bg-amber-600/10 transition-colors pointer-events-none"></div>
-            <div className="relative z-10 h-full flex flex-col">
-              <div className="h-12 w-12 rounded-lg bg-amber-500/10 flex items-center justify-center text-2xl mb-6">
-                📝
+          <div className="group relative p-8 bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-amber-500/50 hover:shadow-[0_0_30px_-10px_rgba(245,158,11,0.2)] transition-all duration-300 flex flex-col">
+            <div className="absolute top-0 right-0 p-32 bg-amber-500/5 blur-[80px] group-hover:bg-amber-500/10 transition-colors pointer-events-none" />
+
+            <div className="relative z-10 flex flex-col h-full">
+              <div className="w-14 h-14 bg-amber-500/10 rounded-xl flex items-center justify-center mb-6 border border-amber-500/20 group-hover:scale-110 transition-transform">
+                <FileText className="w-7 h-7 text-amber-500" />
               </div>
-              <h3 className="text-2xl font-bold text-white mb-2">Resume & Project Review</h3>
-              <p className="text-gray-400 mb-6 flex-1">
-                Not sure why you’re not getting callbacks? We review your resume and projects
-                line-by-line and explain what recruiters expect and what you should improve.
+
+              <h3 className="text-2xl font-bold text-white mb-3">Resume & Project Review</h3>
+              <p className="text-zinc-400 mb-8 leading-relaxed flex-1">
+                Not getting callbacks? We review your resume and projects line-by-line and explain
+                exactly what recruiters expect — and what you should fix.
               </p>
-              <div className="flex items-center justify-between mt-auto border-t border-white/5 pt-6 gap-4">
-                <span className="text-2xl font-bold text-white whitespace-nowrap">
-                  ₹99
-                  <span className="text-sm text-gray-500 font-normal"> / review</span>
-                </span>
-                {/* Linked to Booking Page */}
-                <Link href="/plus/book/resume-review" className="w-full">
-                  <button className={darkButtonStyle}>Book Now</button>
-                </Link>
-              </div>
-            </div>
-          </Card>
 
-          {/* 3. WEEKLY GUIDANCE (Featured) */}
-          <Card className="lg:col-span-2 p-0 border-yellow-500/20 bg-gradient-to-br from-yellow-900/10 to-black relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-yellow-500 to-orange-500"></div>
-
-            <div className="p-8 md:p-12 flex flex-col md:flex-row gap-8 items-center relative z-10">
-              <div className="flex-1">
-                <div className="inline-flex items-center gap-2 mb-4 rounded bg-yellow-500/10 border border-yellow-500/20 px-3 py-1 text-xs font-bold text-yellow-400 uppercase tracking-widest">
-                  Most Helpful
-                </div>
-                <h3 className="text-3xl md:text-4xl font-black text-white mb-4">
-                  Weekly Career Guidance
-                </h3>
-                <p className="text-lg text-gray-300 mb-8">
-                  Ongoing support for students who feel stuck or confused. Get clarity on what to
-                  study, how to apply, and how to grow — one step at a time.
-                </p>
-
-                <div className="grid sm:grid-cols-2 gap-4 mb-8">
-                  {[
-                    'Weekly live guidance & doubt-solving sessions',
-                    'Clear career roadmap for students & freshers',
-                    'Private community for accountability & support',
-                    'Resume, interview & job-apply help every week',
-                  ].map((item, i) => (
-                    <div key={i} className="flex gap-3 text-sm text-gray-300">
-                      <span className="text-yellow-500 font-bold">✓</span> {item}
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-6">
-                  {/* Linked to Booking Page */}
-                  <Link href="/plus/book/weekly-guidance">
-                    <Button
-                      size="lg"
-                      className="bg-yellow-500 text-black hover:bg-yellow-400 border-0 font-bold h-12 px-8"
-                    >
-                      Subscribe Now
-                    </Button>
-                  </Link>
-                  <span className="text-lg font-bold text-white">
-                    ₹299{' '}
-                    <span className="text-sm font-normal text-gray-500">
-                      / month • Cancel anytime
-                    </span>
+              <div className="flex items-center justify-between pt-6 border-t border-zinc-800">
+                <div>
+                  <span className="block text-xs text-zinc-500 font-bold uppercase tracking-wider mb-1">
+                    Price
+                  </span>
+                  <span className="text-2xl font-black text-white">
+                    ₹99 <span className="text-sm font-medium text-zinc-600">/ review</span>
                   </span>
                 </div>
+                <BookNowButton href="/plus/book/resume-review" />
               </div>
+            </div>
+          </div>
 
-              <div className="hidden md:flex w-1/3 aspect-square rounded-2xl bg-black/50 border border-white/10 items-center justify-center relative">
-                <div className="absolute inset-0 bg-yellow-500/5 blur-3xl"></div>
-                <div className="text-center relative z-10">
-                  <div className="text-6xl mb-4">👑</div>
-                  <div className="text-2xl font-bold text-white uppercase tracking-widest">
-                    Babua
+          {/* 3. WEEKLY GUIDANCE (FEATURED - SPANS 2 COLS) */}
+          <div className="md:col-span-2 relative p-1 bg-gradient-to-br from-yellow-600 to-amber-800 rounded-2xl">
+            <div className="absolute inset-0 bg-yellow-500 blur-xl opacity-20"></div>
+            <div className="relative h-full bg-zinc-950 rounded-xl p-8 md:p-12 overflow-hidden">
+              {/* Background accent */}
+              <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-yellow-500/10 blur-[100px] rounded-full pointer-events-none" />
+
+              <div className="flex flex-col md:flex-row gap-10 items-center relative z-10">
+                <div className="flex-1">
+                  <div className="inline-flex items-center gap-2 mb-4 rounded bg-yellow-500/10 border border-yellow-500/20 px-3 py-1 text-xs font-bold text-yellow-400 uppercase tracking-widest">
+                    <Crown className="w-3 h-3" /> Most Popular
                   </div>
-                  <div className="text-xs text-yellow-500 font-bold uppercase tracking-[0.3em]">
-                    Guidance
+                  <h3 className="text-3xl md:text-4xl font-black text-white mb-4">
+                    Weekly Career Guidance
+                  </h3>
+                  <p className="text-lg text-zinc-400 mb-8 leading-relaxed">
+                    Ongoing support for students who feel stuck or overwhelmed. Get clarity on what
+                    to learn, how to apply, and how to grow — one practical step at a time.
+                  </p>
+
+                  <div className="grid sm:grid-cols-2 gap-4 mb-8">
+                    {[
+                      'Weekly live guidance sessions',
+                      'Personalized learning & career roadmap',
+                      'Access to a focused private community',
+                      'Priority resume & profile reviews',
+                    ].map((item, i) => (
+                      <div
+                        key={i}
+                        className="flex gap-3 text-sm text-zinc-300 font-medium items-center"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-yellow-500 flex-shrink-0" /> {item}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-6">
+                    <BookNowButton href="/plus/book/weekly-guidance" variant="featured" size="lg">
+                      Subscribe Now
+                    </BookNowButton>
+                    <div>
+                      <span className="block text-2xl font-black text-white">
+                        ₹299 <span className="text-sm font-medium text-zinc-500">/ month</span>
+                      </span>
+                      <span className="text-xs text-zinc-500 font-medium">Cancel anytime</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Visual Graphic */}
+                <div className="hidden md:flex w-64 h-64 bg-zinc-900 border border-zinc-800 rounded-2xl items-center justify-center relative shadow-2xl rotate-3">
+                  <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/20 to-transparent rounded-2xl" />
+                  <div className="text-center">
+                    <div className="w-20 h-20 bg-yellow-500 rounded-full mx-auto flex items-center justify-center mb-4 shadow-lg">
+                      <Crown className="w-10 h-10 text-black" />
+                    </div>
+                    <div className="font-black text-2xl text-white uppercase tracking-widest">
+                      Babua
+                    </div>
+                    <div className="font-bold text-xs text-yellow-500 uppercase tracking-[0.4em]">
+                      Guidance
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </Card>
+          </div>
 
           {/* 4. LIVE JOB APPLY */}
-          <Card className="p-8 border-white/10 bg-[#0A0A0A] hover:border-green-500/30 transition-all group relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-32 bg-green-600/5 blur-[80px] group-hover:bg-green-600/10 transition-colors pointer-events-none"></div>
-            <div className="relative z-10 h-full flex flex-col">
-              <div className="h-12 w-12 rounded-lg bg-green-500/10 flex items-center justify-center text-2xl mb-6">
-                💼
-              </div>
-              <h3 className="text-2xl font-bold text-white mb-2">Live Job Apply Sessions</h3>
-              <p className="text-gray-400 mb-6 flex-1">
-                Watch real job applications being done live. Learn how to write cover letters, cold
-                DMs, and follow-ups that actually get replies.
-              </p>
-              <div className="flex items-center justify-between mt-auto border-t border-white/5 pt-6 gap-4">
-                <span className="text-2xl font-bold text-white whitespace-nowrap">
-                  ₹199
-                  <span className="text-sm text-gray-500 font-normal"> / session</span>
-                </span>
-                {/* Linked to Booking Page */}
-                <Link href="/plus/book/live-job-apply" className="w-full">
-                  <button className={darkButtonStyle}>Book Now</button>
-                </Link>
-              </div>
-            </div>
-          </Card>
+          <div className="group relative p-8 bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-green-500/50 hover:shadow-[0_0_30px_-10px_rgba(34,197,94,0.2)] transition-all duration-300 flex flex-col">
+            <div className="absolute top-0 right-0 p-32 bg-green-500/5 blur-[80px] group-hover:bg-green-500/10 transition-colors pointer-events-none" />
 
-          {/* 5. HACKATHONS */}
-          <Card className="p-8 border-white/10 bg-[#0A0A0A] hover:border-red-500/30 transition-all group relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-32 bg-red-600/5 blur-[80px] group-hover:bg-red-600/10 transition-colors pointer-events-none"></div>
-            <div className="relative z-10 h-full flex flex-col">
-              <div className="h-12 w-12 rounded-lg bg-red-500/10 flex items-center justify-center text-2xl mb-6">
-                🏆
+            <div className="relative z-10 flex flex-col h-full">
+              <div className="w-14 h-14 bg-green-500/10 rounded-xl flex items-center justify-center mb-6 border border-green-500/20 group-hover:scale-110 transition-transform">
+                <Briefcase className="w-7 h-7 text-green-500" />
               </div>
-              <h3 className="text-2xl font-bold text-white mb-2">Sponsored Hackathons</h3>
-              <p className="text-gray-400 mb-6 flex-1">
-                Build real projects, collaborate with peers, and get noticed. Hackathons help you
-                learn faster and stand out beyond just resumes.
+
+              <h3 className="text-2xl font-bold text-white mb-3">Live Job Apply Sessions</h3>
+              <p className="text-zinc-400 mb-8 leading-relaxed flex-1">
+                Watch real job applications happen live. Learn how to apply on LinkedIn and career
+                pages, write effective cold DMs, and follow up properly — without guessing.
               </p>
 
-              <div className="mt-auto border-t border-white/5 pt-6">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-sm text-gray-400 font-bold uppercase tracking-wider">
-                    Entry Fee
+              <div className="flex items-center justify-between pt-6 border-t border-zinc-800">
+                <div>
+                  <span className="block text-xs text-zinc-500 font-bold uppercase tracking-wider mb-1">
+                    Price
                   </span>
-                  <span className="text-2xl font-bold text-white">₹59</span>
+                  <span className="text-2xl font-black text-white">
+                    ₹199 <span className="text-sm font-medium text-zinc-600">/ session</span>
+                  </span>
                 </div>
-                <div className="flex items-center justify-between gap-4">
-                  <div className="text-left">
-                    <p className="text-xs text-red-400 font-bold uppercase tracking-widest mb-1">
-                      Total Prize Pool
-                    </p>
-                    <p className="text-2xl sm:text-3xl font-black text-white leading-none">
-                      ₹1,00,000+
-                    </p>
-                  </div>
-                  <div className="w-32 sm:w-40">
-                    {/* Redirects to BPL page, NOT booking page */}
-                    <Link href="/bpl">
-                      <button className={darkButtonStyle}>View BPL</button>
-                    </Link>
-                  </div>
-                </div>
+                <BookNowButton href="/plus/book/live-job-apply" />
               </div>
             </div>
-          </Card>
+          </div>
+
+          {/* 5. SPONSORED HACKATHONS */}
+          <div className="group relative p-8 bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-red-500/50 hover:shadow-[0_0_30px_-10px_rgba(239,68,68,0.2)] transition-all duration-300 flex flex-col">
+            <div className="absolute top-0 right-0 p-32 bg-red-500/5 blur-[80px] group-hover:bg-red-500/10 transition-colors pointer-events-none" />
+
+            <div className="relative z-10 flex flex-col h-full">
+              <div className="w-14 h-14 bg-red-500/10 rounded-xl flex items-center justify-center mb-6 border border-red-500/20 group-hover:scale-110 transition-transform">
+                <Trophy className="w-7 h-7 text-red-500" />
+              </div>
+
+              <h3 className="text-2xl font-bold text-white mb-3">Sponsored Hackathons</h3>
+              <p className="text-zinc-400 mb-8 leading-relaxed flex-1">
+                Build real projects, collaborate with serious learners, and get noticed. Hackathons
+                help you grow faster, showcase skills, and stand out beyond resumes.
+              </p>
+
+              <div className="flex items-center justify-between pt-6 border-t border-zinc-800">
+                <div>
+                  <span className="text-xs text-red-400 font-bold uppercase tracking-widest mb-1 block">
+                    Prize Pool
+                  </span>
+                  <span className="text-2xl font-black text-white">₹1L+</span>
+                </div>
+                <BookNowButton href="/bpl" className="flex items-center gap-2">
+                  View BPL <ArrowRight className="w-4 h-4" />
+                </BookNowButton>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <p className="text-center text-sm text-gray-500 max-w-xl mx-auto">
-          Babua Plus is built to make career guidance accessible. Pay only when you need help — no
-          pressure, no false promises.
-        </p>
-      </Container>
-
+        {/* --- TRUST FOOTER --- */}
+        <div className="text-center mb-20 px-4">
+          <p className="text-zinc-500 text-sm font-medium">
+            Babua Plus is built for real outcomes. No hidden charges. No pressure. Pay only for what
+            you need.
+          </p>
+        </div>
+      </main>
       <Footer />
     </AppShell>
   );

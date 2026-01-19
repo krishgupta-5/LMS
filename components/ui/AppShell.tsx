@@ -1,4 +1,7 @@
+'use client';
+
 import React from 'react';
+import { usePathname } from 'next/navigation';
 import { ToastProvider, ToastContainer } from './Toast';
 
 type AppShellProps = {
@@ -6,6 +9,9 @@ type AppShellProps = {
 };
 
 export default function AppShell({ children }: AppShellProps) {
+  const pathname = usePathname();
+  const isEditorPage = pathname?.startsWith('/editor');
+
   return (
     <ToastProvider>
       <div className="relative bg-black text-foreground selection:bg-primary/30 overflow-x-hidden">
@@ -29,7 +35,7 @@ export default function AppShell({ children }: AppShellProps) {
           aria-hidden="true"
         />
 
-        <main className="relative z-10 pt-20">{children}</main>
+        <main className={`relative z-10 ${isEditorPage ? '' : 'pt-20'}`}>{children}</main>
       </div>
       <ToastContainer />
     </ToastProvider>

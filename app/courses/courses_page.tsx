@@ -207,7 +207,7 @@ export default function CohortPageUI({ courses }: { courses?: any[] }) {
                             <img
                               src={cohort.thumbnailUrl}
                               alt={cohort.title}
-                              className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
+                              className="w-full h-full object-top object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center bg-zinc-900 group-hover:bg-zinc-800 transition-colors">

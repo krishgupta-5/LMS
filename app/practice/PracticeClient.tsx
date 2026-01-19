@@ -87,7 +87,7 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
           {
             text: 'Maybe Later',
             variant: 'secondary',
-            onClick: () => { },
+            onClick: () => {},
           },
         ],
       });
@@ -159,7 +159,10 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
     uniqueProblems.length > 0 ? Math.round((totalSolved / uniqueProblems.length) * 100) : 0;
 
   return (
-    <div className="min-h-screen text-white relative overflow-x-hidden bg-[#000000] selection:bg-red-500/30" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+    <div
+      className="min-h-screen text-white relative overflow-x-hidden bg-[#000000] selection:bg-red-500/30"
+      style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+    >
       {/* --- BACKGROUND GRID --- */}
       <div className="fixed inset-0 pointer-events-none z-0 bg-black" />
       <div
@@ -222,10 +225,11 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
             <div className="flex gap-2 w-full lg:w-auto">
               <button
                 onClick={() => setViewMode('sheet')}
-                className={`flex-1 lg:flex-none px-6 py-2.5 font-black uppercase italic tracking-wider text-xs transform -skew-x-12 transition-all border ${viewMode === 'sheet'
+                className={`flex-1 lg:flex-none px-6 py-2.5 font-black uppercase italic tracking-wider text-xs transform -skew-x-12 transition-all border ${
+                  viewMode === 'sheet'
                     ? 'bg-red-600 text-white shadow-[0_0_20px_rgba(220,38,38,0.4)] border-red-500'
                     : 'bg-zinc-900 text-zinc-500 hover:text-white border-zinc-800 hover:border-zinc-700'
-                  }`}
+                }`}
               >
                 <div className="transform skew-x-12 flex items-center justify-center gap-2">
                   <List className="w-3.5 h-3.5" /> PROBLEM SHEET
@@ -233,10 +237,11 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
               </button>
               <button
                 onClick={() => setViewMode('revision')}
-                className={`flex-1 lg:flex-none px-6 py-2.5 font-black uppercase italic tracking-wider text-xs transform -skew-x-12 transition-all border ${viewMode === 'revision'
+                className={`flex-1 lg:flex-none px-6 py-2.5 font-black uppercase italic tracking-wider text-xs transform -skew-x-12 transition-all border ${
+                  viewMode === 'revision'
                     ? 'bg-white text-black shadow-[0_0_20px_rgba(255,255,255,0.2)] border-white'
                     : 'bg-zinc-900 text-zinc-500 hover:text-white border-zinc-800 hover:border-zinc-700'
-                  }`}
+                }`}
               >
                 <div className="transform skew-x-12 flex items-center justify-center gap-2">
                   <Brain className="w-3.5 h-3.5" /> REVISION
@@ -251,10 +256,11 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab as any)}
-                      className={`px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all whitespace-nowrap flex-1 ${activeTab === tab
+                      className={`px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all whitespace-nowrap flex-1 ${
+                        activeTab === tab
                           ? 'bg-zinc-800 text-white border border-zinc-600 shadow-md'
                           : 'text-zinc-500 hover:text-zinc-300'
-                        }`}
+                      }`}
                     >
                       {tab}
                     </button>

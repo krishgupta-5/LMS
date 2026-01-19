@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import AppShell from '@/components/ui/AppShell';
 import Container from '@/components/ui/Container';
 import Footer from '@/components/layout/Footer';
+import MarkdownRenderer from '@/components/ui/MarkdownRenderer';
 import Link from 'next/link';
 import {
   Zap,
@@ -255,13 +256,15 @@ export default function BPLPage() {
                 </h3>
 
                 <div className="space-y-6 text-zinc-400 leading-relaxed font-medium mb-8">
-                  <p>{hackathonConfig.problemDesc}</p>
+                  <MarkdownRenderer content={hackathonConfig.problemDesc || ''} />
 
                   <ul className="grid sm:grid-cols-2 gap-3">
                     {hackathonConfig.problemRequirements.map((item, i) => (
                       <li key={i} className="flex gap-3 items-center text-sm">
                         <div className="h-1.5 w-1.5 rounded-full bg-red-500 flex-shrink-0" />
-                        <span className="text-zinc-300">{item}</span>
+                        <span className="text-zinc-300">
+                          <MarkdownRenderer content={item} />
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -322,7 +325,9 @@ export default function BPLPage() {
                       <h4 className="font-bold text-white text-sm uppercase tracking-wide">
                         {rule.split(':')[0]}
                       </h4>
-                      <p className="text-xs text-zinc-500 mt-1 font-medium">{rule.split(':')[1]}</p>
+                      <div className="text-xs text-zinc-500 mt-1 font-medium">
+                        <MarkdownRenderer content={rule.split(':')[1] || ''} />
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -394,9 +399,9 @@ export default function BPLPage() {
                           PHASE {index + 1}: {event.title}
                         </h3>
 
-                        <p className="text-sm text-zinc-400 font-medium leading-relaxed">
-                          {event.desc}
-                        </p>
+                        <div className="text-sm text-zinc-400 font-medium leading-relaxed">
+                          <MarkdownRenderer content={event.desc || ''} />
+                        </div>
                       </div>
                     </div>
                   </div>

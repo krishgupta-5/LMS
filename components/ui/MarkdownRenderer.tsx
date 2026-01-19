@@ -77,15 +77,15 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       </h6>
     ),
 
-    // Paragraph with better font control - use div to avoid nesting issues
+    // Paragraph with better font control
     p: ({ children, ...props }: any) => (
-      <div
+      <p
         className="text-zinc-300 mb-4 leading-relaxed"
         style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
         {...props}
       >
         {children}
-      </div>
+      </p>
     ),
 
     // Lists with alignment control

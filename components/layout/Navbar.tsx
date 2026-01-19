@@ -3,11 +3,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '@/components/layout/AuthProvider';
 import Container from '@/components/ui/Container';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import Link from 'next/link';
-import { GraduationCap, Code2 } from 'lucide-react';
+import { Code2 } from 'lucide-react';
 
-// Reusable Menu Item Component
+// Reusable Menu Item Component (Unchanged)
 function MenuItem({
   href,
   onClick,
@@ -25,7 +24,7 @@ function MenuItem({
     <Link
       href={href}
       onClick={onClick}
-      className={`flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition-all hover:bg-white/5 ${className || 'text-muted-foreground hover:text-white'}`}
+      className={`flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition-all hover:bg-white/5 text-muted-foreground hover:text-white`}
     >
       {/* Only apply opacity if it's NOT a custom colored item */}
       {icon && <span className={className ? '' : 'text-muted-foreground/70'}>{icon}</span>}
@@ -61,12 +60,15 @@ export default function Navbar() {
   async function handleLogout() {
     await logout();
     setIsOpen(false);
-    // Redirect to login page after logout
     window.location.href = '/auth/login';
   }
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-[10px] transition-all">
+    /* FIX APPLIED HERE:
+      1. bg-black/90 -> bg-black/40 (Allows transparency)
+      2. backdrop-blur-[80px] -> backdrop-blur-xl (Cleaner glass effect)
+    */
+    <header className="fixed top-0 left-0 right-0 z-50 bg-black/40 backdrop-blur-xl border-b border-white/10 transition-all supports-[backdrop-filter]:bg-black/40">
       <Container className="relative py-3 max-w-6xl">
         <div className="flex items-center justify-between">
           {/* --- LEFT: LOGO --- */}
@@ -126,8 +128,12 @@ export default function Navbar() {
         {/* --- FLOATING MENU --- */}
         <div
           ref={menuRef}
+          /* FIX APPLIED HERE:
+             bg-black/50 -> bg-black/60 (Slightly darker for readability)
+             Removed inline styles that might conflict
+          */
           className={`
-            absolute top-16 z-40 origin-top rounded-2xl border border-white/20 bg-black/90 p-3 shadow-2xl shadow-black/80 backdrop-blur-[10px] transition-all duration-200 ease-in-out
+            absolute top-16 z-40 origin-top rounded-2xl border border-white/20 bg-black p-3 shadow-2xl shadow-black/80 backdrop-blur-[300px] transition-all duration-200 ease-in-out
             
             /* MOBILE STYLES */
             left-1/2 w-[90vw] max-w-sm -translate-x-1/2

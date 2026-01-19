@@ -31,7 +31,7 @@ export default function LandingPage() {
       tags: ['HINDI', 'DSA'],
       price: 'FREE',
       originalPrice: 15000,
-      discount: '53% OFF',
+      discount: '100% OFF',
       image: '/thumbnail/0.jpeg',
     },
     {
@@ -177,14 +177,6 @@ export default function LandingPage() {
                   </div>
                 </button>
               </Link>
-
-              <Link href="/practice" className="w-full sm:w-auto">
-                <button className="w-full sm:w-auto px-6 py-3 text-sm font-black uppercase italic tracking-wider bg-white text-black hover:bg-zinc-200 border border-white rounded transform skew-x-[-10deg] transition-all hover:scale-105 hover:-translate-y-1 flex items-center justify-center gap-2 min-w-[200px]">
-                  <div className="skew-x-[10deg] flex items-center gap-2 whitespace-nowrap">
-                    <Code className="w-4 h-4" /> Practice in Arena
-                  </div>
-                </button>
-              </Link>
             </div>
           </div>
 
@@ -324,7 +316,10 @@ export default function LandingPage() {
             </div>
 
             {/* Tool 3 */}
-            <div className="group relative p-6 md:p-8 bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-blue-500/50 transition-all duration-300">
+            <div
+              onClick={() => (window.location.href = '/editor')}
+              className="group relative p-6 md:p-8 bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-blue-500/50 transition-all duration-300 cursor-pointer"
+            >
               <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
                 <Terminal className="w-24 h-24 text-blue-500 rotate-12" />
               </div>

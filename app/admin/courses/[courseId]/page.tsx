@@ -6,6 +6,7 @@ import Container from '@/components/ui/Container';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
+import MarkdownInput from '@/components/ui/MarkdownInput';
 import { getCourseById } from '@/services/courses.service';
 import {
   getAdminModules,
@@ -269,12 +270,11 @@ export default function CourseBuilderPage({ params }: { params: any }) {
                   />
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-white">Description</label>
-                    <textarea
-                      className="w-full bg-black/50 border border-white/10 rounded p-3 text-sm text-white focus:outline-none focus:border-primary"
+                    <MarkdownInput
                       value={editingLesson.description || ''}
-                      onChange={e =>
-                        setEditingLesson({ ...editingLesson, description: e.target.value })
-                      }
+                      onChange={value => setEditingLesson({ ...editingLesson, description: value })}
+                      previewPosition="bottom"
+                      rows={6}
                     />
                   </div>
                 </div>
