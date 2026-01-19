@@ -4,6 +4,13 @@ import { ThemeProvider } from '@/components/layout/ThemeProvider';
 import ConditionalNavbar from '@/components/layout/ConditionalNavbar';
 import { ToastProvider, ToastContainer } from '@/components/ui/Toast';
 import { AlertProvider } from '@/components/ui/Alert';
+import { Space_Grotesk } from 'next/font/google';
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  variable: '--font-space-grotesk',
+  display: 'swap',
+});
 
 export const metadata = {
   title: 'Babua LMS',
@@ -21,20 +28,17 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={spaceGrotesk.variable}>
       <head>
         <link rel="icon" href="/main-logo.png" sizes="any" />
         <link rel="icon" href="/main-logo.png" type="image/png" />
         <link rel="shortcut icon" href="/main-logo.png" />
         <link rel="apple-touch-icon" href="/main-logo.png" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
-          rel="stylesheet"
-        />
       </head>
-      <body className="bg-background text-foreground antialiased" suppressHydrationWarning>
+      <body
+        className={`${spaceGrotesk.className} bg-background text-foreground antialiased`}
+        suppressHydrationWarning
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

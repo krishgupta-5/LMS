@@ -9,6 +9,7 @@ import {
   signOut,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { initializeUserStats } from '@/services/users.service';
 
 // 1. Define the shape of our Context
 type AuthContextType = {
@@ -38,8 +39,22 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
 
   // Listen for Firebase Auth changes
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, currentUser => {
+    const unsubscribe = onAuthStateChanged(auth, async currentUser => {
       setUser(currentUser);
+
+      // Initialize user stats in Firestore when user logs in
+      if (currentUser) {
+        try {
+          await initializeUserStats(currentUser.uid, {
+            displayName: currentUser.displayName || undefined,
+            photoURL: currentUser.photoURL || undefined,
+            email: currentUser.email || undefined,
+          });
+        } catch (error) {
+          console.error('Error initializing user stats:', error);
+        }
+      }
+
       setLoading(false); // STOP LOADING when we get user status
     });
     return () => unsubscribe();

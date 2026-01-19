@@ -8,7 +8,10 @@ import Container from '@/components/ui/Container';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
+import MarkdownInput from '@/components/ui/MarkdownInput';
+import MarkdownRenderer from '@/components/ui/MarkdownRenderer';
 import { createCourse, deleteCourse, getAllCourses, updateCourse } from '@/services/admin.service';
+import { forceUpdateAllUsers } from '@/services/users.service';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { db } from '@/lib/firebase';
@@ -820,8 +823,7 @@ export default function AdminDashboard() {
     if (!selectedUser || !xpAmount) return;
     try {
       setIsSubmitting(true);
-      if (xpAction === 'give')
-        await giveUserXP(selectedUser.uid, Number(xpAmount));
+      if (xpAction === 'give') await giveUserXP(selectedUser.uid, Number(xpAmount));
       else await removeUserXP(selectedUser.uid, Number(xpAmount));
       fetchAllData();
       setShowXPModal(false);
@@ -833,6 +835,35 @@ export default function AdminDashboard() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  // --- FORCE UPDATE HANDLER ---
+  const handleForceUpdate = async () => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Force Update All Users',
+      message:
+        'This will update all users with "Anonymous" display names to show their email addresses. This action cannot be undone. Continue?',
+      actionLabel: 'Update Users',
+      isDestructive: false,
+      onConfirm: async () => {
+        try {
+          setIsSubmitting(true);
+          const result = await forceUpdateAllUsers();
+          fetchAllData(); // Refresh user data
+          showToast(
+            `Successfully updated ${result.updatedCount} users (${result.skippedCount} skipped, ${result.noEmailCount || 0} had no email)`,
+            'success'
+          );
+          setConfirmModal(null);
+        } catch (error) {
+          console.error('Force update failed:', error);
+          showToast('Update failed. Check console for details.', 'error');
+        } finally {
+          setIsSubmitting(false);
+        }
+      },
+    });
   };
 
   // Filtering logic
@@ -1011,10 +1042,13 @@ export default function AdminDashboard() {
                         value={language}
                         onChange={e => setLanguage(e.target.value)}
                       />
-                      <Input
+                      <MarkdownInput
                         label="Description"
                         value={newDesc}
-                        onChange={e => setNewDesc(e.target.value)}
+                        onChange={setNewDesc}
+                        placeholder="Course description with **markdown** support..."
+                        rows={4}
+                        previewPosition="bottom"
                       />
                     </div>
                     <div className="space-y-4 border-b border-zinc-800 pb-4">
@@ -1037,10 +1071,13 @@ export default function AdminDashboard() {
                       <label className="text-xs font-bold text-zinc-400 uppercase">
                         Prerequisites
                       </label>
-                      <textarea
-                        className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white min-h-[80px]"
+                      <MarkdownInput
+                        label="Prerequisites"
                         value={prereqsInput}
-                        onChange={e => setPrereqsInput(e.target.value)}
+                        onChange={setPrereqsInput}
+                        placeholder="List prerequisites using markdown:\n- Basic programming knowledge\n- Understanding of databases"
+                        rows={4}
+                        previewPosition="bottom"
                       />
                     </div>
                     <div className="space-y-2 border-b border-zinc-800 pb-4">
@@ -1142,11 +1179,13 @@ export default function AdminDashboard() {
                         value={faqForm.question}
                         onChange={e => setFaqForm({ ...faqForm, question: e.target.value })}
                       />
-                      <textarea
-                        className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none min-h-[60px]"
-                        placeholder="Answer..."
+                      <MarkdownInput
+                        label="Answer"
                         value={faqForm.answer}
-                        onChange={e => setFaqForm({ ...faqForm, answer: e.target.value })}
+                        onChange={value => setFaqForm({ ...faqForm, answer: value })}
+                        placeholder="Answer using markdown..."
+                        rows={3}
+                        previewPosition="bottom"
                       />
                       <Button
                         type="button"
@@ -1201,7 +1240,12 @@ export default function AdminDashboard() {
                           {course.status || 'Active'}
                         </span>
                       </div>
-                      <p className="text-sm text-zinc-400 line-clamp-2">{course.description}</p>
+                      <div className="text-sm text-zinc-400 line-clamp-2">
+                        <MarkdownRenderer
+                          content={course.description || ''}
+                          className="line-clamp-2"
+                        />
+                      </div>
                       <div className="flex items-center gap-3 text-xs font-mono text-zinc-500 mt-2">
                         <span className="flex items-center gap-1">
                           <Clock className="w-3 h-3" /> {course.duration || 'Self Paced'}
@@ -1291,22 +1335,35 @@ export default function AdminDashboard() {
                   ))}
                 </div>
               )}
-              <div className="flex flex-col md:flex-row gap-4 p-4 bg-zinc-900/50 border border-zinc-800 rounded-xl backdrop-blur-sm sticky top-24 z-30">
+
+              {/* Force Update Users Button */}
+              <div className="flex justify-end">
+                <button
+                  onClick={handleForceUpdate}
+                  disabled={isSubmitting}
+                  className="flex items-center gap-2 px-4 py-2 bg-orange-500/10 hover:bg-orange-500/20 text-orange-500 hover:text-orange-400 border border-orange-500/20 hover:border-orange-500/30 rounded-lg font-medium text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Power className="w-4 h-4" />
+                  {isSubmitting ? 'Updating...' : 'Force Update Users'}
+                </button>
+              </div>
+
+              <div className="flex flex-col md:flex-row gap-4 p-4 bg-zinc-900/50 border border-zinc-800 rounded-xl backdrop-blur-sm">
                 <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500" />
                   <input
                     type="text"
                     placeholder="Search users by name or email..."
                     value={searchTerm}
                     onChange={e => setSearchTerm(e.target.value)}
-                    className="w-full bg-black border border-zinc-800 text-white text-sm rounded-lg pl-10 pr-4 py-2.5 focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none transition-all placeholder:text-zinc-600"
+                    className="w-full bg-black border border-zinc-800 text-white text-base rounded-lg pl-12 pr-4 py-3 focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none transition-all placeholder:text-zinc-600"
                   />
                 </div>
                 <div className="flex gap-2">
                   <select
                     value={roleFilter}
                     onChange={e => setRoleFilter(e.target.value as any)}
-                    className="bg-black border border-zinc-800 text-white text-sm rounded-lg px-4 py-2.5 outline-none focus:border-red-500 min-w-[120px]"
+                    className="bg-black border border-zinc-800 text-white text-sm rounded-lg px-4 py-3 outline-none focus:border-red-500 min-w-[120px]"
                   >
                     <option value="all">All Roles</option>
                     <option value="user">Users</option>
@@ -1315,7 +1372,7 @@ export default function AdminDashboard() {
                   <select
                     value={statusFilter}
                     onChange={e => setStatusFilter(e.target.value as any)}
-                    className="bg-black border border-zinc-800 text-white text-sm rounded-lg px-4 py-2.5 outline-none focus:border-red-500 min-w-[120px]"
+                    className="bg-black border border-zinc-800 text-white text-sm rounded-lg px-4 py-3 outline-none focus:border-red-500 min-w-[120px]"
                   >
                     <option value="all">All Status</option>
                     <option value="active">Active</option>
@@ -1356,9 +1413,7 @@ export default function AdminDashboard() {
                           >
                             <td className="px-6 py-4">
                               <div>
-                                <div className="font-medium text-white">
-                                  {user.displayName || 'Anonymous'}
-                                </div>
+                                <div className="font-medium text-white">{user.displayName}</div>
                                 <div className="text-zinc-500 text-xs">{user.email}</div>
                               </div>
                             </td>
@@ -1434,9 +1489,7 @@ export default function AdminDashboard() {
                       <Card key={user.uid} className="p-5 border-zinc-800 bg-zinc-900">
                         <div className="flex justify-between items-start mb-4">
                           <div>
-                            <h3 className="font-bold text-white text-sm">
-                              {user.displayName || 'Anonymous'}
-                            </h3>
+                            <h3 className="font-bold text-white text-sm">{user.displayName}</h3>
                             <p className="text-xs text-zinc-500">{user.email}</p>
                           </div>
                           {getRoleBadge(user.role)}
@@ -1543,43 +1596,37 @@ export default function AdminDashboard() {
                         }
                         placeholder="e.g. Build an LMS"
                       />
-                      <div className="space-y-2">
-                        <label className="text-xs font-bold text-zinc-400 uppercase">
-                          Description
-                        </label>
-                        <textarea
-                          className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none min-h-[100px]"
-                          value={hackathonConfig?.problemDesc || ''}
-                          onChange={e =>
-                            setHackathonConfig(prev =>
-                              prev ? { ...prev, problemDesc: e.target.value } : null
-                            )
-                          }
-                        />
-                      </div>
+                      <MarkdownInput
+                        label="Description"
+                        value={hackathonConfig?.problemDesc || ''}
+                        onChange={value =>
+                          setHackathonConfig(prev =>
+                            prev ? { ...prev, problemDesc: value } : null
+                          )
+                        }
+                        placeholder="Hackathon problem description with **markdown** support..."
+                        rows={6}
+                        previewPosition="right"
+                      />
 
                       {/* NEW: Requirements Editor */}
-                      <div className="space-y-2">
-                        <label className="text-xs font-bold text-zinc-400 uppercase">
-                          Key Requirements (Bullet Points)
-                        </label>
-                        <div className="text-xs text-zinc-500 mb-2">
-                          Enter each requirement on a new line. These will be displayed as the
-                          checklist.
-                        </div>
-                        <textarea
-                          className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none min-h-[150px] font-mono"
-                          value={hackathonConfig?.problemRequirements?.join('\n') || ''}
-                          onChange={e =>
-                            setHackathonConfig(prev =>
-                              prev
-                                ? { ...prev, problemRequirements: e.target.value.split('\n') }
-                                : null
-                            )
-                          }
-                          placeholder="Requirement 1&#10;Requirement 2&#10;Requirement 3"
-                        />
-                      </div>
+                      <MarkdownInput
+                        label="Key Requirements"
+                        value={hackathonConfig?.problemRequirements?.join('\n') || ''}
+                        onChange={value =>
+                          setHackathonConfig(prev =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  problemRequirements: value.split('\n').filter(req => req.trim()),
+                                }
+                              : null
+                          )
+                        }
+                        placeholder="Enter requirements using markdown:\n- **Must have**: User authentication\n- **Should have**: Real-time collaboration\n- **Could have**: Advanced analytics"
+                        rows={6}
+                        previewPosition="right"
+                      />
 
                       <div className="grid md:grid-cols-2 gap-4">
                         <Input
@@ -1773,13 +1820,13 @@ export default function AdminDashboard() {
                               <option value="completed">Completed</option>
                             </select>
                           </div>
-                          <Input
+                          <MarkdownInput
                             label="Description"
-                            placeholder="Short description..."
                             value={timelineForm.desc}
-                            onChange={e =>
-                              setTimelineForm({ ...timelineForm, desc: e.target.value })
-                            }
+                            onChange={value => setTimelineForm({ ...timelineForm, desc: value })}
+                            placeholder="Event description with **markdown** support..."
+                            rows={3}
+                            previewPosition="bottom"
                           />
                           <div className="flex gap-2">
                             {editingTimelineIndex !== null && (
@@ -1814,7 +1861,9 @@ export default function AdminDashboard() {
                                 {event.status}
                               </span>
                             </div>
-                            <p className="text-xs text-zinc-400 mb-2">{event.desc}</p>
+                            <div className="text-xs text-zinc-400 mb-2">
+                              <MarkdownRenderer content={event.desc || ''} className="text-xs" />
+                            </div>
                             <p className="text-xs text-zinc-500">
                               {new Date(event.date).toLocaleDateString()}
                             </p>
@@ -1851,10 +1900,11 @@ export default function AdminDashboard() {
                         </h3>
                         <button
                           onClick={handleToggleResultsLive}
-                          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${resultsLive
-                            ? 'bg-green-600 text-white hover:bg-green-700'
-                            : 'bg-zinc-700 text-zinc-400 hover:bg-zinc-600'
-                            }`}
+                          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+                            resultsLive
+                              ? 'bg-green-600 text-white hover:bg-green-700'
+                              : 'bg-zinc-700 text-zinc-400 hover:bg-zinc-600'
+                          }`}
                         >
                           <div
                             className={`w-2 h-2 rounded-full ${resultsLive ? 'bg-green-400 animate-pulse' : 'bg-zinc-500'}`}
@@ -2012,25 +2062,23 @@ export default function AdminDashboard() {
                         )
                       }
                     />
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold text-zinc-400 uppercase">
-                        Description
-                      </label>
-                      <textarea
-                        className="w-full bg-black border border-zinc-700 rounded-lg p-3 text-white text-sm min-h-[100px]"
-                        value={communityConfig?.spotlight.description || ''}
-                        onChange={e =>
-                          setCommunityConfig(prev =>
-                            prev
-                              ? {
+                    <MarkdownInput
+                      label="Description"
+                      value={communityConfig?.spotlight.description || ''}
+                      onChange={value =>
+                        setCommunityConfig(prev =>
+                          prev
+                            ? {
                                 ...prev,
-                                spotlight: { ...prev.spotlight, description: e.target.value },
+                                spotlight: { ...prev.spotlight, description: value },
                               }
-                              : null
-                          )
-                        }
-                      />
-                    </div>
+                            : null
+                        )
+                      }
+                      placeholder="Project description with **markdown** support..."
+                      rows={4}
+                      previewPosition="bottom"
+                    />
                     <div className="grid md:grid-cols-2 gap-4">
                       <Input
                         label="Demo Link"
@@ -2039,9 +2087,9 @@ export default function AdminDashboard() {
                           setCommunityConfig(prev =>
                             prev
                               ? {
-                                ...prev,
-                                spotlight: { ...prev.spotlight, demoLink: e.target.value },
-                              }
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, demoLink: e.target.value },
+                                }
                               : null
                           )
                         }
@@ -2053,9 +2101,9 @@ export default function AdminDashboard() {
                           setCommunityConfig(prev =>
                             prev
                               ? {
-                                ...prev,
-                                spotlight: { ...prev.spotlight, sourceLink: e.target.value },
-                              }
+                                  ...prev,
+                                  spotlight: { ...prev.spotlight, sourceLink: e.target.value },
+                                }
                               : null
                           )
                         }
@@ -2157,17 +2205,15 @@ export default function AdminDashboard() {
                           onChange={e => setAnnForm({ ...annForm, title: e.target.value })}
                           required
                         />
-                        <div className="space-y-2">
-                          <label className="text-xs font-bold text-zinc-400 uppercase">
-                            Message
-                          </label>
-                          <textarea
-                            className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none min-h-[100px]"
-                            value={annForm.message}
-                            onChange={e => setAnnForm({ ...annForm, message: e.target.value })}
-                            required
-                          />
-                        </div>
+                        <MarkdownInput
+                          label="Message"
+                          value={annForm.message}
+                          onChange={value => setAnnForm({ ...annForm, message: value })}
+                          placeholder="Announcement message with **markdown** support..."
+                          rows={5}
+                          previewPosition="bottom"
+                          required
+                        />
                         <div className="space-y-2">
                           <label className="text-xs font-bold text-zinc-400 uppercase">Type</label>
                           <select
@@ -2219,7 +2265,9 @@ export default function AdminDashboard() {
                             </span>
                             <h4 className="text-white font-bold">{ann.title}</h4>
                           </div>
-                          <p className="text-sm text-zinc-400 whitespace-pre-line">{ann.message}</p>
+                          <div className="text-sm text-zinc-400">
+                            <MarkdownRenderer content={ann.message || ''} className="text-sm" />
+                          </div>
                           {ann.link && (
                             <a
                               href={ann.link}
@@ -2376,10 +2424,12 @@ export default function AdminDashboard() {
                   </div>
                   <button
                     onClick={() => handlePageVisibilityToggle('dashboard')}
-                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${pageVisibility.dashboard
-                      ? 'bg-green-600 hover:bg-green-700 text-white'
-                      : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
-                      }`}
+
+                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${
+                      pageVisibility.dashboard
+                        ? 'bg-green-600 hover:bg-green-700 text-white'
+                        : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
+                    }`}
                   >
                     {pageVisibility.dashboard ? '✓ Live' : 'Coming Soon'}
                   </button>
@@ -2400,10 +2450,12 @@ export default function AdminDashboard() {
                   </div>
                   <button
                     onClick={() => handlePageVisibilityToggle('community')}
-                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${pageVisibility.community
-                      ? 'bg-green-600 hover:bg-green-700 text-white'
-                      : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
-                      }`}
+
+                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${
+                      pageVisibility.community
+                        ? 'bg-green-600 hover:bg-green-700 text-white'
+                        : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
+                    }`}
                   >
                     {pageVisibility.community ? '✓ Live' : 'Coming Soon'}
                   </button>
@@ -2424,10 +2476,11 @@ export default function AdminDashboard() {
                   </div>
                   <button
                     onClick={() => handlePageVisibilityToggle('bpl')}
-                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${pageVisibility.bpl
-                      ? 'bg-green-600 hover:bg-green-700 text-white'
-                      : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
-                      }`}
+                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${
+                      pageVisibility.bpl
+                        ? 'bg-green-600 hover:bg-green-700 text-white'
+                        : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
+                    }`}
                   >
                     {pageVisibility.bpl ? '✓ Live' : 'Coming Soon'}
                   </button>
