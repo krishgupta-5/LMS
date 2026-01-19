@@ -6,7 +6,7 @@ type ButtonProps = {
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
   className?: string;
-} & Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'onClick' | 'disabled'>;
+} & Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'onClick' | 'disabled' | 'style'>;
 
 export default function Button({
   children,
@@ -17,6 +17,7 @@ export default function Button({
   size = 'md',
   fullWidth = true,
   className,
+  style,
 }: ButtonProps) {
   const base =
     'inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50';
@@ -40,6 +41,7 @@ export default function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
+      style={style}
       className={`${base} ${sizes[size]} ${variants[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
     >
       {children}
