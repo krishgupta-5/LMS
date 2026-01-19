@@ -10,6 +10,7 @@ import {
   query,
   orderBy,
   increment,
+  where,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { getAuth, deleteUser as deleteAuthUser } from 'firebase/auth';
@@ -636,5 +637,25 @@ export async function getUserStatistics(): Promise<{
       totalXP: 0,
       averageXP: 0,
     };
+  }
+}
+
+/**
+ * Checks if the user has purchased the Babua Plus (Weekly Guidance) membership.
+ */
+export async function checkUserPremiumStatus(userId: string): Promise<boolean> {
+  try {
+    const bookingsRef = collection(db, 'bookings');
+    const q = query(
+      bookingsRef,
+      where('userId', '==', userId),
+      where('type', '==', 'weekly-guidance') // Matches the Babua Plus service ID
+    );
+
+    const snapshot = await getDocs(q);
+    return !snapshot.empty; // Returns true if they have purchased it
+  } catch (error) {
+    console.error('Error checking premium status:', error);
+    return false;
   }
 }

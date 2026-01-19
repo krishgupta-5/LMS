@@ -315,32 +315,71 @@ export async function getPlatformStats(userId: string): Promise<PlatformStats> {
 // Get upcoming events for a user
 export async function getUpcomingEvents(userId: string): Promise<any[]> {
   try {
-    const eventsRef = collection(db, 'users', userId, 'events');
-    const eventsSnap = await getDocs(eventsRef);
-
     const events: any[] = [];
     const now = new Date();
 
-    eventsSnap.docs.forEach(doc => {
-      const eventData = doc.data();
-      const eventDate = eventData.date?.toDate ? eventData.date.toDate() : new Date(eventData.date);
+    // 1. Fetch Standard Events (Live Classes/Webinars)
+    // Assuming you have an 'events' collection for general cohort schedules
+    try {
+      const eventsRef = collection(db, 'users', userId, 'events');
+      const eventsSnap = await getDocs(eventsRef);
 
-      // Only include future events
-      if (eventDate > now) {
+      eventsSnap.docs.forEach(doc => {
+        const data = doc.data();
+        const eventDate = data.date?.toDate ? data.date.toDate() : new Date(data.date);
+
+        if (eventDate > now) {
+          events.push({
+            id: doc.id,
+            type: data.type || 'meeting', // 'live_class' | 'meeting'
+            title: data.title || 'Event',
+            time: formatEventTime(eventDate),
+            rawDate: eventDate,
+            btnText: data.type === 'live_class' ? 'Join Now' : 'Set Reminder',
+          });
+        }
+      });
+    } catch (e) {
+      console.log("No standard events found or error fetching them.");
+    }
+
+    // 2. Fetch Babua Plus Paid Bookings
+    const bookingsRef = collection(db, 'bookings');
+    // We fetch all user bookings and filter for future dates in JS 
+    // to avoid complex composite index issues for now.
+    const bookingsQuery = query(
+      bookingsRef, 
+      where('userId', '==', userId)
+    );
+    
+    const bookingsSnap = await getDocs(bookingsQuery);
+
+    bookingsSnap.docs.forEach(doc => {
+      const data = doc.data();
+      
+      // Combine Date & Time strings (e.g., "2024-05-20" + "10:00 AM")
+      const dateString = `${data.bookingDate} ${data.bookingTime}`;
+      const bookingDate = new Date(dateString);
+
+      // Only show FUTURE bookings
+      if (bookingDate > now) {
         events.push({
           id: doc.id,
-          type: eventData.type || 'meeting',
-          title: eventData.title || 'Event',
-          time: eventData.time || formatEventTime(eventDate),
-          btnText: eventData.type === 'live_class' ? 'Join Now' : 'Set Reminder',
+          type: 'booking', // ✅ Unique type for Premium Services
+          title: data.serviceName, // e.g., "1-on-1 Mock Interview"
+          time: formatEventTime(bookingDate),
+          rawDate: bookingDate,
+          btnText: 'View Details',
+          isPremium: true
         });
       }
     });
 
-    // Sort by date and return next 2 events
+    // 3. Sort merged list by Date (Nearest first)
     return events
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-      .slice(0, 2);
+      .sort((a, b) => a.rawDate.getTime() - b.rawDate.getTime())
+      .slice(0, 4); // Limit to 4 items
+
   } catch (error) {
     console.error('Error getting upcoming events:', error);
     return [];
