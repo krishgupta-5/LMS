@@ -12,7 +12,7 @@ import {
 import { 
   Clock, CheckSquare, Trophy, AlertCircle, Zap, 
   Play, Pause, RotateCcw, Plus, X, 
-  Trash2, Loader2, StopCircle, CheckCircle2, AlertTriangle, MessageSquare, Image as ImageIcon, Link as LinkIcon, Bold, Crown, Medal
+  Trash2, Loader2, StopCircle, CheckCircle2, AlertTriangle, MessageSquare, Image as ImageIcon, Link as LinkIcon, Bold, Crown
 } from "lucide-react";
 
 // --- CONSTANTS ---
@@ -90,7 +90,6 @@ export default function TimeArenaPage() {
     switch (currentView) {
       case VIEWS.TIMER: return <TimerView user={user} recentSessions={recentSessions} showToast={showToast} isActive={isTimerActive} setIsActive={setIsTimerActive} category={timerCategory} setCategory={setTimerCategory} />;
       case VIEWS.TASKS: return <TaskBoardView user={user} tasks={tasks} onAdd={addTask} onUpdate={updateTaskStatus} onDelete={deleteTask} onToggleSubtask={toggleSubtask} showToast={showToast} />;
-      // ✅ PASSED acceptSolution as onAccept
       case VIEWS.SOCKET: return <SocketOverflowView user={user} requests={helpRequests} onPost={postHelpRequest} onResolve={resolveHelpRequest} onReply={addReply} onAccept={acceptSolution} showToast={showToast} />;
       case VIEWS.LEADERBOARD: return <LeaderboardView />;
       default: return <TimerView user={user} recentSessions={recentSessions} showToast={showToast} isActive={isTimerActive} setIsActive={setIsTimerActive} category={timerCategory} setCategory={setTimerCategory} />;
@@ -113,6 +112,8 @@ export default function TimeArenaPage() {
           </nav>
         </aside>
         <main className="flex-1 overflow-y-auto bg-black relative custom-scrollbar">{renderContent()}</main>
+        
+        {/* RIGHT SIDEBAR */}
         <aside className="w-80 bg-[#050505] border-l border-zinc-900 flex flex-col shrink-0 hidden lg:flex">
           <div className="h-14 border-b border-zinc-900 flex items-center justify-between px-5"><span className="text-sm font-bold text-white flex items-center gap-2"><Zap className="w-4 h-4 text-orange-500" /> Activity</span></div>
           <div className="p-5 space-y-6">
@@ -152,7 +153,7 @@ export default function TimeArenaPage() {
 }
 
 // ----------------------------------------------------------------------
-// 3. SOCKET OVERFLOW VIEW (WITH ACCEPT BUTTON FIXED)
+// 3. SOCKET OVERFLOW VIEW
 // ----------------------------------------------------------------------
 function SocketOverflowView({ user, requests, onPost, onResolve, onReply, onAccept, showToast }: any) {
   const [isPosting, setIsPosting] = useState(false);
@@ -219,14 +220,13 @@ function SocketOverflowView({ user, requests, onPost, onResolve, onReply, onAcce
          ))}
        </div>
 
-       {/* --- DETAILED QUESTION POPUP --- */}
        {selectedRequest && (
          <QuestionDetailModal 
            request={selectedRequest} 
            user={user} 
            onClose={() => setSelectedRequest(null)} 
            onReply={onReply}
-           onAccept={onAccept} // ✅ Passed prop correctly
+           onAccept={onAccept}
            onResolve={onResolve}
            showToast={showToast}
          />
@@ -235,7 +235,7 @@ function SocketOverflowView({ user, requests, onPost, onResolve, onReply, onAcce
   );
 }
 
-// --- QUESTION DETAIL POPUP (Updated) ---
+// --- QUESTION DETAIL POPUP (Fixed with 4 Arguments) ---
 function QuestionDetailModal({ request, user, onClose, onReply, onAccept, onResolve, showToast }: any) {
   const [viewMode, setViewMode] = useState<'read' | 'reply'>('read');
   const [replyText, setReplyText] = useState("");
@@ -252,7 +252,11 @@ function QuestionDetailModal({ request, user, onClose, onReply, onAccept, onReso
 
   const handleSendReply = async () => {
     if (!replyText.trim()) return;
-    await onReply(request.id, user.displayName || "User", replyText);
+    
+    // ✅ CRITICAL FIX: Passed `user.uid` as the second argument.
+    // Argument order: requestId, userId, username, text
+    await onReply(request.id, user.uid, user.displayName || "User", replyText);
+    
     showToast("Reply sent!");
     onClose();
   };
@@ -300,7 +304,7 @@ function QuestionDetailModal({ request, user, onClose, onReply, onAccept, onReso
                     </div>
                     <MarkdownText text={reply.text} />
                     
-                    {/* ✅ ACCEPT BUTTON: Visible for owner when not resolved. */}
+                    {/* ✅ ACCEPT BUTTON */}
                     {user.uid === request.userId && request.status !== 'resolved' && (
                       <div className="mt-3 pt-3 border-t border-zinc-800/50">
                         <button onClick={() => handleAccept(reply.userId || user.uid, idx)} className="text-xs flex items-center gap-1 text-green-400 hover:text-green-300 transition-colors font-bold bg-green-500/10 px-3 py-1.5 rounded border border-green-500/20">
@@ -361,8 +365,7 @@ function LeaderboardView() {
   );
 }
 
-// [Other components: TaskBoardView, CreateTaskModal, ViewTaskModal, TimerView, SidebarItem unchanged]
-// ... (Include other components)
+// [Other components unchanged]
 function TaskBoardView({ user, tasks, onAdd, onUpdate, onDelete, onToggleSubtask, showToast }: any) {
   const [isCreating, setIsCreating] = useState(false);
   const [viewingTask, setViewingTask] = useState<ArenaTask | null>(null);
