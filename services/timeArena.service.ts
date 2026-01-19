@@ -3,10 +3,7 @@ import {
   collection,
   addDoc,
   updateDoc,
-<<<<<<< HEAD
   setDoc,
-=======
->>>>>>> c1769da4cf481c51cda67e273e9cfb3d9f5d19f8
   doc,
   deleteDoc,
   query,
@@ -14,7 +11,6 @@ import {
   orderBy,
   onSnapshot,
   serverTimestamp,
-<<<<<<< HEAD
   getDoc,
   getDocs,
   limit,
@@ -23,9 +19,6 @@ import {
   increment,
   runTransaction,
   writeBatch,
-=======
-  limit,
->>>>>>> c1769da4cf481c51cda67e273e9cfb3d9f5d19f8
 } from 'firebase/firestore';
 
 // --- TYPES ---
@@ -33,15 +26,9 @@ export interface ArenaTask {
   id?: string;
   userId: string;
   title: string;
-<<<<<<< HEAD
   description?: string;
   dueDate?: string;
   subtasks?: any[];
-=======
-  description?: string; // New
-  dueDate?: string; // New
-  subtasks?: ArenaSubtask[]; // New
->>>>>>> c1769da4cf481c51cda67e273e9cfb3d9f5d19f8
   status: 'personal' | 'in-progress' | 'later' | 'done';
   category: string;
   createdAt: any;
@@ -206,7 +193,6 @@ export const subscribeToTasks = (userId: string, callback: (tasks: ArenaTask[]) 
     collection(db, 'ta_tasks'),
     where('userId', '==', userId),
     orderBy('createdAt', 'desc')
-<<<<<<< HEAD
   );
   return onSnapshot(q, snap =>
     callback(snap.docs.map(d => ({ id: d.id, ...d.data() }) as ArenaTask))
@@ -218,91 +204,23 @@ export const addTask = async (userId: string, taskData: any) => {
     userId,
     ...taskData,
     status: 'personal',
-=======
-  );
-  return onSnapshot(q, snapshot => {
-    const tasks = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as ArenaTask);
-    callback(tasks);
-  });
-};
-
-// Updated addTask to handle full details
-export const addTask = async (
-  userId: string,
-  taskData: {
-    title: string;
-    description: string;
-    category: string;
-    dueDate: string;
-    subtasks: ArenaSubtask[];
-  }
-) => {
-  await addDoc(collection(db, 'ta_tasks'), {
-    userId,
-    title: taskData.title,
-    description: taskData.description,
-    category: taskData.category,
-    dueDate: taskData.dueDate,
-    subtasks: taskData.subtasks,
-    status: 'personal', // Default column
->>>>>>> c1769da4cf481c51cda67e273e9cfb3d9f5d19f8
     createdAt: serverTimestamp(),
   });
 };
 
 export const updateTaskStatus = async (taskId: string, newStatus: string) => {
-<<<<<<< HEAD
   await updateDoc(doc(db, 'ta_tasks', taskId), { status: newStatus });
 };
 
 export const toggleSubtask = async (taskId: string, subtasks: any[]) => {
   await updateDoc(doc(db, 'ta_tasks', taskId), { subtasks });
-=======
-  const taskRef = doc(db, 'ta_tasks', taskId);
-  await updateDoc(taskRef, { status: newStatus });
-};
-
-export const toggleSubtask = async (taskId: string, subtasks: ArenaSubtask[]) => {
-  const taskRef = doc(db, 'ta_tasks', taskId);
-  await updateDoc(taskRef, { subtasks });
->>>>>>> c1769da4cf481c51cda67e273e9cfb3d9f5d19f8
 };
 
 export const deleteTask = async (taskId: string) => {
   await deleteDoc(doc(db, 'ta_tasks', taskId));
 };
 
-<<<<<<< HEAD
 // --- HELP REQUESTS & XP SYSTEM ---
-=======
-// --- TIMER SERVICE ---
-export const saveSession = async (userId: string, duration: number, category: string) => {
-  await addDoc(collection(db, 'ta_sessions'), {
-    userId,
-    duration,
-    category,
-    completedAt: serverTimestamp(),
-  });
-};
-
-export const subscribeToRecentSessions = (
-  userId: string,
-  callback: (sessions: ArenaSession[]) => void
-) => {
-  const q = query(
-    collection(db, 'ta_sessions'),
-    where('userId', '==', userId),
-    orderBy('completedAt', 'desc'),
-    limit(20)
-  );
-  return onSnapshot(q, snapshot => {
-    const sessions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as ArenaSession);
-    callback(sessions);
-  });
-};
-
-// --- HELP REQUESTS SERVICE ---
->>>>>>> c1769da4cf481c51cda67e273e9cfb3d9f5d19f8
 export const subscribeToHelpRequests = (callback: (requests: HelpRequest[]) => void) => {
   const q = query(
     collection(db, 'ta_requests'),
@@ -310,16 +228,9 @@ export const subscribeToHelpRequests = (callback: (requests: HelpRequest[]) => v
     orderBy('createdAt', 'desc'),
     limit(50)
   );
-<<<<<<< HEAD
   return onSnapshot(q, snap =>
     callback(snap.docs.map(d => ({ id: d.id, ...d.data() }) as HelpRequest))
   );
-=======
-  return onSnapshot(q, snapshot => {
-    const requests = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as HelpRequest);
-    callback(requests);
-  });
->>>>>>> c1769da4cf481c51cda67e273e9cfb3d9f5d19f8
 };
 
 export const postHelpRequest = async (
@@ -328,7 +239,6 @@ export const postHelpRequest = async (
   title: string,
   description: string
 ) => {
-<<<<<<< HEAD
   // Simple check logic (client side limit check or more robust server side preferred)
   await addDoc(collection(db, 'ta_requests'), {
     userId,
@@ -337,14 +247,6 @@ export const postHelpRequest = async (
     description,
     status: 'open',
     replies: [],
-=======
-  await addDoc(collection(db, 'ta_requests'), {
-    userId,
-    username: username || 'Anonymous',
-    title,
-    description,
-    status: 'open',
->>>>>>> c1769da4cf481c51cda67e273e9cfb3d9f5d19f8
     createdAt: serverTimestamp(),
   });
 };
@@ -408,7 +310,6 @@ export const acceptSolution = async (
 };
 
 export const resolveHelpRequest = async (requestId: string) => {
-<<<<<<< HEAD
   await updateDoc(doc(db, 'ta_requests', requestId), { status: 'resolved' });
 };
 
@@ -429,8 +330,4 @@ export const getLeaderboard = async (): Promise<LeaderboardUser[]> => {
     console.error('Leaderboard fetch error:', error);
     return [];
   }
-=======
-  const reqRef = doc(db, 'ta_requests', requestId);
-  await updateDoc(reqRef, { status: 'resolved' });
->>>>>>> c1769da4cf481c51cda67e273e9cfb3d9f5d19f8
 };
