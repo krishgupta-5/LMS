@@ -5,7 +5,7 @@ import { useAuth } from '@/components/layout/AuthProvider';
 import Container from '@/components/ui/Container';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import Link from 'next/link';
-import { GraduationCap } from 'lucide-react';
+import { GraduationCap, Code2 } from 'lucide-react';
 
 // Reusable Menu Item Component
 function MenuItem({
@@ -198,6 +198,14 @@ export default function Navbar() {
               }
             >
               Babua Plus
+            </MenuItem>
+
+            <MenuItem
+              href="/editor"
+              onClick={() => setIsOpen(false)}
+              icon={<Code2 className="h-4 w-4" />}
+            >
+              Babua Code Editor
             </MenuItem>
 
             <div className="my-1 h-px bg-white/10" />

@@ -70,6 +70,8 @@ import {
   Rocket,
   LayoutDashboard,
   Sword,
+  Send,
+  Mail
 } from 'lucide-react';
 import {
   getAllUsers,
@@ -90,6 +92,8 @@ import {
   type HackathonConfig,
   type TimelineEvent,
 } from '@/services/hackathon.service';
+// ✅ IMPORTED NEW SERVICE FOR BOOKINGS
+import { getAllBookings, updateBookingStatus, type Booking, type BookingType } from '@/services/booking.service';
 
 // 🔒 SECURITY
 const ADMIN_EMAILS = ['krishgupta0072@gmail.com', 'sahilmishra03032005@gmail.com'];
@@ -145,8 +149,9 @@ export default function AdminDashboard() {
   } | null>(null);
 
   // --- TABS STATE ---
+  // ✅ Added 'plus' to activeTab type
   const [activeTab, setActiveTab] = useState<
-    'courses' | 'users' | 'hackathon' | 'community' | 'visibility'
+    'courses' | 'users' | 'hackathon' | 'community' | 'plus' | 'visibility'
   >('courses');
 
   // --- HACKATHON SUB-TABS STATE ---
@@ -258,6 +263,12 @@ export default function AdminDashboard() {
     bpl: true,
   });
 
+  // --- BABUA PLUS STATE (NEW) ---
+  const [activePlusTab, setActivePlusTab] = useState<BookingType>('mock-interview');
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [meetingLinkInput, setMeetingLinkInput] = useState<string>('');
+  const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
+
   // --- HELPERS ---
   const showToast = (message: string, type: 'success' | 'error') => {
     const id = Date.now();
@@ -296,6 +307,7 @@ export default function AdminDashboard() {
         lbSnap,
         communitySnap,
         visibilitySnap,
+        bookingsRes // ✅ Added Fetch
       ] = await Promise.all([
         getAllCourses(),
         getDocs(query(collection(db, 'announcements'), orderBy('timestamp', 'desc'))),
@@ -307,6 +319,7 @@ export default function AdminDashboard() {
         getDoc(doc(db, 'hackathon', 'results')),
         getDoc(doc(db, 'community', 'metadata')),
         getDoc(doc(db, 'pageVisibility', 'settings')),
+        getAllBookings(), // ✅ Fetch bookings
       ]);
 
       setCourses(coursesRes);
@@ -318,6 +331,9 @@ export default function AdminDashboard() {
       setHackathonConfig(hackConfig);
       setTimelineEvents(timeline);
       if (lbSnap.exists()) setLeaderboardTeams(lbSnap.data().teams || []);
+
+      // Set Bookings
+      setBookings(bookingsRes);
 
       // Community Data
       if (communitySnap.exists()) {
@@ -354,6 +370,32 @@ export default function AdminDashboard() {
       setUsersLoading(false);
     } catch (e) {
       console.error(e);
+    }
+  };
+
+  // --- NEW HANDLER: Send Meeting Link ---
+  const handleSendMeetingLink = async (booking: Booking) => {
+    if (!meetingLinkInput) return showToast('Enter link', 'error');
+
+    try {
+      // 1. Update DB Status
+      await updateBookingStatus(booking.id!, {
+        meetingLink: meetingLinkInput,
+        status: 'confirmed'
+      });
+
+      // 2. Open Email Client
+      const subject = encodeURIComponent(`Booking Confirmed: ${booking.serviceName}`);
+      const body = encodeURIComponent(`Hi ${booking.userName},\n\nYour session for ${booking.serviceName} is confirmed.\n\nMeeting Link: ${meetingLinkInput}\n\nTime: ${booking.bookingDate} at ${booking.bookingTime}\n\nSee you there!\n\nCTO Bhaiya Team`);
+
+      window.open(`mailto:${booking.userEmail}?subject=${subject}&body=${body}`);
+
+      showToast('Status updated & Email client opened', 'success');
+      setMeetingLinkInput('');
+      setSelectedBookingId(null);
+      fetchAllData();
+    } catch (e) {
+      showToast('Error updating', 'error');
     }
   };
 
@@ -920,13 +962,13 @@ export default function AdminDashboard() {
 
         {/* --- MAIN TABS --- */}
         <div className="flex gap-2 mb-8 bg-zinc-900/50 p-1.5 rounded-xl w-fit border border-zinc-800 overflow-x-auto">
-          {['courses', 'users', 'hackathon', 'community', 'visibility'].map(tab => (
+          {['courses', 'users', 'hackathon', 'community', 'plus', 'visibility'].map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab as any)}
               className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap ${activeTab === tab ? 'bg-red-600 text-white shadow-lg shadow-red-900/20' : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/5'}`}
             >
-              {tab}
+              {tab === 'plus' ? 'Babua Plus' : tab}
             </button>
           ))}
         </div>
@@ -1810,8 +1852,8 @@ export default function AdminDashboard() {
                         <button
                           onClick={handleToggleResultsLive}
                           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${resultsLive
-                              ? 'bg-green-600 text-white hover:bg-green-700'
-                              : 'bg-zinc-700 text-zinc-400 hover:bg-zinc-600'
+                            ? 'bg-green-600 text-white hover:bg-green-700'
+                            : 'bg-zinc-700 text-zinc-400 hover:bg-zinc-600'
                             }`}
                         >
                           <div
@@ -2335,8 +2377,8 @@ export default function AdminDashboard() {
                   <button
                     onClick={() => handlePageVisibilityToggle('dashboard')}
                     className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${pageVisibility.dashboard
-                        ? 'bg-green-600 hover:bg-green-700 text-white'
-                        : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
+                      ? 'bg-green-600 hover:bg-green-700 text-white'
+                      : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
                       }`}
                   >
                     {pageVisibility.dashboard ? '✓ Live' : 'Coming Soon'}
@@ -2359,8 +2401,8 @@ export default function AdminDashboard() {
                   <button
                     onClick={() => handlePageVisibilityToggle('community')}
                     className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${pageVisibility.community
-                        ? 'bg-green-600 hover:bg-green-700 text-white'
-                        : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
+                      ? 'bg-green-600 hover:bg-green-700 text-white'
+                      : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
                       }`}
                   >
                     {pageVisibility.community ? '✓ Live' : 'Coming Soon'}
@@ -2383,8 +2425,8 @@ export default function AdminDashboard() {
                   <button
                     onClick={() => handlePageVisibilityToggle('bpl')}
                     className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${pageVisibility.bpl
-                        ? 'bg-green-600 hover:bg-green-700 text-white'
-                        : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
+                      ? 'bg-green-600 hover:bg-green-700 text-white'
+                      : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
                       }`}
                   >
                     {pageVisibility.bpl ? '✓ Live' : 'Coming Soon'}
@@ -2438,6 +2480,146 @@ export default function AdminDashboard() {
                   </div>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* ======================= BABUA PLUS TAB (NEW) ======================= */}
+          {activeTab === 'plus' && (
+            <div className="lg:col-span-12">
+              {/* SUB TABS */}
+              <div className="flex gap-2 mb-8 border-b border-zinc-800 pb-4 overflow-x-auto">
+                {[
+                  { id: 'mock-interview', label: 'Interviews' },
+                  { id: 'resume-review', label: 'Resume Review' },
+                  { id: 'weekly-guidance', label: 'Weekly Guidance' },
+                  { id: 'live-job-apply', label: 'Job Apply' },
+                  { id: 'hackathon-entry', label: 'Hackathon' }
+                ].map(ft => (
+                  <button
+                    key={ft.id}
+                    onClick={() => setActivePlusTab(ft.id as any)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 whitespace-nowrap ${activePlusTab === ft.id ? 'bg-zinc-800 text-white border border-zinc-700' : 'text-zinc-500 hover:text-zinc-300'}`}
+                  >
+                    {ft.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* BOOKINGS TABLE */}
+              <Card className="border-zinc-800 bg-zinc-900 overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-zinc-950 text-zinc-400 uppercase text-xs font-bold tracking-wider">
+                      <tr>
+                        <th className="px-6 py-4">User</th>
+                        <th className="px-6 py-4">Booking Info</th>
+                        <th className="px-6 py-4">Links / Details</th>
+                        <th className="px-6 py-4">Status</th>
+                        <th className="px-6 py-4 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-800">
+                      {bookings
+                        .filter(b => b.type === activePlusTab)
+                        .map(booking => (
+                          <tr key={booking.id} className="hover:bg-zinc-800/50 transition-colors">
+                            <td className="px-6 py-4">
+                              <div>
+                                <div className="font-bold text-white">{booking.userName}</div>
+                                <div className="text-xs text-zinc-500">{booking.userEmail}</div>
+                              </div>
+                            </td>
+                            <td className="px-6 py-4">
+                              <div className="text-zinc-300 font-medium">
+                                {booking.bookingDate || 'N/A'} at {booking.bookingTime || 'N/A'}
+                              </div>
+                              <div className="text-xs text-zinc-500">
+                                Booked: {new Date(booking.createdAt?.seconds * 1000).toLocaleDateString()}
+                              </div>
+                            </td>
+                            <td className="px-6 py-4">
+                              <div className="flex flex-col gap-2">
+                                {booking.details.resumeLink && (
+                                  <a href={booking.details.resumeLink} target="_blank" className="flex items-center gap-2 text-xs text-blue-400 hover:underline">
+                                    <FileText className="w-3 h-3" /> Resume
+                                  </a>
+                                )}
+                                {booking.details.projectLink && (
+                                  <a href={booking.details.projectLink} target="_blank" className="flex items-center gap-2 text-xs text-green-400 hover:underline">
+                                    <Github className="w-3 h-3" /> Project
+                                  </a>
+                                )}
+                                {booking.details.linkedinProfile && (
+                                  <a href={booking.details.linkedinProfile} target="_blank" className="flex items-center gap-2 text-xs text-blue-500 hover:underline">
+                                    <LinkIcon className="w-3 h-3" /> LinkedIn
+                                  </a>
+                                )}
+                                {booking.details.notes && (
+                                  <div className="text-xs text-zinc-400 italic mt-1 bg-zinc-950 p-2 rounded border border-zinc-800 max-w-[200px]">
+                                    "{booking.details.notes}"
+                                  </div>
+                                )}
+                              </div>
+                            </td>
+                            <td className="px-6 py-4">
+                              <span className={`px-2 py-1 rounded text-[10px] uppercase font-bold tracking-wider ${booking.status === 'confirmed' ? 'bg-green-500/10 text-green-500 border border-green-500/20' :
+                                  'bg-yellow-500/10 text-yellow-500 border border-yellow-500/20'
+                                }`}>
+                                {booking.status}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 text-right">
+                              {selectedBookingId === booking.id ? (
+                                <div className="flex items-center gap-2 justify-end animate-in fade-in slide-in-from-right-4">
+                                  <input
+                                    type="text"
+                                    placeholder="Paste meeting link..."
+                                    className="bg-black border border-zinc-700 rounded px-2 py-1 text-xs text-white w-40 outline-none focus:border-green-500"
+                                    value={meetingLinkInput}
+                                    onChange={(e) => setMeetingLinkInput(e.target.value)}
+                                  />
+                                  <button
+                                    onClick={() => handleSendMeetingLink(booking)}
+                                    className="p-1.5 bg-green-600 rounded text-white hover:bg-green-500"
+                                    title="Send Mail"
+                                  >
+                                    <Send className="w-3 h-3" />
+                                  </button>
+                                  <button
+                                    onClick={() => setSelectedBookingId(null)}
+                                    className="p-1.5 bg-zinc-800 rounded text-zinc-400 hover:text-white"
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              ) : (
+                                booking.status === 'pending' ? (
+                                  <button
+                                    onClick={() => setSelectedBookingId(booking.id!)}
+                                    className="text-xs bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded font-bold transition-colors"
+                                  >
+                                    Confirm & Send Link
+                                  </button>
+                                ) : (
+                                  <div className="text-xs text-zinc-500 flex items-center justify-end gap-1">
+                                    <CheckCircle2 className="w-3 h-3 text-green-500" /> Confirmed
+                                  </div>
+                                )
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      {bookings.filter(b => b.type === activePlusTab).length === 0 && (
+                        <tr>
+                          <td colSpan={5} className="px-6 py-8 text-center text-zinc-500 italic">
+                            No bookings found for this category.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
             </div>
           )}
         </div>
