@@ -47,7 +47,6 @@ import {
   Link as LinkIcon,
   Bold,
   Crown,
-  Medal,
 } from 'lucide-react';
 
 // --- CONSTANTS ---
@@ -176,7 +175,6 @@ export default function TimeArenaPage() {
             showToast={showToast}
           />
         );
-      // ✅ PASSED acceptSolution as onAccept
       case VIEWS.SOCKET:
         return (
           <SocketOverflowView
@@ -249,6 +247,8 @@ export default function TimeArenaPage() {
         <main className="flex-1 overflow-y-auto bg-black relative custom-scrollbar">
           {renderContent()}
         </main>
+
+        {/* RIGHT SIDEBAR */}
         <aside className="w-80 bg-[#050505] border-l border-zinc-900 flex flex-col shrink-0 hidden lg:flex">
           <div className="h-14 border-b border-zinc-900 flex items-center justify-between px-5">
             <span className="text-sm font-bold text-white flex items-center gap-2">
@@ -327,7 +327,7 @@ export default function TimeArenaPage() {
 }
 
 // ----------------------------------------------------------------------
-// 3. SOCKET OVERFLOW VIEW (WITH ACCEPT BUTTON FIXED)
+// 3. SOCKET OVERFLOW VIEW
 // ----------------------------------------------------------------------
 function SocketOverflowView({
   user,
@@ -463,14 +463,13 @@ function SocketOverflowView({
         ))}
       </div>
 
-      {/* --- DETAILED QUESTION POPUP --- */}
       {selectedRequest && (
         <QuestionDetailModal
           request={selectedRequest}
           user={user}
           onClose={() => setSelectedRequest(null)}
           onReply={onReply}
-          onAccept={onAccept} // ✅ Passed prop correctly
+          onAccept={onAccept}
           onResolve={onResolve}
           showToast={showToast}
         />
@@ -479,7 +478,7 @@ function SocketOverflowView({
   );
 }
 
-// --- QUESTION DETAIL POPUP (Updated) ---
+// --- QUESTION DETAIL POPUP (Fixed with 4 Arguments) ---
 function QuestionDetailModal({
   request,
   user,
@@ -504,7 +503,11 @@ function QuestionDetailModal({
 
   const handleSendReply = async () => {
     if (!replyText.trim()) return;
-    await onReply(request.id, user.displayName || 'User', replyText);
+
+    // ✅ CRITICAL FIX: Passed `user.uid` as the second argument.
+    // Argument order: requestId, userId, username, text
+    await onReply(request.id, user.uid, user.displayName || 'User', replyText);
+
     showToast('Reply sent!');
     onClose();
   };
@@ -571,7 +574,7 @@ function QuestionDetailModal({
                     </div>
                     <MarkdownText text={reply.text} />
 
-                    {/* ✅ ACCEPT BUTTON: Visible for owner when not resolved. */}
+                    {/* ✅ ACCEPT BUTTON */}
                     {user.uid === request.userId && request.status !== 'resolved' && (
                       <div className="mt-3 pt-3 border-t border-zinc-800/50">
                         <button
@@ -763,8 +766,7 @@ function LeaderboardView() {
   );
 }
 
-// [Other components: TaskBoardView, CreateTaskModal, ViewTaskModal, TimerView, SidebarItem unchanged]
-// ... (Include other components)
+// [Other components unchanged]
 function TaskBoardView({
   user,
   tasks,
