@@ -406,6 +406,40 @@ export default function AdminDashboard() {
     }
   };
 
+  // --- NEW HANDLER: Send Custom Email for Resume/Project Review ---
+  const handleSendCustomEmail = (booking: Booking) => {
+    const subject = encodeURIComponent(`Review Feedback: ${booking.serviceName}`);
+    const body = encodeURIComponent(
+      `Hi ${booking.userName},\n\nThank you for booking a ${booking.serviceName} with us.\n\nWe have reviewed your submission:\n\n${booking.details.resumeLink ? `Resume: ${booking.details.resumeLink}` : ''}\n${booking.details.projectLink ? `\nProject: ${booking.details.projectLink}` : ''}\n${booking.details.linkedinProfile ? `\nLinkedIn: ${booking.details.linkedinProfile}` : ''}\n${booking.details.notes ? `\nNotes: ${booking.details.notes}` : ''}\n\n[Add your feedback here]\n\nBest regards,\nCTO Bhaiya Team`
+    );
+
+    window.open(`mailto:${booking.userEmail}?subject=${subject}&body=${body}`);
+    showToast('Email client opened', 'success');
+  };
+
+  // --- NEW HANDLER: Approve Weekly Guidance Subscription ---
+  const handleApproveSubscription = async (booking: Booking) => {
+    try {
+      // Update booking status to confirmed
+      await updateBookingStatus(booking.id!, {
+        status: 'confirmed',
+      });
+
+      // Send confirmation email
+      const subject = encodeURIComponent(`Subscription Approved: ${booking.serviceName}`);
+      const body = encodeURIComponent(
+        `Hi ${booking.userName},\n\nGreat news! Your subscription for ${booking.serviceName} has been approved.\n\nYou now have access to weekly guidance sessions and support.\n\nWe'll be in touch soon with scheduling details.\n\nBest regards,\nCTO Bhaiya Team`
+      );
+
+      window.open(`mailto:${booking.userEmail}?subject=${subject}&body=${body}`);
+
+      showToast('Subscription approved & Email sent', 'success');
+      fetchAllData();
+    } catch (e) {
+      showToast('Error approving subscription', 'error');
+    }
+  };
+
   // --- HACKATHON HANDLERS ---
   const handleHackathonConfigUpdate = async (updates: Partial<HackathonConfig>) => {
     try {
@@ -2520,10 +2554,9 @@ export default function AdminDashboard() {
               <div className="flex gap-2 mb-8 border-b border-zinc-800 pb-4 overflow-x-auto">
                 {[
                   { id: 'mock-interview', label: 'Interviews' },
-                  { id: 'resume-review', label: 'Resume Review' },
+                  { id: 'resume-review', label: 'Resume & Project Review' },
                   { id: 'weekly-guidance', label: 'Weekly Guidance' },
                   { id: 'live-job-apply', label: 'Job Apply' },
-                  { id: 'hackathon-entry', label: 'Hackathon' },
                 ].map(ft => (
                   <button
                     key={ft.id}
@@ -2570,37 +2603,96 @@ export default function AdminDashboard() {
                             </td>
                             <td className="px-6 py-4">
                               <div className="flex flex-col gap-2">
-                                {booking.details.resumeLink && (
-                                  <a
-                                    href={booking.details.resumeLink}
-                                    target="_blank"
-                                    className="flex items-center gap-2 text-xs text-blue-400 hover:underline"
-                                  >
-                                    <FileText className="w-3 h-3" /> Resume
-                                  </a>
-                                )}
-                                {booking.details.projectLink && (
-                                  <a
-                                    href={booking.details.projectLink}
-                                    target="_blank"
-                                    className="flex items-center gap-2 text-xs text-green-400 hover:underline"
-                                  >
-                                    <Github className="w-3 h-3" /> Project
-                                  </a>
-                                )}
-                                {booking.details.linkedinProfile && (
-                                  <a
-                                    href={booking.details.linkedinProfile}
-                                    target="_blank"
-                                    className="flex items-center gap-2 text-xs text-blue-500 hover:underline"
-                                  >
-                                    <LinkIcon className="w-3 h-3" /> LinkedIn
-                                  </a>
-                                )}
-                                {booking.details.notes && (
-                                  <div className="text-xs text-zinc-400 italic mt-1 bg-zinc-950 p-2 rounded border border-zinc-800 max-w-[200px]">
-                                    "{booking.details.notes}"
+                                {activePlusTab === 'resume-review' ? (
+                                  // Resume & Project Review - Show all details prominently
+                                  <div className="space-y-2">
+                                    {booking.details.resumeLink && (
+                                      <div className="bg-zinc-950 p-2 rounded border border-zinc-800">
+                                        <div className="flex items-center gap-2 text-xs text-blue-400 mb-1">
+                                          <FileText className="w-3 h-3" /> Resume
+                                        </div>
+                                        <a
+                                          href={booking.details.resumeLink}
+                                          target="_blank"
+                                          className="text-xs text-zinc-300 hover:text-white break-all"
+                                        >
+                                          {booking.details.resumeLink}
+                                        </a>
+                                      </div>
+                                    )}
+                                    {booking.details.projectLink && (
+                                      <div className="bg-zinc-950 p-2 rounded border border-zinc-800">
+                                        <div className="flex items-center gap-2 text-xs text-green-400 mb-1">
+                                          <Github className="w-3 h-3" /> Project
+                                        </div>
+                                        <a
+                                          href={booking.details.projectLink}
+                                          target="_blank"
+                                          className="text-xs text-zinc-300 hover:text-white break-all"
+                                        >
+                                          {booking.details.projectLink}
+                                        </a>
+                                      </div>
+                                    )}
+                                    {booking.details.linkedinProfile && (
+                                      <div className="bg-zinc-950 p-2 rounded border border-zinc-800">
+                                        <div className="flex items-center gap-2 text-xs text-blue-500 mb-1">
+                                          <LinkIcon className="w-3 h-3" /> LinkedIn
+                                        </div>
+                                        <a
+                                          href={booking.details.linkedinProfile}
+                                          target="_blank"
+                                          className="text-xs text-zinc-300 hover:text-white break-all"
+                                        >
+                                          {booking.details.linkedinProfile}
+                                        </a>
+                                      </div>
+                                    )}
+                                    {booking.details.notes && (
+                                      <div className="bg-zinc-950 p-2 rounded border border-zinc-800">
+                                        <div className="text-xs text-zinc-400 mb-1">Notes:</div>
+                                        <div className="text-xs text-zinc-300 italic">
+                                          "{booking.details.notes}"
+                                        </div>
+                                      </div>
+                                    )}
                                   </div>
+                                ) : (
+                                  // Mock Interview - Show compact links
+                                  <>
+                                    {booking.details.resumeLink && (
+                                      <a
+                                        href={booking.details.resumeLink}
+                                        target="_blank"
+                                        className="flex items-center gap-2 text-xs text-blue-400 hover:underline"
+                                      >
+                                        <FileText className="w-3 h-3" /> Resume
+                                      </a>
+                                    )}
+                                    {booking.details.projectLink && (
+                                      <a
+                                        href={booking.details.projectLink}
+                                        target="_blank"
+                                        className="flex items-center gap-2 text-xs text-green-400 hover:underline"
+                                      >
+                                        <Github className="w-3 h-3" /> Project
+                                      </a>
+                                    )}
+                                    {booking.details.linkedinProfile && (
+                                      <a
+                                        href={booking.details.linkedinProfile}
+                                        target="_blank"
+                                        className="flex items-center gap-2 text-xs text-blue-500 hover:underline"
+                                      >
+                                        <LinkIcon className="w-3 h-3" /> LinkedIn
+                                      </a>
+                                    )}
+                                    {booking.details.notes && (
+                                      <div className="text-xs text-zinc-400 italic mt-1 bg-zinc-950 p-2 rounded border border-zinc-800 max-w-[200px]">
+                                        "{booking.details.notes}"
+                                      </div>
+                                    )}
+                                  </>
                                 )}
                               </div>
                             </td>
@@ -2616,7 +2708,68 @@ export default function AdminDashboard() {
                               </span>
                             </td>
                             <td className="px-6 py-4 text-right">
-                              {selectedBookingId === booking.id ? (
+                              {activePlusTab === 'resume-review' ? (
+                                // Resume & Project Review - Show custom email button
+                                <button
+                                  onClick={() => handleSendCustomEmail(booking)}
+                                  className="flex items-center gap-2 text-xs bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded font-bold transition-colors"
+                                >
+                                  <Mail className="w-3 h-3" /> Send Email
+                                </button>
+                              ) : activePlusTab === 'weekly-guidance' ? (
+                                // Weekly Guidance - Show subscription approval button
+                                booking.status === 'pending' ? (
+                                  <button
+                                    onClick={() => handleApproveSubscription(booking)}
+                                    className="flex items-center gap-2 text-xs bg-green-600 hover:bg-green-500 text-white px-3 py-1.5 rounded font-bold transition-colors"
+                                  >
+                                    <CheckCircle2 className="w-3 h-3" /> Approve Subscription
+                                  </button>
+                                ) : (
+                                  <div className="text-xs text-zinc-500 flex items-center justify-end gap-1">
+                                    <CheckCircle2 className="w-3 h-3 text-green-500" /> Subscription
+                                    Active
+                                  </div>
+                                )
+                              ) : activePlusTab === 'live-job-apply' ? (
+                                // Job Apply - Show meeting link input (same as mock interview)
+                                selectedBookingId === booking.id ? (
+                                  <div className="flex items-center gap-2 justify-end animate-in fade-in slide-in-from-right-4">
+                                    <input
+                                      type="text"
+                                      placeholder="Paste meeting link..."
+                                      className="bg-black border border-zinc-700 rounded px-2 py-1 text-xs text-white w-40 outline-none focus:border-green-500"
+                                      value={meetingLinkInput}
+                                      onChange={e => setMeetingLinkInput(e.target.value)}
+                                    />
+                                    <button
+                                      onClick={() => handleSendMeetingLink(booking)}
+                                      className="p-1.5 bg-green-600 rounded text-white hover:bg-green-500"
+                                      title="Send Mail"
+                                    >
+                                      <Send className="w-3 h-3" />
+                                    </button>
+                                    <button
+                                      onClick={() => setSelectedBookingId(null)}
+                                      className="p-1.5 bg-zinc-800 rounded text-zinc-400 hover:text-white"
+                                    >
+                                      <X className="w-3 h-3" />
+                                    </button>
+                                  </div>
+                                ) : booking.status === 'pending' ? (
+                                  <button
+                                    onClick={() => setSelectedBookingId(booking.id!)}
+                                    className="text-xs bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded font-bold transition-colors"
+                                  >
+                                    Confirm & Send Link
+                                  </button>
+                                ) : (
+                                  <div className="text-xs text-zinc-500 flex items-center justify-end gap-1">
+                                    <CheckCircle2 className="w-3 h-3 text-green-500" /> Confirmed
+                                  </div>
+                                )
+                              ) : selectedBookingId === booking.id ? (
+                                // Mock Interview - Show meeting link input
                                 <div className="flex items-center gap-2 justify-end animate-in fade-in slide-in-from-right-4">
                                   <input
                                     type="text"

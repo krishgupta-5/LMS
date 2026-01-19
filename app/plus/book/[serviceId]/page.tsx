@@ -166,6 +166,7 @@ export default function BookingPage() {
     projectLink: '',
     linkedinProfile: '',
     notes: '',
+    demoUrl: '',
   });
 
   useEffect(() => {
@@ -188,6 +189,31 @@ export default function BookingPage() {
     if (!user) return;
     if (['mock-interview', 'resume-review'].includes(serviceId) && !details.resumeLink) {
       await showAlert({ message: 'Please provide a Resume Link.', type: 'error' });
+      return;
+    }
+    if (serviceId === 'resume-review' && !details.projectLink) {
+      await showAlert({
+        message: 'Please provide a Project/GitHub Repository Link.',
+        type: 'error',
+      });
+      return;
+    }
+    if (serviceId === 'resume-review' && !details.demoUrl) {
+      await showAlert({ message: 'Please provide a Live Demo URL.', type: 'error' });
+      return;
+    }
+    if (
+      ['resume-review', 'mock-interview', 'weekly-guidance'].includes(serviceId) &&
+      !details.linkedinProfile
+    ) {
+      await showAlert({ message: 'Please provide your LinkedIn Profile URL.', type: 'error' });
+      return;
+    }
+    if (serviceId === 'resume-review' && !details.notes) {
+      await showAlert({
+        message: 'Please provide Additional Notes about your project.',
+        type: 'error',
+      });
       return;
     }
     if (
@@ -246,7 +272,7 @@ export default function BookingPage() {
             successfully confirmed.
           </p>
           <Button
-            onClick={() => router.push('/dashboard')}
+            onClick={() => router.push('/protected/dashboard')}
             className="bg-white text-black hover:bg-zinc-200 font-bold uppercase tracking-widest px-8 py-4"
           >
             Go to My Dashboard
@@ -412,7 +438,7 @@ export default function BookingPage() {
                   {['resume-review', 'mock-interview', 'weekly-guidance'].includes(serviceId) && (
                     <div className="space-y-2">
                       <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
-                        Resume or CV Link
+                        Resume or CV Link *
                       </label>
                       <input
                         required
@@ -424,19 +450,64 @@ export default function BookingPage() {
                       />
                     </div>
                   )}
-                  {/* ... Other inputs same pattern ... */}
+                  {['resume-review'].includes(serviceId) && (
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+                        Project/GitHub Repository Link *
+                      </label>
+                      <input
+                        required
+                        type="url"
+                        placeholder="https://github.com/username/repository"
+                        value={details.projectLink}
+                        onChange={e => setDetails({ ...details, projectLink: e.target.value })}
+                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-4 text-white text-sm focus:outline-none focus:border-zinc-600 transition-all font-medium"
+                      />
+                    </div>
+                  )}
+                  {['resume-review'].includes(serviceId) && (
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+                        Live Demo URL *
+                      </label>
+                      <input
+                        required
+                        type="url"
+                        placeholder="https://your-project-demo.com"
+                        value={details.demoUrl || ''}
+                        onChange={e => setDetails({ ...details, demoUrl: e.target.value })}
+                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-4 text-white text-sm focus:outline-none focus:border-zinc-600 transition-all font-medium"
+                      />
+                    </div>
+                  )}
                   <div className="space-y-2">
                     <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
-                      LinkedIn Profile (Optional)
+                      LinkedIn Profile *
                     </label>
                     <input
+                      required
                       type="url"
-                      placeholder="https://linkedin.com/..."
+                      placeholder="https://linkedin.com/in/yourprofile"
                       value={details.linkedinProfile}
                       onChange={e => setDetails({ ...details, linkedinProfile: e.target.value })}
                       className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-4 text-white text-sm focus:outline-none focus:border-zinc-600 transition-all font-medium"
                     />
                   </div>
+                  {['resume-review'].includes(serviceId) && (
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+                        Additional Notes *
+                      </label>
+                      <textarea
+                        required
+                        placeholder="Please describe your project, technologies used, and any specific areas you'd like us to focus on during the review..."
+                        value={details.notes}
+                        onChange={e => setDetails({ ...details, notes: e.target.value })}
+                        rows={4}
+                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-4 text-white text-sm focus:outline-none focus:border-zinc-600 transition-all font-medium resize-none"
+                      />
+                    </div>
+                  )}
                 </section>
 
                 {/* Payment */}

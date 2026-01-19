@@ -11,12 +11,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
-export type BookingType =
-  | 'mock-interview'
-  | 'resume-review'
-  | 'weekly-guidance'
-  | 'live-job-apply'
-  | 'hackathon';
+export type BookingType = 'mock-interview' | 'resume-review' | 'weekly-guidance' | 'live-job-apply';
 
 export interface Booking {
   id?: string;
