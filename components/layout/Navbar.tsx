@@ -133,7 +133,7 @@ export default function Navbar() {
              Removed inline styles that might conflict
           */
           className={`
-            absolute top-16 z-40 origin-top rounded-2xl border border-white/10 bg-black/60 p-3 shadow-2xl shadow-black/80 backdrop-blur-2xl transition-all duration-200 ease-in-out
+            absolute top-16 z-40 origin-top rounded-2xl border border-white/20 bg-black p-3 shadow-2xl shadow-black/80 backdrop-blur-[300px] transition-all duration-200 ease-in-out
             
             /* MOBILE STYLES */
             left-1/2 w-[90vw] max-w-sm -translate-x-1/2
