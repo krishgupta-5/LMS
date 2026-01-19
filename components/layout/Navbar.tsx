@@ -259,6 +259,23 @@ export default function Navbar() {
                 >
                   Dashboard
                 </MenuItem>
+
+                <MenuItem
+                  href="/protected/time-arena"
+                  onClick={() => setIsOpen(false)}
+                  icon={
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                  }
+                >
+                  Time Arena
+                </MenuItem>
                 <button
                   onClick={handleLogout}
                   className="flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium text-red-400 transition-all hover:bg-white/5 hover:text-red-300"

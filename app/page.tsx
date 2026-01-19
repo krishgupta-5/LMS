@@ -4,6 +4,8 @@ import AppShell from '@/components/ui/AppShell';
 import Footer from '@/components/layout/Footer';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useAuth } from '@/components/layout/AuthProvider';
+import { useAlert } from '@/components/ui/Alert';
 import {
   Code,
   Zap,
@@ -23,6 +25,36 @@ import {
 } from 'lucide-react';
 
 export default function LandingPage() {
+  const { user } = useAuth();
+  const { showAlert } = useAlert();
+
+  const handleTimeArenaClick = async () => {
+    if (!user) {
+      await showAlert({
+        title: 'Login Required',
+        message:
+          'You need to be logged in to access the Time Arena. Join focused study sessions and compete with others!',
+        type: 'warning',
+        large: true,
+        actions: [
+          {
+            text: 'Go to Login',
+            variant: 'primary',
+            onClick: () => {
+              window.location.href = '/auth/login';
+            },
+          },
+          {
+            text: 'Maybe Later',
+            variant: 'secondary',
+            onClick: () => {},
+          },
+        ],
+      });
+    } else {
+      window.location.href = '/protected/time-arena';
+    }
+  };
   // Updated Courses Data with Real Images
   const courses = [
     {
@@ -168,7 +200,7 @@ export default function LandingPage() {
           </p>
 
           {/* CTA Buttons */}
-          <div className="flex flex-col items-center justify-center gap-4 mb-20 pr-4">
+          <div className="flex flex-col items-center justify-center gap-4 mb-20 pr-4 pb-20">
             <div className="flex flex-wrap justify-center gap-4 w-full md:w-auto">
               <Link href="/courses" className="w-full sm:w-auto">
                 <button className="w-full sm:w-auto px-6 py-3 text-sm font-black uppercase italic tracking-wider bg-red-600 text-white hover:bg-red-500 shadow-[0_0_30px_rgba(220,38,38,0.5)] border border-red-500 rounded transform skew-x-[-10deg] transition-all hover:scale-105 hover:-translate-y-1 flex items-center justify-center gap-2 min-w-[200px]">
@@ -299,7 +331,10 @@ export default function LandingPage() {
             </div>
 
             {/* Tool 2 */}
-            <div className="group relative p-6 md:p-8 bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-orange-500/50 transition-all duration-300">
+            <div
+              onClick={handleTimeArenaClick}
+              className="group relative p-6 md:p-8 bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-orange-500/50 transition-all duration-300 cursor-pointer"
+            >
               <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
                 <Timer className="w-24 h-24 text-orange-500 rotate-12" />
               </div>
