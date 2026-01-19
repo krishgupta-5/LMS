@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import AppShell from '@/components/ui/AppShell';
 import Container from '@/components/ui/Container';
 import Footer from '@/components/layout/Footer';
+import MarkdownRenderer from '@/components/ui/MarkdownRenderer';
 import { db } from '@/lib/firebase';
 import { collection, query, orderBy, limit, getDocs, doc, getDoc } from 'firebase/firestore';
 import {
@@ -383,8 +384,8 @@ export default function CommunityPage() {
                       <h3 className="text-2xl sm:text-3xl font-bold text-white mb-6">
                         {ann.title}
                       </h3>
-                      <div className="text-zinc-400 text-sm leading-loose font-medium whitespace-pre-line">
-                        {ann.message}
+                      <div className="text-zinc-400 text-sm leading-loose font-medium">
+                        <MarkdownRenderer content={ann.message || ''} />
                       </div>
 
                       {/* ✅ RENDER LINK IF EXISTS */}
@@ -437,9 +438,9 @@ export default function CommunityPage() {
                           Winner
                         </span>
                       </div>
-                      <p className="text-sm text-zinc-400 mb-6 leading-relaxed">
-                        {communityConfig.spotlight.description}
-                      </p>
+                      <div className="text-sm text-zinc-400 mb-6 leading-relaxed">
+                        <MarkdownRenderer content={communityConfig.spotlight.description || ''} />
+                      </div>
                       <div className="flex gap-4">
                         {communityConfig.spotlight.demoLink && (
                           <a

@@ -43,7 +43,7 @@ export default function Footer() {
     },
     {
       name: 'LinkedIn',
-      href: 'https://linkedin.com/in/anuj-kumar-9a188968',
+      href: 'https://www.linkedin.com/in/anuj-kumar-a-k-a-cto-bhaiya-on-youtube-9a188968/',
       icon: <Linkedin className="h-5 w-5" />,
     },
     {

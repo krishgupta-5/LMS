@@ -5,6 +5,7 @@ import YouTube, { YouTubeEvent } from 'react-youtube';
 import { X, ThumbsUp, MessageCircle, ArrowRight, CheckCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import MarkdownRenderer from '@/components/ui/MarkdownRenderer';
 
 // ✅ FIXED: Import from the NEW service so Dashboard works
 import {
@@ -366,7 +367,9 @@ export default function LessonPlayerWrapper({
               </button>
             </div>
           </div>
-          <p className="text-sm text-gray-400 leading-relaxed max-w-4xl">{lesson.description}</p>
+          <p className="text-sm text-gray-400 leading-relaxed max-w-4xl">
+            <MarkdownRenderer content={lesson.description || ''} />
+          </p>
         </div>
 
         {/* Resources (Same as before) */}

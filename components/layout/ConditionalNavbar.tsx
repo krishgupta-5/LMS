@@ -6,7 +6,7 @@ import Navbar from './Navbar';
 export default function ConditionalNavbar() {
   const pathname = usePathname();
 
-  // Hide navbar on auth pages
+  // Hide navbar on auth pages only
   const isAuthPage = pathname?.startsWith('/auth/');
 
   if (isAuthPage) {

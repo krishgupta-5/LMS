@@ -71,10 +71,9 @@ import {
   Power,
   Sparkles,
   Rocket,
-  LayoutDashboard,
   Sword,
   Send,
-  Mail
+  Mail,
 } from 'lucide-react';
 import {
   getAllUsers,
@@ -96,7 +95,12 @@ import {
   type TimelineEvent,
 } from '@/services/hackathon.service';
 // ✅ IMPORTED NEW SERVICE FOR BOOKINGS
-import { getAllBookings, updateBookingStatus, type Booking, type BookingType } from '@/services/booking.service';
+import {
+  getAllBookings,
+  updateBookingStatus,
+  type Booking,
+  type BookingType,
+} from '@/services/booking.service';
 
 // 🔒 SECURITY
 const ADMIN_EMAILS = ['krishgupta0072@gmail.com', 'sahilmishra03032005@gmail.com'];
@@ -261,7 +265,6 @@ export default function AdminDashboard() {
 
   // --- PAGE VISIBILITY STATE ---
   const [pageVisibility, setPageVisibility] = useState({
-    dashboard: true,
     community: true,
     bpl: true,
   });
@@ -310,7 +313,7 @@ export default function AdminDashboard() {
         lbSnap,
         communitySnap,
         visibilitySnap,
-        bookingsRes // ✅ Added Fetch
+        bookingsRes, // ✅ Added Fetch
       ] = await Promise.all([
         getAllCourses(),
         getDocs(query(collection(db, 'announcements'), orderBy('timestamp', 'desc'))),
@@ -361,7 +364,6 @@ export default function AdminDashboard() {
         setPageVisibility(visibilitySnap.data() as typeof pageVisibility);
       } else {
         const defaultVisibility = {
-          dashboard: true,
           community: true,
           bpl: true,
         };
@@ -384,12 +386,14 @@ export default function AdminDashboard() {
       // 1. Update DB Status
       await updateBookingStatus(booking.id!, {
         meetingLink: meetingLinkInput,
-        status: 'confirmed'
+        status: 'confirmed',
       });
 
       // 2. Open Email Client
       const subject = encodeURIComponent(`Booking Confirmed: ${booking.serviceName}`);
-      const body = encodeURIComponent(`Hi ${booking.userName},\n\nYour session for ${booking.serviceName} is confirmed.\n\nMeeting Link: ${meetingLinkInput}\n\nTime: ${booking.bookingDate} at ${booking.bookingTime}\n\nSee you there!\n\nCTO Bhaiya Team`);
+      const body = encodeURIComponent(
+        `Hi ${booking.userName},\n\nYour session for ${booking.serviceName} is confirmed.\n\nMeeting Link: ${meetingLinkInput}\n\nTime: ${booking.bookingDate} at ${booking.bookingTime}\n\nSee you there!\n\nCTO Bhaiya Team`
+      );
 
       window.open(`mailto:${booking.userEmail}?subject=${subject}&body=${body}`);
 
@@ -2409,32 +2413,6 @@ export default function AdminDashboard() {
               </div>
 
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {/* Dashboard Toggle */}
-                <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-blue-500/10 rounded-lg">
-                        <LayoutDashboard className="w-5 h-5 text-blue-500" />
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-white">Dashboard</h3>
-                        <p className="text-xs text-zinc-500">Main dashboard page</p>
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => handlePageVisibilityToggle('dashboard')}
-
-                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${
-                      pageVisibility.dashboard
-                        ? 'bg-green-600 hover:bg-green-700 text-white'
-                        : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
-                    }`}
-                  >
-                    {pageVisibility.dashboard ? '✓ Live' : 'Coming Soon'}
-                  </button>
-                </div>
-
                 {/* Community Toggle */}
                 <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl p-6">
                   <div className="flex items-center justify-between mb-4">
@@ -2450,7 +2428,6 @@ export default function AdminDashboard() {
                   </div>
                   <button
                     onClick={() => handlePageVisibilityToggle('community')}
-
                     className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${
                       pageVisibility.community
                         ? 'bg-green-600 hover:bg-green-700 text-white'
@@ -2546,7 +2523,7 @@ export default function AdminDashboard() {
                   { id: 'resume-review', label: 'Resume Review' },
                   { id: 'weekly-guidance', label: 'Weekly Guidance' },
                   { id: 'live-job-apply', label: 'Job Apply' },
-                  { id: 'hackathon-entry', label: 'Hackathon' }
+                  { id: 'hackathon-entry', label: 'Hackathon' },
                 ].map(ft => (
                   <button
                     key={ft.id}
@@ -2587,23 +2564,36 @@ export default function AdminDashboard() {
                                 {booking.bookingDate || 'N/A'} at {booking.bookingTime || 'N/A'}
                               </div>
                               <div className="text-xs text-zinc-500">
-                                Booked: {new Date(booking.createdAt?.seconds * 1000).toLocaleDateString()}
+                                Booked:{' '}
+                                {new Date(booking.createdAt?.seconds * 1000).toLocaleDateString()}
                               </div>
                             </td>
                             <td className="px-6 py-4">
                               <div className="flex flex-col gap-2">
                                 {booking.details.resumeLink && (
-                                  <a href={booking.details.resumeLink} target="_blank" className="flex items-center gap-2 text-xs text-blue-400 hover:underline">
+                                  <a
+                                    href={booking.details.resumeLink}
+                                    target="_blank"
+                                    className="flex items-center gap-2 text-xs text-blue-400 hover:underline"
+                                  >
                                     <FileText className="w-3 h-3" /> Resume
                                   </a>
                                 )}
                                 {booking.details.projectLink && (
-                                  <a href={booking.details.projectLink} target="_blank" className="flex items-center gap-2 text-xs text-green-400 hover:underline">
+                                  <a
+                                    href={booking.details.projectLink}
+                                    target="_blank"
+                                    className="flex items-center gap-2 text-xs text-green-400 hover:underline"
+                                  >
                                     <Github className="w-3 h-3" /> Project
                                   </a>
                                 )}
                                 {booking.details.linkedinProfile && (
-                                  <a href={booking.details.linkedinProfile} target="_blank" className="flex items-center gap-2 text-xs text-blue-500 hover:underline">
+                                  <a
+                                    href={booking.details.linkedinProfile}
+                                    target="_blank"
+                                    className="flex items-center gap-2 text-xs text-blue-500 hover:underline"
+                                  >
                                     <LinkIcon className="w-3 h-3" /> LinkedIn
                                   </a>
                                 )}
@@ -2615,9 +2605,13 @@ export default function AdminDashboard() {
                               </div>
                             </td>
                             <td className="px-6 py-4">
-                              <span className={`px-2 py-1 rounded text-[10px] uppercase font-bold tracking-wider ${booking.status === 'confirmed' ? 'bg-green-500/10 text-green-500 border border-green-500/20' :
-                                  'bg-yellow-500/10 text-yellow-500 border border-yellow-500/20'
-                                }`}>
+                              <span
+                                className={`px-2 py-1 rounded text-[10px] uppercase font-bold tracking-wider ${
+                                  booking.status === 'confirmed'
+                                    ? 'bg-green-500/10 text-green-500 border border-green-500/20'
+                                    : 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/20'
+                                }`}
+                              >
                                 {booking.status}
                               </span>
                             </td>
@@ -2629,7 +2623,7 @@ export default function AdminDashboard() {
                                     placeholder="Paste meeting link..."
                                     className="bg-black border border-zinc-700 rounded px-2 py-1 text-xs text-white w-40 outline-none focus:border-green-500"
                                     value={meetingLinkInput}
-                                    onChange={(e) => setMeetingLinkInput(e.target.value)}
+                                    onChange={e => setMeetingLinkInput(e.target.value)}
                                   />
                                   <button
                                     onClick={() => handleSendMeetingLink(booking)}
@@ -2645,19 +2639,17 @@ export default function AdminDashboard() {
                                     <X className="w-3 h-3" />
                                   </button>
                                 </div>
+                              ) : booking.status === 'pending' ? (
+                                <button
+                                  onClick={() => setSelectedBookingId(booking.id!)}
+                                  className="text-xs bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded font-bold transition-colors"
+                                >
+                                  Confirm & Send Link
+                                </button>
                               ) : (
-                                booking.status === 'pending' ? (
-                                  <button
-                                    onClick={() => setSelectedBookingId(booking.id!)}
-                                    className="text-xs bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded font-bold transition-colors"
-                                  >
-                                    Confirm & Send Link
-                                  </button>
-                                ) : (
-                                  <div className="text-xs text-zinc-500 flex items-center justify-end gap-1">
-                                    <CheckCircle2 className="w-3 h-3 text-green-500" /> Confirmed
-                                  </div>
-                                )
+                                <div className="text-xs text-zinc-500 flex items-center justify-end gap-1">
+                                  <CheckCircle2 className="w-3 h-3 text-green-500" /> Confirmed
+                                </div>
                               )}
                             </td>
                           </tr>
