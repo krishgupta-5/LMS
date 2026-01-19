@@ -12,12 +12,18 @@ import {
 import {
     Clock, CheckSquare, Trophy, AlertCircle, Zap,
     Play, Pause, RotateCcw, Plus, X,
-    MoreHorizontal, Terminal, Calendar, Type, List, Trash2, ArrowRight
+    Terminal, Calendar, Type, List, Trash2, ArrowRight
 } from "lucide-react";
 
 // --- CONSTANTS ---
-const VIEWS = { TIMER: 'timer', TASKS: 'tasks', LEADERBOARD: 'leaderboard', SOCKET: 'socket' };
+const VIEWS = {
+    TIMER: 'timer',
+    TASKS: 'tasks',
+    LEADERBOARD: 'leaderboard',
+    SOCKET: 'socket'
+};
 
+// ✅ UPDATED COLUMNS (No Cohort)
 const TASK_COLUMNS = [
     { id: 'personal', label: 'Personal Task', color: 'purple' },
     { id: 'in-progress', label: 'In Progress', color: 'orange' },
@@ -40,9 +46,15 @@ export default function TimeArenaPage() {
         const unsubTasks = subscribeToTasks(user.uid, setTasks);
         const unsubHelp = subscribeToHelpRequests(setHelpRequests);
         const unsubSessions = subscribeToRecentSessions(user.uid, setRecentSessions);
-        return () => { unsubTasks(); unsubHelp(); unsubSessions(); };
+
+        return () => {
+            unsubTasks();
+            unsubHelp();
+            unsubSessions();
+        };
     }, [user]);
 
+    // Main Content Switcher
     const renderContent = () => {
         switch (currentView) {
             case VIEWS.TIMER: return <TimerView user={user} onSaveSession={saveSession} recentSessions={recentSessions} />;
@@ -66,11 +78,28 @@ export default function TimeArenaPage() {
                         </h1>
                         <div className="mt-2 text-xs text-zinc-600 font-mono">@{user?.email?.split('@')[0] || 'Guest'}</div>
                     </div>
+
                     <nav className="flex-1 px-3 space-y-1">
-                        <SidebarItem active={currentView === VIEWS.TIMER} onClick={() => setCurrentView(VIEWS.TIMER)} icon={Clock} label="Timer" />
-                        <SidebarItem active={currentView === VIEWS.TASKS} onClick={() => setCurrentView(VIEWS.TASKS)} icon={CheckSquare} label="Tasks" />
-                        <SidebarItem active={currentView === VIEWS.LEADERBOARD} onClick={() => setCurrentView(VIEWS.LEADERBOARD)} icon={Trophy} label="Leaderboard" />
-                        <SidebarItem active={currentView === VIEWS.SOCKET} onClick={() => setCurrentView(VIEWS.SOCKET)} icon={AlertCircle} label="Socket Overflow" />
+                        <SidebarItem
+                            active={currentView === VIEWS.TIMER}
+                            onClick={() => setCurrentView(VIEWS.TIMER)}
+                            icon={Clock} label="Timer"
+                        />
+                        <SidebarItem
+                            active={currentView === VIEWS.TASKS}
+                            onClick={() => setCurrentView(VIEWS.TASKS)}
+                            icon={CheckSquare} label="Tasks"
+                        />
+                        <SidebarItem
+                            active={currentView === VIEWS.LEADERBOARD}
+                            onClick={() => setCurrentView(VIEWS.LEADERBOARD)}
+                            icon={Trophy} label="Leaderboard"
+                        />
+                        <SidebarItem
+                            active={currentView === VIEWS.SOCKET}
+                            onClick={() => setCurrentView(VIEWS.SOCKET)}
+                            icon={AlertCircle} label="Socket Overflow"
+                        />
                     </nav>
                 </aside>
 
@@ -86,14 +115,20 @@ export default function TimeArenaPage() {
                             <Zap className="w-4 h-4 text-orange-500" /> Activity
                         </span>
                     </div>
+
                     <div className="p-5 space-y-6">
+                        {/* Online Status */}
                         <div className="p-4 rounded-xl bg-zinc-900/30 border border-zinc-800 text-center">
                             <div className="flex items-center justify-center gap-2 mb-2">
                                 <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
                                 <span className="text-white font-bold text-sm">Online Now</span>
                             </div>
-                            <p className="text-xs text-zinc-500">Presence data is synced with your cohort.</p>
+                            <p className="text-xs text-zinc-500">
+                                Presence data is synced with your cohort.
+                            </p>
                         </div>
+
+                        {/* Recent Activity Feed */}
                         <div>
                             <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">Community Pulse</h4>
                             <div className="space-y-3">
@@ -122,13 +157,17 @@ function TaskBoardView({ user, tasks, onAdd, onUpdate, onDelete, onToggleSubtask
     const [isCreating, setIsCreating] = useState(false);
     const [viewingTask, setViewingTask] = useState<ArenaTask | null>(null);
 
-    // Drag and Drop
-    const handleDragStart = (e: React.DragEvent, taskId: string) => e.dataTransfer.setData("taskId", taskId);
+    // Drag and Drop Logic
+    const handleDragStart = (e: React.DragEvent, taskId: string) => {
+        e.dataTransfer.setData("taskId", taskId);
+    };
+
     const handleDrop = (e: React.DragEvent, statusId: string) => {
         e.preventDefault();
         const taskId = e.dataTransfer.getData("taskId");
         if (taskId) onUpdate(taskId, statusId);
     };
+
     const handleDragOver = (e: React.DragEvent) => e.preventDefault();
 
     return (
@@ -177,6 +216,8 @@ function TaskBoardView({ user, tasks, onAdd, onUpdate, onDelete, onToggleSubtask
                                             {task.dueDate && <span className="text-[10px] text-zinc-500 flex items-center gap-1"><Calendar className="w-3 h-3" /> {task.dueDate}</span>}
                                         </div>
                                         <p className="text-sm text-zinc-300 font-medium leading-relaxed">{task.title}</p>
+
+                                        {/* Subtask Progress Bar */}
                                         {task.subtasks?.length > 0 && (
                                             <div className="mt-3 pt-2 border-t border-zinc-800/50 flex gap-2">
                                                 <div className="h-1 flex-1 bg-zinc-800 rounded-full overflow-hidden">
@@ -332,26 +373,33 @@ function ViewTaskModal({ task, onClose, onUpdate, onDelete, onToggleSubtask }: a
                 </div>
 
                 <div className="space-y-6">
-                    {/* Status Indicator */}
+                    {/* Status Moving Logic */}
                     <div className="flex items-center gap-4 bg-zinc-900/50 p-3 rounded-lg border border-zinc-800">
-                        <span className="text-xs font-bold text-zinc-500 uppercase">Current Status:</span>
+                        <span className="text-xs font-bold text-zinc-500 uppercase">Current:</span>
                         <span className={`text-xs font-bold px-2 py-1 rounded bg-zinc-800 text-white border border-zinc-700`}>{currentStatusLabel}</span>
                         <div className="flex-1"></div>
                         <div className="flex items-center gap-2">
                             <span className="text-[10px] text-zinc-600 uppercase font-bold">Move to:</span>
-                            {TASK_COLUMNS.filter(c => c.id !== task.status).map(col => (
+                            {/* Filter out current status to show movement options */}
+                            {TASK_COLUMNS.filter(c => c.id !== task.status && c.id !== 'personal').map(col => (
                                 <button key={col.id} onClick={() => handleStatusChange(col.id)}
                                     className="text-[10px] px-2 py-1 rounded bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-white transition-all">
                                     {col.label}
                                 </button>
                             ))}
+                            {/* Allow moving back to Personal if needed */}
+                            {task.status !== 'personal' && (
+                                <button onClick={() => handleStatusChange('personal')} className="text-[10px] px-2 py-1 rounded bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-white transition-all">
+                                    Personal
+                                </button>
+                            )}
                         </div>
                     </div>
 
                     {/* Description */}
                     <div>
                         <h4 className="text-xs font-bold text-zinc-500 uppercase mb-2">Description</h4>
-                        <div className="p-4 bg-black border border-zinc-800 rounded-lg text-sm text-zinc-300 min-h-[100px] leading-relaxed">
+                        <div className="p-4 bg-black border border-zinc-800 rounded-lg text-sm text-zinc-300 min-h-[100px] leading-relaxed whitespace-pre-wrap">
                             {task.description || <span className="italic text-zinc-600">No description provided.</span>}
                         </div>
                     </div>
@@ -387,25 +435,95 @@ function ViewTaskModal({ task, onClose, onUpdate, onDelete, onToggleSubtask }: a
     );
 }
 
-// --- TIMER & SOCKET VIEWS (Simplified for brevity as they remain largely same) ---
+// 2. TIMER VIEW
 function TimerView({ user, onSaveSession, recentSessions }: any) {
-    // ... (Same as previous, no changes needed for this prompt)
     const [timeLeft, setTimeLeft] = useState(25 * 60);
-    return <div className="p-8 text-center text-zinc-500">Timer Component (Same as before)</div>;
+    const [isActive, setIsActive] = useState(false);
+    const [mode, setMode] = useState<'pomodoro' | 'extended'>('pomodoro');
+    const [category, setCategory] = useState("Coding");
+
+    useEffect(() => {
+        let interval: any;
+        if (isActive && timeLeft > 0) {
+            interval = setInterval(() => setTimeLeft((t) => t - 1), 1000);
+        } else if (timeLeft === 0) {
+            setIsActive(false);
+            onSaveSession(user.uid, mode === 'pomodoro' ? 25 * 60 : 45 * 60, category);
+            alert("Session Completed! XP Added.");
+            setTimeLeft(mode === 'pomodoro' ? 25 * 60 : 45 * 60);
+        }
+        return () => clearInterval(interval);
+    }, [isActive, timeLeft, mode, user, category, onSaveSession]);
+
+    const formatTime = (seconds: number) => {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    };
+
+    return (
+        <div className="p-8 max-w-4xl mx-auto">
+            <div className="mb-8">
+                <span className="px-2 py-1 rounded bg-orange-500/10 text-orange-500 text-[10px] font-bold uppercase tracking-wider border border-orange-500/20">Beta</span>
+                <h2 className="text-3xl font-bold text-white mt-2">Focus Timer</h2>
+                <p className="text-zinc-500 text-sm">Track your productive time with focus sessions.</p>
+            </div>
+
+            <div className="bg-[#09090b] border border-zinc-800 rounded-2xl p-8 mb-8 relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-orange-600 to-red-600"></div>
+                <div className="flex gap-4 mb-8">
+                    <button onClick={() => { setMode('pomodoro'); setTimeLeft(25 * 60); setIsActive(false); }} className={`flex-1 py-4 px-6 rounded-xl border text-left transition-all ${mode === 'pomodoro' ? 'bg-orange-600 border-orange-500 text-white' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:bg-zinc-800'}`}>
+                        <div className="text-2xl font-bold">25 min</div><div className="text-xs opacity-80">Classic Pomodoro</div>
+                    </button>
+                    <button onClick={() => { setMode('extended'); setTimeLeft(45 * 60); setIsActive(false); }} className={`flex-1 py-4 px-6 rounded-xl border text-left transition-all ${mode === 'extended' ? 'bg-orange-600 border-orange-500 text-white' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:bg-zinc-800'}`}>
+                        <div className="text-2xl font-bold">45 min</div><div className="text-xs opacity-80">Extended Focus</div>
+                    </button>
+                </div>
+                <div className="flex items-center justify-between bg-black rounded-xl p-6 border border-zinc-800">
+                    <div className="text-6xl font-mono font-bold text-white tracking-tighter">{formatTime(timeLeft)}</div>
+                    <div className="flex gap-3">
+                        <button onClick={() => setIsActive(!isActive)} className={`w-14 h-14 rounded-full flex items-center justify-center transition-all ${isActive ? 'bg-zinc-800 text-red-500 hover:bg-zinc-700' : 'bg-white text-black hover:scale-105'}`}>{isActive ? <Pause className="fill-current w-6 h-6" /> : <Play className="fill-current w-6 h-6 ml-1" />}</button>
+                        <button onClick={() => { setIsActive(false); setTimeLeft(mode === 'pomodoro' ? 25 * 60 : 45 * 60); }} className="w-14 h-14 rounded-full border border-zinc-700 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-all"><RotateCcw className="w-5 h-5" /></button>
+                    </div>
+                </div>
+                <div className="mt-6 space-y-4">
+                    <div><label className="text-xs font-bold text-zinc-500 uppercase mb-2 block">Category</label><select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full bg-zinc-900 border border-zinc-800 text-white p-3 rounded-lg focus:outline-none focus:border-zinc-600"><option>Coding</option><option>Debugging</option><option>Learning</option><option>System Design</option></select></div>
+                </div>
+            </div>
+            <div><h3 className="text-sm font-bold text-white mb-4">Recent Sessions</h3><div className="space-y-2">{recentSessions.length > 0 ? recentSessions.map((s: any) => <div key={s.id} className="flex justify-between p-3 bg-zinc-900/50 border border-zinc-800/50 rounded-lg text-sm"><span className="text-zinc-300">{s.category}</span><span className="text-zinc-500">{Math.floor(s.duration / 60)} mins</span></div>) : <p className="text-zinc-600 text-sm italic">No recent sessions recorded.</p>}</div></div>
+        </div>
+    );
 }
 
+// 3. SOCKET OVERFLOW VIEW
 function SocketOverflowView({ user, requests, onPost, onResolve }: any) {
-    return <div className="p-8 text-center text-zinc-500">Socket Overflow Component (Same as before)</div>;
+    const [isPosting, setIsPosting] = useState(false);
+    const [newPost, setNewPost] = useState({ title: "", description: "" });
+    const handlePost = () => { if (!newPost.title || !newPost.description) return; onPost(user.uid, user.email?.split('@')[0], newPost.title, newPost.description); setNewPost({ title: "", description: "" }); setIsPosting(false); };
+    return (
+        <div className="p-8 max-w-5xl mx-auto">
+            <div className="mb-8"><span className="px-2 py-1 rounded bg-orange-500/10 text-orange-500 text-[10px] font-bold uppercase tracking-wider border border-orange-500/20">Beta</span><h2 className="text-3xl font-bold text-white mt-2">Socket Overflow</h2><p className="text-zinc-500 text-sm">Instant answers from your cohort.</p></div>
+            <div className="bg-[#09090b] border border-zinc-800 p-6 rounded-2xl mb-8 flex justify-between items-center"><div><h3 className="text-white font-bold flex items-center gap-2"><AlertCircle className="w-5 h-5 text-orange-500" /> Need Help?</h3><p className="text-sm text-zinc-500 mt-1 max-w-xl">Post your blockers here. Helpers earn <span className="text-blue-400 font-bold">XP</span>.</p></div><button onClick={() => setIsPosting(!isPosting)} className="bg-white text-black font-bold px-6 py-2.5 rounded-lg hover:bg-zinc-200 transition-colors">{isPosting ? "Cancel" : "Ask for Help"}</button></div>
+            {isPosting && (<div className="bg-zinc-900/50 border border-zinc-800 p-6 rounded-2xl mb-8 animate-in slide-in-from-top-4"><div className="space-y-4"><input className="w-full bg-black border border-zinc-800 rounded-lg p-3 text-white focus:border-orange-500 focus:outline-none" placeholder="Title" value={newPost.title} onChange={e => setNewPost({ ...newPost, title: e.target.value })} /><textarea className="w-full bg-black border border-zinc-800 rounded-lg p-3 text-white focus:border-orange-500 focus:outline-none h-32 resize-none" placeholder="Describe your problem..." value={newPost.description} onChange={e => setNewPost({ ...newPost, description: e.target.value })} /><button onClick={handlePost} className="w-full py-3 bg-orange-600 text-white font-bold rounded-lg hover:bg-orange-500">Post to Radar</button></div></div>)}
+            <div className="space-y-4">{requests.map((req: any) => (<div key={req.id} className="bg-[#09090b] border border-zinc-800 p-6 rounded-xl hover:border-zinc-700 transition-all"><h4 className="text-lg font-bold text-white mb-2">{req.title}</h4><p className="text-sm text-zinc-400 leading-relaxed mb-4">{req.description}</p><div className="flex gap-2 border-t border-zinc-900 pt-4"><button className="text-xs font-bold text-white bg-zinc-800 px-4 py-2 rounded hover:bg-zinc-700">Reply</button>{user.uid === req.userId && (<button onClick={() => onResolve(req.id)} className="text-xs font-bold text-green-500 bg-green-500/10 border border-green-500/20 px-4 py-2 rounded hover:bg-green-500/20">Mark Resolved</button>)}</div></div>))}</div>
+        </div>
+    );
 }
 
+// 4. LEADERBOARD VIEW
 function LeaderboardView() {
-    return <div className="p-8 text-center text-zinc-500">Leaderboard Component</div>;
+    return <div className="p-8 max-w-4xl mx-auto text-center mt-20"><Trophy className="w-16 h-16 text-yellow-600 mx-auto mb-6 opacity-50" /><h2 className="text-2xl font-bold text-white mb-2">Leaderboard Loading...</h2><p className="text-zinc-500">Rankings are calculated every Sunday.</p></div>;
 }
 
+// Sidebar Helper
 function SidebarItem({ active, onClick, icon: Icon, label }: any) {
     return (
-        <button onClick={onClick} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${active ? 'bg-zinc-900 text-white' : 'text-zinc-500 hover:text-white'}`}>
-            <Icon className={`w-4 h-4 ${active ? 'text-orange-500' : 'text-zinc-600'}`} /> {label}
+        <button
+            onClick={onClick}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${active ? 'bg-zinc-900 text-white border border-zinc-800 shadow-sm' : 'text-zinc-500 hover:text-white hover:bg-zinc-900/50'}`}
+        >
+            <Icon className={`w-4 h-4 ${active ? 'text-orange-500' : 'text-zinc-600'}`} />
+            {label}
         </button>
     );
 }
