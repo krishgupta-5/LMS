@@ -73,7 +73,13 @@ export default function Navbar() {
           <Link
             href="/"
             className="flex items-center gap-2 text-xl font-bold tracking-tight text-white hover:opacity-90 transition-opacity"
-            onClick={() => setIsOpen(false)}
+            onClick={e => {
+              if (window.location.pathname === '/') {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+              setIsOpen(false);
+            }}
           >
             <div className="h-10 w-10 rounded-lg bg-zinc-900/50 backdrop-blur-sm border border-zinc-700/50 flex items-center justify-center overflow-hidden">
               <img

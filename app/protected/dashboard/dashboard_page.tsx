@@ -1,114 +1,185 @@
-"use client";
-import { useAuthGuard } from "@/lib/useAuthGuard";
-import { useAuth } from "@/components/layout/AuthProvider";
-import { useTimeTracking } from "@/hooks/useTimeTracking";
-import Button from "@/components/ui/Button";
-import AppShell from "@/components/ui/AppShell";
-import { useEffect, useState, useMemo } from "react";
-import { getUserXPDirect, getUserStats, initializeUserStats } from "@/services/users.service";
+'use client';
+import { useAuthGuard } from '@/lib/useAuthGuard';
+import { useTimeTracking } from '@/hooks/useTimeTracking';
+import AppShell from '@/components/ui/AppShell';
+import Button from '@/components/ui/Button';
+import { useEffect, useState } from 'react';
+import { getUserXPDirect, getUserStats, initializeUserStats } from '@/services/users.service';
+import { getUpcomingEvents } from '@/services/dashboard.service';
+import { getQuestions } from '@/services/questions.service';
+import { subscribeToProgress } from '@/services/userProgress.service';
 import {
-  getTopicWiseProgress,
-  getWeakTopics,
-  getUpcomingEvents
-} from "@/services/dashboard.service";
+  subscribeToCourseProgress,
+  updateCourseProgressPercentage,
+} from '@/services/courseProgress.service';
+import { getWeeklyTime } from '@/services/timeTracking.service';
+import { listPublishedCourses } from '@/services/courses.service';
+import { listPublishedModulesByCourseId } from '@/services/modules.service';
+import { listPublishedLessonsByCourseId } from '@/services/lessons.service';
 import {
-  getAllProblems
-} from "@/services/practice.service";
-import { getQuestions } from "@/services/questions.service";
-import { subscribeToProgress } from "@/services/userProgress.service";
-// ✅ IMPORT NEW SERVICE for Course Progress Subscription
-import { subscribeToCourseProgress, updateCourseProgressPercentage } from "@/services/courseProgress.service";
-import { getWeeklyTime } from "@/services/timeTracking.service";
-import { listPublishedCourses } from "@/services/courses.service";
-import { listPublishedModulesByCourseId } from "@/services/modules.service";
-import { listPublishedLessonsByCourseId } from "@/services/lessons.service";
-import {
-  Zap, Trophy, Target,
-  Calendar, LogOut, CheckCircle2,
-  Video, Users, ChevronRight, Settings,
-  BarChart3, Sword, LayoutDashboard,
-  Lock, Menu, X, Search
-} from "lucide-react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { updatePassword, signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+  Zap,
+  Trophy,
+  Target,
+  Calendar,
+  CheckCircle2,
+  Video,
+  Users,
+  ChevronRight,
+  Settings,
+  BarChart3,
+  Sword,
+  LayoutDashboard,
+  Lock,
+  X,
+  Flame,
+  ArrowUpRight,
+  LogOut,
+  Crown,
+  Activity,
+  ShieldCheck,
+  AlertCircle,
+} from 'lucide-react';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { updatePassword, signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import Footer from '@/components/layout/Footer';
 
-const SIDEBAR_ITEMS = [
-  { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-5 h-5" /> },
-  { id: 'course-analysis', label: 'Course Analysis', icon: <BarChart3 className="w-5 h-5" /> },
-  { id: 'practice-arena', label: 'Practice Arena', icon: <Sword className="w-5 h-5" /> },
-  { id: 'settings', label: 'Settings', icon: <Settings className="w-5 h-5" /> },
-];
+// --- COMPONENTS ---
 
-function WeeklyAnalysisTab({ weeklyTime }: { weeklyTime: number[] }) {
+// 1. Detailed Weekly Chart
+function WeeklyAnalysisChart({ weeklyTime }: { weeklyTime: number[] }) {
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const safeTime = weeklyTime.length > 0 ? weeklyTime : [0];
-  const maxTime = Math.max(...safeTime, 1);
-  const minTime = Math.min(...safeTime.filter(t => t > 0), 0);
+  const currentDayIndex = new Date().getDay();
 
-  const getBarHeight = (time: number) => {
-    if (time === 0) return 8;
-    const scaleFactor = (time - minTime) / (maxTime - minTime || 1);
-    return 8 + (scaleFactor * 160);
-  };
+  const validWeeklyTime = weeklyTime.length === 7 ? weeklyTime : [0, 0, 0, 0, 0, 0, 0];
+  const totalTime = validWeeklyTime.reduce((a, b) => a + b, 0);
+  const avgTime = Math.round(totalTime / 7);
+  const maxTime = Math.max(Math.max(...validWeeklyTime), 30);
 
   return (
-    <div className="space-y-6">
-      <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-6">
-        <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-red-400" /> Weekly Time Analysis
-        </h3>
-        <div className="h-48 flex items-end justify-between gap-3 px-2">
-          {weeklyTime.map((time, i) => (
-            <div key={i} className="w-full flex flex-col items-center gap-2 group">
-              <div className="text-xs font-bold text-gray-400">{time}m</div>
-              <div className="w-full bg-red-900/30 rounded-t-sm group-hover:bg-gradient-to-t group-hover:from-red-500 group-hover:to-red-600 transition-all duration-300 relative border-t border-x border-red-500/20" style={{ height: `${getBarHeight(time)}px` }}></div>
-              <div className="text-xs text-gray-500">{days[i]}</div>
+    <div className="bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 rounded-3xl p-6 relative overflow-hidden group">
+      <div className="absolute top-0 right-0 w-64 h-64 bg-red-500/5 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-br from-red-500/3 via-transparent to-orange-500/3 pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
+
+      <div className="flex flex-col gap-4 mb-6 relative z-10">
+        <div className="flex justify-between items-start">
+          <div>
+            <h3 className="text-lg font-black text-white flex items-center gap-2">
+              <BarChart3 className="w-5 h-5 text-red-500" /> Weekly Activity
+            </h3>
+            <p className="text-zinc-500 text-xs font-bold uppercase tracking-wider mt-1">
+              Last 7 Days
+            </p>
+          </div>
+          <div className="text-right">
+            <div className="text-2xl font-black text-white">
+              {totalTime}
+              <span className="text-sm text-zinc-600 ml-1">m</span>
             </div>
-          ))}
+            <p className="text-xs text-zinc-500 mt-1 italic">Consistency beats intensity.</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 text-xs font-medium text-zinc-500 bg-zinc-800/50 backdrop-blur-sm p-2 rounded-lg border border-zinc-700/30">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Average per Day: <span className="text-white font-bold">{avgTime} mins</span>
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-4">
-          <h4 className="text-sm font-bold text-red-400 mb-2">Today's Time</h4>
-          <div className="text-2xl font-black text-white">{weeklyTime[6] || 0} minutes</div>
-        </div>
-        <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-4">
-          <h4 className="text-sm font-bold text-red-400 mb-2">Weekly Total</h4>
-          <div className="text-2xl font-black text-white">{weeklyTime.reduce((a, b) => a + b, 0)} minutes</div>
-        </div>
-        <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-4">
-          <h4 className="text-sm font-bold text-red-400 mb-2">Daily Average</h4>
-          <div className="text-2xl font-black text-white">{Math.round(weeklyTime.reduce((a, b) => a + b, 0) / 7)} minutes</div>
-        </div>
+
+      <div className="h-40 flex items-end justify-between gap-2 relative z-10">
+        {validWeeklyTime.map((time, i) => {
+          const height = Math.max(15, (time / maxTime) * 85);
+          const isToday = i === currentDayIndex;
+
+          return (
+            <div key={i} className="w-full flex flex-col items-center gap-2 group/bar">
+              <div className="w-full relative h-full flex items-end">
+                <div
+                  className={`w-full rounded-t-sm relative transition-all duration-500 group-hover/bar:shadow-[0_0_20px_rgba(220,38,38,0.6)] ${
+                    time > 0
+                      ? 'bg-gradient-to-t from-red-500 to-orange-500 group-hover/bar:from-red-400 group-hover/bar:to-orange-400'
+                      : 'bg-zinc-700 group-hover/bar:bg-zinc-600'
+                  } ${isToday ? 'ring-2 ring-white/50 animate-pulse' : ''}`}
+                  style={{ height: `${height}%` }}
+                >
+                  {isToday && (
+                    <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-white text-[10px] font-bold">
+                      {time}m
+                    </div>
+                  )}
+                  <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-zinc-900 text-white text-[10px] font-bold px-2 py-1 rounded opacity-0 group-hover/bar:opacity-100 transition-opacity whitespace-nowrap border border-zinc-700 pointer-events-none z-20">
+                    {time}m
+                  </div>
+                </div>
+              </div>
+              <span
+                className={`text-[9px] font-bold uppercase transition-colors ${
+                  isToday ? 'text-white' : 'text-zinc-600 group-hover/bar:text-white'
+                }`}
+              >
+                {days[i]}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 }
 
+// 2. Rich Stat Card
+function RichStatCard({ label, value, icon, subValue }: any) {
+  return (
+    <div className="bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 p-6 rounded-2xl hover:border-red-500/30 hover:bg-zinc-900/60 transition-all duration-300 group relative overflow-hidden">
+      {/* Background gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-red-500/3 via-transparent to-orange-500/3 pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
+
+      <div className="relative z-10">
+        <div className="flex justify-between items-start mb-4">
+          <div className="p-3 bg-zinc-800/50 backdrop-blur-sm rounded-xl group-hover:scale-110 transition-transform duration-300 group-hover:bg-zinc-700/50 border border-zinc-700/30">
+            {icon}
+          </div>
+          {subValue && (
+            <span className="text-[10px] font-bold bg-zinc-800/50 backdrop-blur-sm text-zinc-400 px-2 py-1 rounded-full border border-zinc-700/30">
+              {subValue}
+            </span>
+          )}
+        </div>
+        <div className="text-3xl font-black text-white tracking-tight mb-1">{value}</div>
+        <div className="text-xs font-bold text-zinc-500 uppercase tracking-wider">{label}</div>
+      </div>
+    </div>
+  );
+}
+
+// --- MAIN PAGE ---
+
 export default function DashboardPage() {
   const user = useAuthGuard();
-  // const { logout } = useAuth(); // Removed since handleSignOut uses direct firebase signOut
   useTimeTracking(user?.uid);
 
   const [activeTab, setActiveTab] = useState('dashboard');
   const [stats, setStats] = useState({ xp: 0, streak: 0, rank: 0, topicXP: 0, solved: 0 });
   const [weeklyTime, setWeeklyTime] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [passwordData, setPasswordData] = useState({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: ""
-  });
-  const [passwordError, setPasswordError] = useState("");
-  const [passwordSuccess, setPasswordSuccess] = useState("");
-  const [upcomingEvents, setUpcomingEvents] = useState<any[]>([]);
 
+  // Password State
+  const [passwordData, setPasswordData] = useState({
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState('');
+
+  // Data State
+  const [upcomingEvents, setUpcomingEvents] = useState<any[]>([]);
   const [userProgress, setUserProgress] = useState<Record<string, any>>({});
   const [courseProgress, setCourseProgress] = useState<Record<string, any>>({});
 
+  // Course State
   const [courses, setCourses] = useState<any[]>([]);
   const [activeCourse, setActiveCourse] = useState<any>(null);
   const [courseModules, setCourseModules] = useState<any[]>([]);
@@ -117,67 +188,60 @@ export default function DashboardPage() {
   const [overallProgress, setOverallProgress] = useState(0);
   const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set());
 
+  // Practice State
   const [practiceProblems, setPracticeProblems] = useState<any[]>([]);
   const [practiceStats, setPracticeStats] = useState<any>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [practiceLoading, setPracticeLoading] = useState(false);
   const [solvedProblemIds, setSolvedProblemIds] = useState<Set<string>>(new Set());
 
+  // --- HANDLERS ---
+  const handleSignOut = async () => {
+    await signOut(auth);
+    window.location.href = '/auth/login';
+  };
   const handlePasswordChange = (key: string, value: string) => {
     setPasswordData(prev => ({ ...prev, [key]: value }));
-    setPasswordError("");
-    setPasswordSuccess("");
+    setPasswordError('');
+    setPasswordSuccess('');
   };
 
   const handlePasswordUpdate = async () => {
-    if (!auth.currentUser) return; // Use auth.currentUser for updatePassword
+    if (!auth.currentUser) return;
+    setPasswordError('');
+    setPasswordSuccess('');
 
     if (passwordData.newPassword.length < 6) {
-      setPasswordError("Password must be at least 6 characters long");
-      return;
+      return setPasswordError('Password must be at least 6 characters long.');
     }
-
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      setPasswordError("Passwords do not match");
-      return;
+      return setPasswordError('Passwords do not match.');
     }
 
     setLoading(true);
-    setPasswordError("");
-    setPasswordSuccess("");
-
     try {
       await updatePassword(auth.currentUser, passwordData.newPassword);
-      setPasswordSuccess("Password updated successfully!");
-      setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
-    } catch (error: any) {
-      console.error("Error updating password:", error);
-      if (error.code === 'auth/weak-password') {
-        setPasswordError("Password is too weak");
+      setPasswordSuccess('Password updated successfully.');
+      setPasswordData({ newPassword: '', confirmPassword: '' });
+    } catch (e: any) {
+      if (e.code === 'auth/requires-recent-login') {
+        setPasswordError('Please sign out and sign in again to update your password.');
       } else {
-        setPasswordError("Failed to update password. You may need to re-login.");
+        setPasswordError(e.message || 'Failed to update password.');
       }
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSignOut = async () => {
-    try {
-      setLoading(true);
-      await signOut(auth);
-      window.location.href = "/auth/login";
-    } catch (error) {
-      console.error("Error signing out:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const normalizeId = (id: string) => {
-    if (!id) return "";
-    return id.toLowerCase().trim().replace(/^[0-9]+[\.\-\s]*/, "").replace(/[^a-z0-9]+/g, "-");
-  };
+  const normalizeId = (id: string) =>
+    id
+      ? id
+          .toLowerCase()
+          .trim()
+          .replace(/^[0-9]+[\.\-\s]*/, '')
+          .replace(/[^a-z0-9]+/g, '-')
+      : '';
 
   const loadPracticeArena = async () => {
     if (!user?.uid) return;
@@ -185,45 +249,37 @@ export default function DashboardPage() {
     try {
       const allProblems = await getQuestions();
       setPracticeProblems(allProblems);
-
-      const progressRef = collection(db, "users", user.uid, "questionProgress");
-      const progressSnap = await getDocs(progressRef);
-
+      const progressSnap = await getDocs(collection(db, 'users', user.uid, 'questionProgress'));
       const solvedLookup = new Set<string>();
       const difficultyCounts = { Easy: 0, Medium: 0, Hard: 0 };
       let rawSolvedCount = 0;
-
-      progressSnap.forEach((doc) => {
+      progressSnap.forEach(doc => {
         const data = doc.data();
         rawSolvedCount++;
         solvedLookup.add(doc.id);
         solvedLookup.add(normalizeId(data.problemTitle || doc.id));
-
         let diff = data.difficulty;
         if (!diff) {
-          const staticProb = allProblems.find((p: any) => p.id === doc.id || normalizeId(p.title) === normalizeId(doc.id));
+          const staticProb = allProblems.find(
+            (p: any) => p.id === doc.id || normalizeId(p.title) === normalizeId(doc.id)
+          );
           if (staticProb) diff = staticProb.difficulty;
         }
         if (!diff) diff = 'Medium';
-
-        if (diff === 'Easy' || diff === 'Medium' || diff === 'Hard') {
+        if (['Easy', 'Medium', 'Hard'].includes(diff))
           difficultyCounts[diff as 'Easy' | 'Medium' | 'Hard']++;
-        }
       });
-
       setSolvedProblemIds(solvedLookup);
-
       setPracticeStats({
         totalSolved: rawSolvedCount,
         totalQuestions: allProblems.length,
         difficultyBreakdown: difficultyCounts,
-        successRate: allProblems.length > 0 ? Math.round((rawSolvedCount / allProblems.length) * 100) : 0
+        successRate:
+          allProblems.length > 0 ? Math.round((rawSolvedCount / allProblems.length) * 100) : 0,
       });
-
       setStats(prev => ({ ...prev, solved: rawSolvedCount }));
-
-    } catch (error) {
-      console.error("Error loading practice arena:", error);
+    } catch (e) {
+      console.error(e);
     } finally {
       setPracticeLoading(false);
     }
@@ -235,11 +291,8 @@ export default function DashboardPage() {
     try {
       const publishedCourses = await listPublishedCourses();
       setCourses(publishedCourses);
-      if (!activeCourse && publishedCourses.length > 0) {
-        await handleCourseSelect(publishedCourses[0]);
-      }
-    } catch (error) {
-      console.error("Error loading course analysis:", error);
+    } catch (e) {
+      console.error(e);
     } finally {
       setCourseAnalysisLoading(false);
     }
@@ -250,70 +303,52 @@ export default function DashboardPage() {
     setActiveCourse(course);
     setCourseAnalysisLoading(true);
     setExpandedModules(new Set());
-
     try {
       const [modulesData, lessonsData] = await Promise.all([
         listPublishedModulesByCourseId(course.id),
-        listPublishedLessonsByCourseId(course.id)
+        listPublishedLessonsByCourseId(course.id),
       ]);
-
       setCourseModules(modulesData);
       setCourseLessons(lessonsData);
-
-      // ✅ Update course progress percentage in DB
       await updateCourseProgressPercentage(user.uid, course.id, lessonsData.length);
-
-      // ✅ Calculate Progress from correct collection (courseProgress)
-      const currentCourseProgress = courseProgress[course.id];
-      const completedCount = currentCourseProgress?.completedLessons?.length || 0;
-
-      const progressPercentage = lessonsData.length > 0 ? Math.round((completedCount / lessonsData.length) * 100) : 0;
-      setOverallProgress(progressPercentage);
-
-    } catch (error) {
-      console.error("Error loading course data:", error);
+      const current = courseProgress[course.id];
+      const completedCount = current?.completedLessons?.length || 0;
+      setOverallProgress(
+        lessonsData.length > 0 ? Math.round((completedCount / lessonsData.length) * 100) : 0
+      );
+    } catch (e) {
+      console.error(e);
     } finally {
       setCourseAnalysisLoading(false);
     }
   };
 
-  // ✅ Check if lesson is completed using the correct Course Progress Data
-  const isLessonCompleted = (lessonId: string) => {
-    if (!activeCourse) return false;
-    const currentCourseProgress = courseProgress[activeCourse.id];
-    return currentCourseProgress?.completedLessons?.includes(lessonId) || false;
-  };
-
-  // ✅ Get completed count from Course Progress Data
-  const getCompletedLessonsCount = () => {
-    if (!activeCourse) return 0;
-    return courseProgress[activeCourse.id]?.completedLessons?.length || 0;
-  };
-
+  const isLessonCompleted = (id: string) =>
+    activeCourse && courseProgress[activeCourse.id]?.completedLessons?.includes(id);
+  const getCompletedLessonsCount = () =>
+    activeCourse ? courseProgress[activeCourse.id]?.completedLessons?.length || 0 : 0;
   const getModuleProgress = (moduleId: string) => {
-    const moduleLessons = courseLessons.filter(lesson => lesson.moduleId === moduleId);
-    const completedCount = moduleLessons.filter(lesson => isLessonCompleted(lesson.id)).length;
-    return moduleLessons.length > 0 ? Math.round((completedCount / moduleLessons.length) * 100) : 0;
+    const modLessons = courseLessons.filter(l => l.moduleId === moduleId);
+    const completed = modLessons.filter(l => isLessonCompleted(l.id)).length;
+    return modLessons.length > 0 ? Math.round((completed / modLessons.length) * 100) : 0;
   };
-
-  const toggleModuleExpansion = (moduleId: string) => {
+  const toggleModuleExpansion = (id: string) =>
     setExpandedModules(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(moduleId)) newSet.delete(moduleId);
-      else newSet.add(moduleId);
-      return newSet;
+      const n = new Set(prev);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
     });
-  };
 
-  const getCategories = () => {
-    const categories = new Set(practiceProblems.map((p: any) => p.pattern || "General"));
-    return ['All', ...Array.from(categories)];
-  };
+  const categories = [
+    'All',
+    ...Array.from(new Set(practiceProblems.map((p: any) => p.pattern || 'General'))),
+  ];
 
-  const getFilteredProblems = () => {
-    if (selectedCategory === 'All') return practiceProblems;
-    return practiceProblems.filter((p: any) => (p.pattern || "General") === selectedCategory);
-  };
+  const getFilteredProblems = () =>
+    selectedCategory === 'All'
+      ? practiceProblems
+      : practiceProblems.filter((p: any) => (p.pattern || 'General') === selectedCategory);
 
   const deselectCourse = () => {
     setActiveCourse(null);
@@ -323,36 +358,41 @@ export default function DashboardPage() {
     setExpandedModules(new Set());
   };
 
+  // --- EFFECTS ---
   useEffect(() => {
     if (!user?.uid) return;
-
-    // Subscribe to Practice Questions Progress
-    const unsubscribeProgress = subscribeToProgress(user.uid, (progressData) => {
+    const unsubscribeProgress = subscribeToProgress(user.uid, progressData => {
       setUserProgress(progressData);
-      const codingProblemsSolved = Object.keys(progressData).filter(k => !k.startsWith('lesson_')).length;
-      setStats(prev => ({ ...prev, solved: codingProblemsSolved }));
+      setStats(prev => ({
+        ...prev,
+        solved: Object.keys(progressData).filter(k => !k.startsWith('lesson_')).length,
+      }));
     });
-
-    // ✅ Subscribe to Course Video Progress
-    const unsubscribeCourseProgress = subscribeToCourseProgress(user.uid, (data) => {
-      setCourseProgress(data);
-    });
-
+    const unsubscribeCourseProgress = subscribeToCourseProgress(user.uid, data =>
+      setCourseProgress(data)
+    );
     const fetchData = async () => {
       try {
-        await initializeUserStats(user.uid, { displayName: user.displayName || undefined, photoURL: user.photoURL || undefined, email: user.email || undefined });
+        await initializeUserStats(user.uid, {
+          displayName: user.displayName || undefined,
+          photoURL: user.photoURL || undefined,
+          email: user.email || undefined,
+        });
         const userXP = await getUserXPDirect(user.uid);
         const otherStats = await getUserStats(user.uid, user);
-
-        const solvedDocs = await getDocs(collection(db, "users", user.uid, "questionProgress"));
-        const solvedCount = solvedDocs.size;
-
-        setStats({ xp: userXP, streak: otherStats.streak || 0, rank: otherStats.rank || 0, topicXP: userXP, solved: solvedCount });
-        const weeklyTimeData = await getWeeklyTime(user.uid);
-        setWeeklyTime(weeklyTimeData);
-        const events = await getUpcomingEvents(user.uid);
-        setUpcomingEvents(events);
-      } catch (e) { console.error(e); }
+        const solvedDocs = await getDocs(collection(db, 'users', user.uid, 'questionProgress'));
+        setStats({
+          xp: userXP,
+          streak: otherStats.streak || 0,
+          rank: otherStats.rank || 0,
+          topicXP: userXP,
+          solved: solvedDocs.size,
+        });
+        setWeeklyTime(await getWeeklyTime(user.uid));
+        setUpcomingEvents(await getUpcomingEvents(user.uid));
+      } catch (e) {
+        console.error(e);
+      }
     };
     fetchData();
     return () => {
@@ -361,13 +401,11 @@ export default function DashboardPage() {
     };
   }, [user]);
 
-  // ✅ Re-calculate progress whenever course data updates
   useEffect(() => {
     if (activeTab === 'course-analysis' && activeCourse && courseLessons.length > 0) {
-      const currentCourseProgress = courseProgress[activeCourse.id];
-      const completedCount = currentCourseProgress?.completedLessons?.length || 0;
-      const progressPercentage = Math.round((completedCount / courseLessons.length) * 100);
-      setOverallProgress(progressPercentage);
+      const current = courseProgress[activeCourse.id];
+      const completed = current?.completedLessons?.length || 0;
+      setOverallProgress(Math.round((completed / courseLessons.length) * 100));
     }
   }, [courseProgress, activeCourse, activeTab, courseLessons]);
 
@@ -378,163 +416,689 @@ export default function DashboardPage() {
 
   if (!user) return null;
 
+  const TABS = [
+    { id: 'dashboard', label: 'Overview' },
+    { id: 'course-analysis', label: 'Your Active Courses' },
+    { id: 'practice-arena', label: 'Practice Arena' },
+    { id: 'settings', label: 'Account Settings' },
+  ];
+
   return (
     <AppShell>
-      <div className="fixed inset-0 bg-black -z-50" />
-      <div className="fixed inset-0 -z-40 pointer-events-none overflow-hidden flex justify-center items-center">
-        <div className="absolute top-[-10%] w-[70vw] h-[70vh] bg-red-700/10 blur-[130px] rounded-full animate-pulse" />
-        <div className="absolute top-[5%] w-[50vw] h-[50vh] bg-red-600/10 blur-[100px] rounded-full animate-pulse" style={{ animationDelay: '1.5s' }} />
+      {/* --- BACKGROUND LAYER --- */}
+      <div className="fixed inset-0 z-0 bg-black">
+        <div
+          className="absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: `linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)`,
+            backgroundSize: '40px 40px',
+          }}
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_10%,#000_90%)]" />
       </div>
 
-      <div className="flex min-h-screen font-sans text-gray-100">
-        <div className="md:hidden fixed top-4 left-4 z-50"><Button size="sm" onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="bg-zinc-800 border border-zinc-700 text-white">{isSidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}</Button></div>
+      <div
+        className="relative z-10 min-h-screen text-gray-100 p-4 md:p-8 max-w-7xl mx-auto"
+        style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+      >
+        {/* MOBILE HEADER */}
+        <div className="lg:hidden flex justify-between items-center mb-6 bg-zinc-900/50 backdrop-blur-lg p-4 rounded-2xl border border-zinc-800">
+          <div className="flex items-center gap-3">
+            <div className="h-8 w-8 rounded-full bg-gradient-to-br from-red-500 to-orange-500 p-[1px]">
+              <img
+                src={user.photoURL || '/default-profile.png'}
+                className="rounded-full bg-black h-full w-full object-cover"
+                alt="Profile"
+              />
+            </div>
+            <div>
+              <span className="font-bold text-sm block">{user.displayName}</span>
+              <span className="text-[10px] font-black bg-gradient-to-r from-yellow-400 to-orange-500 text-black px-1.5 rounded-full flex items-center gap-0.5 w-fit">
+                <Crown className="w-2 h-2" /> PRO
+              </span>
+            </div>
+          </div>
+          <Button
+            size="sm"
+            onClick={handleSignOut}
+            className="bg-zinc-800 text-zinc-400 p-2 h-8 w-8"
+          >
+            <LogOut className="w-4 h-4" />
+          </Button>
+        </div>
 
-        <aside className={`flex-col w-64 bg-black/90 backdrop-blur-md border-r border-red-500/10 fixed h-full z-40 transition-transform duration-300 md:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:flex`}>
-          <div className="p-6 pt-8 pb-6"><div className="flex items-center gap-3"><div className="h-8 w-8 rounded-lg bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center"><LayoutDashboard className="w-4 h-4 text-white" /></div><h1 className="text-xl font-bold text-white">Dashboard</h1></div></div>
-          <nav className="flex-1 px-3 space-y-1.5 overflow-y-auto">{SIDEBAR_ITEMS.map((item) => (<button key={item.id} onClick={() => { setActiveTab(item.id); setIsSidebarOpen(false); }} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${activeTab === item.id ? "bg-gradient-to-r from-red-500/20 to-red-600/20 text-white border border-red-500/30 shadow-[0_0_20px_rgba(239,68,68,0.3)]" : "text-gray-400 hover:text-white hover:bg-white/5"}`}>{item.icon}{item.label}</button>))}</nav>
-          <div className="p-4 border-t border-red-500/10 bg-black/40 backdrop-blur-sm"><div className="flex items-center gap-3"><div className="h-10 w-10 rounded-full bg-gradient-to-br from-red-500 to-red-600 p-[2px]"><img src={user.photoURL || "/default-profile.png"} alt="User" className="h-full w-full rounded-full object-cover bg-black" /></div><div className="overflow-hidden flex-1"><p className="text-sm font-medium text-white truncate">{user.displayName || "User"}</p><p className="text-[10px] text-gray-400 truncate">{user.email}</p></div><Button variant="ghost" size="sm" onClick={handleSignOut} className="text-gray-400 hover:text-red-400"><LogOut className="w-4 h-4" /></Button></div></div>
-        </aside>
+        {/* --- MAIN GRID LAYOUT --- */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* === LEFT COLUMN (MAIN FEED) === */}
+          <div className="lg:col-span-8 flex flex-col gap-6">
+            {/* Header Area */}
+            <div className="flex flex-col gap-2 py-2">
+              <h1 className="text-3xl md:text-4xl font-black text-white tracking-tight">
+                Hello,{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-zinc-400">
+                  {user.displayName?.split(' ')[0]}
+                </span>{' '}
+                !
+              </h1>
+              <p className="text-zinc-500 font-medium">
+                Continue where you left off and keep building momentum.
+              </p>
+            </div>
 
-        <main className="flex-1 md:ml-64 p-4 sm:p-6 lg:p-8 relative z-10 max-w-[1600px] mt-10 md:mt-0">
-          <div className="mb-8 flex justify-between items-center"><div className="hidden md:flex items-center gap-2"><span className="text-sm font-medium text-gray-400">Welcome back,</span><span className="text-sm font-bold text-white">{user.displayName}</span></div></div>
+            {/* Tab Navigation */}
+            <div className="sticky top-4 z-30 bg-[#0A0A0A]/90 backdrop-blur-xl p-1.5 rounded-2xl border border-zinc-800/80 flex overflow-x-auto no-scrollbar shadow-2xl mb-4">
+              {TABS.map(tab => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`
+                    flex-1 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-300
+                    ${
+                      activeTab === tab.id
+                        ? 'bg-zinc-800 text-white shadow-lg shadow-black/50'
+                        : 'text-zinc-500 hover:text-zinc-300 hover:bg-zinc-900/50'
+                    }
+                  `}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
 
-          {activeTab === 'dashboard' && (
-            <>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6"><StatCard label="Problems Solved" value={stats.solved} icon={<CheckCircle2 className="w-5 h-5 text-emerald-500" />} /><StatCard label="Streak" value={stats.streak} suffix="Days" icon={<Zap className="w-5 h-5 text-orange-500" />} /><StatCard label="XP" value={stats.topicXP} icon={<Target className="w-5 h-5 text-red-500" />} /><StatCard label="Cohort Rank" value={`#${stats.rank}`} icon={<Trophy className="w-5 h-5 text-yellow-500" />} /></div>
-              <div className="grid grid-cols-1 gap-6 mb-6"><div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-5 flex flex-col h-full"><h3 className="text-xs font-bold text-red-400 uppercase tracking-widest mb-4 flex items-center gap-2"><Calendar className="w-4 h-4" /> Upcoming Meetings</h3><div className="space-y-4">{upcomingEvents.length > 0 ? upcomingEvents.map((ev) => (<div key={ev.id} className="bg-red-900/20 border border-red-500/20 rounded-xl p-4 hover:border-red-500/40 transition-colors"><div className="flex items-center gap-2 mb-2">{ev.type === 'live_class' ? <Video className="w-3.5 h-3.5 text-red-400" /> : <Users className="w-3.5 h-3.5 text-red-400" />}<span className="text-sm font-bold text-white">{ev.title}</span></div><p className="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-3">{ev.time}</p><Button size="sm" className="w-full h-8 bg-white text-black hover:bg-gray-200 text-xs font-bold uppercase tracking-wide rounded-lg">{ev.btnText}</Button></div>)) : (<div className="text-center py-8"><Calendar className="w-12 h-12 text-gray-600 mx-auto mb-3" /><p className="text-gray-500 text-sm">No upcoming events</p></div>)}</div></div></div>
-              <WeeklyAnalysisTab weeklyTime={weeklyTime} />
-            </>
-          )}
-
-          {activeTab === 'course-analysis' && (
-            <div className="space-y-6">
-              <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-6"><div className="flex justify-between items-center mb-4"><h3 className="text-lg font-bold text-white flex items-center gap-2"><BarChart3 className="w-5 h-5 text-red-400" /> Course Analysis</h3>{activeCourse && (<button onClick={deselectCourse} className="px-4 py-2 bg-red-900/30 hover:bg-red-900/50 text-red-400 rounded-lg text-sm font-medium border border-red-500/20">Deselect</button>)}</div>{courses.length > 0 ? (<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">{courses.map((course) => { const isSelected = activeCourse?.id === course.id; return (<button key={course.id} onClick={() => isSelected ? deselectCourse() : handleCourseSelect(course)} className={`p-4 rounded-xl border transition-all duration-300 text-left relative ${isSelected ? 'bg-gradient-to-r from-red-500/20 to-red-600/20 border-red-500/30 shadow-[0_0_20px_rgba(239,68,68,0.3)] ring-2 ring-red-500/40' : 'bg-black/30 border-red-500/10 hover:border-red-500/20 hover:bg-red-900/10'}`}>{isSelected && <div className="absolute top-2 right-2 w-3 h-3 bg-red-500 rounded-full flex items-center justify-center"><CheckCircle2 className="w-2 h-2 text-white" /></div>}<h4 className="text-white font-bold mb-2 pr-6">{course.title}</h4><p className="text-gray-400 text-sm mb-2 line-clamp-2">{course.description}</p><span className="text-xs px-2 py-1 bg-red-900/30 text-red-400 rounded-full">{course.difficulty || 'All Levels'}</span></button>) })}</div>) : (<div className="text-center py-8">{courseAnalysisLoading ? <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500 mx-auto" /> : <p className="text-gray-500 text-sm">No courses found</p>}</div>)}</div>
-              {activeCourse && (
+            {/* CONTENT AREA */}
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 min-h-[500px] space-y-6">
+              {/* 1. OVERVIEW TAB */}
+              {activeTab === 'dashboard' && (
                 <>
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-4">
-                      <h4 className="text-sm font-bold text-red-400 mb-2">Overall Progress</h4>
-                      <div className="text-2xl font-black text-white">{overallProgress}%</div>
-                      <div className="w-full bg-red-900/20 rounded-full h-2 mt-2">
-                        <div className="bg-gradient-to-r from-red-500 to-red-600 h-2 rounded-full" style={{ width: `${overallProgress}%` }}></div>
+                  {/* Key Metrics */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <RichStatCard
+                      label="Problems Solved"
+                      value={stats.solved}
+                      icon={<CheckCircle2 className="w-5 h-5 text-emerald-500" />}
+                    />
+                    <RichStatCard
+                      label="Daily Streak"
+                      value={stats.streak}
+                      icon={<Zap className="w-5 h-5 text-orange-500" />}
+                      subValue="Days"
+                    />
+                    <RichStatCard
+                      label="Total XP"
+                      value={stats.topicXP}
+                      icon={<Target className="w-5 h-5 text-red-500" />}
+                    />
+                    <RichStatCard
+                      label="Leaderboard Rank"
+                      value={`#${stats.rank}`}
+                      icon={<Trophy className="w-5 h-5 text-yellow-500" />}
+                    />
+                  </div>
+
+                  {/* Upcoming Events */}
+                  <div className="p-8 rounded-3xl bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 relative overflow-hidden min-h-[30vh] flex flex-col">
+                    <div className="absolute inset-0 bg-gradient-to-br from-red-500/3 via-transparent to-orange-500/3 pointer-events-none" />
+                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
+
+                    <div className="relative z-10 flex-1 flex flex-col">
+                      <h3 className="font-bold text-white flex items-center gap-2 mb-6 text-lg">
+                        <div className="p-2 bg-blue-500/10 backdrop-blur-sm rounded-lg border border-blue-500/20">
+                          <Calendar className="w-5 h-5 text-blue-500" />
+                        </div>
+                        Upcoming Sessions
+                      </h3>
+                      <div className="space-y-3 flex-1">
+                        {upcomingEvents.length > 0 ? (
+                          upcomingEvents.map(ev => (
+                            <div
+                              key={ev.id}
+                              className="flex items-center gap-4 p-4 rounded-2xl bg-black/40 border border-zinc-800 hover:border-zinc-700 transition-colors group"
+                            >
+                              <div
+                                className={`p-3 rounded-xl ${ev.type === 'live_class' ? 'bg-red-500/10 text-red-500' : 'bg-blue-500/10 text-blue-500'}`}
+                              >
+                                {ev.type === 'live_class' ? (
+                                  <Video className="w-5 h-5" />
+                                ) : (
+                                  <Users className="w-5 h-5" />
+                                )}
+                              </div>
+                              <div className="flex-1">
+                                <h4 className="text-sm font-bold text-white group-hover:text-red-400 transition-colors">
+                                  {ev.title}
+                                </h4>
+                                <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide">
+                                  {ev.time}
+                                </p>
+                              </div>
+                              <Button
+                                size="sm"
+                                className="h-8 text-xs font-bold bg-white text-black hover:bg-zinc-200"
+                              >
+                                Join
+                              </Button>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="text-center py-8 text-zinc-500 text-sm font-medium flex-1 flex items-center justify-center">
+                            No upcoming sessions right now.
+                          </div>
+                        )}
                       </div>
-                    </div>
-                    <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-4">
-                      <h4 className="text-sm font-bold text-red-400 mb-2">Videos Completed</h4>
-                      <div className="text-2xl font-black text-white">{getCompletedLessonsCount()}</div>
-                      <div className="text-xs text-gray-500 mt-1">of {courseLessons.length} total</div>
-                    </div>
-                    <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-4">
-                      <h4 className="text-sm font-bold text-red-400 mb-2">Total Modules</h4>
-                      <div className="text-2xl font-black text-white">{courseModules.length}</div>
-                    </div>
-                    <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-4">
-                      <h4 className="text-sm font-bold text-red-400 mb-2">Total Lessons</h4>
-                      <div className="text-2xl font-black text-white">{courseLessons.length}</div>
                     </div>
                   </div>
-                  <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-6"><h4 className="text-lg font-bold text-white mb-4 flex items-center gap-2"><Video className="w-5 h-5 text-red-400" /> Course Content</h4><div className="space-y-6">{courseModules.map((module, idx) => { const moduleProgress = getModuleProgress(module.id); const isExpanded = expandedModules.has(module.id); const moduleLessons = courseLessons.filter(l => l.moduleId === module.id); return (<div key={module.id} className="bg-black/30 rounded-xl border border-red-500/10 overflow-hidden"><button onClick={() => toggleModuleExpansion(module.id)} className="w-full p-4 text-left transition-all hover:bg-black/40"><div className="flex justify-between items-start"><div className="flex-1"><div className="flex items-center gap-2 mb-1"><div className={`transition-transform ${isExpanded ? 'rotate-90' : ''}`}><ChevronRight className="w-4 h-4 text-red-400" /></div><h5 className="text-white font-bold text-lg">Module {idx + 1}: {module.title}</h5></div></div><span className="text-sm font-bold text-red-400">{moduleProgress}%</span></div><div className="w-full bg-red-900/20 rounded-full h-2 mt-3 ml-6"><div className="bg-gradient-to-r from-red-500 to-red-600 h-2 rounded-full" style={{ width: `${moduleProgress}%` }}></div></div></button>{isExpanded && (<div className="px-4 pb-4 border-t border-red-500/10 space-y-2 mt-4">{moduleLessons.map((lesson, lessonIndex) => (<div key={`${module.id}-${lesson.id}-${lessonIndex}`} className="flex items-center gap-3 p-3 bg-black/20 rounded-lg border border-red-500/5"><div className={`w-2 h-2 rounded-full ${isLessonCompleted(lesson.id) ? 'bg-emerald-500' : 'bg-gray-600'}`}></div><span className={`text-sm flex-1 ${isLessonCompleted(lesson.id) ? 'text-emerald-400' : 'text-white'}`}>{lesson.title}</span>{isLessonCompleted(lesson.id) ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <Lock className="w-4 h-4 text-gray-500" />}</div>))}</div>)}</div>); })}</div></div>
                 </>
               )}
-            </div>
-          )}
 
-          {activeTab === 'practice-arena' && (
-            <div className="space-y-6">
-              {practiceStats && (
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4"><StatCard label="Problems Solved" value={practiceStats.totalSolved} icon={<CheckCircle2 className="w-5 h-5 text-emerald-500" />} /><StatCard label="Total Problems" value={practiceStats.totalQuestions} icon={<Target className="w-5 h-5 text-blue-500" />} /><StatCard label="Success Rate" value={`${practiceStats.successRate}%`} icon={<Zap className="w-5 h-5 text-yellow-500" />} /></div>
-              )}
-              <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-6"><h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2"><Sword className="w-5 h-5 text-red-400" /> Practice Arena</h3><div className="flex flex-wrap gap-2 mb-6">{getCategories().map((category) => (<button key={category} onClick={() => setSelectedCategory(category)} className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${selectedCategory === category ? 'bg-red-500 text-white' : 'bg-black/30 text-gray-400 hover:text-white'}`}>{category}</button>))}</div></div>
-              <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-6">{practiceLoading ? (<div className="text-center py-8"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500 mx-auto" /></div>) : getFilteredProblems().length > 0 ? (<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">{getFilteredProblems().map((problem: any, problemIndex) => { const isSolved = solvedProblemIds.has(problem.id) || solvedProblemIds.has(normalizeId(problem.title)); return (<div key={`${problem.id}-${problemIndex}`} className={`bg-black/30 rounded-xl p-4 border transition-all ${isSolved ? 'border-emerald-500/30 bg-emerald-900/10' : 'border-red-500/10 hover:bg-red-900/10'}`}><div className="flex justify-between items-start mb-3"><div className="flex-1"><h4 className="text-white font-bold mb-1">{problem.title}</h4></div><div className="flex flex-col items-end gap-1"><span className={`text-xs px-2 py-1 rounded-full font-medium ${problem.difficulty === 'Easy' ? 'bg-emerald-900/30 text-emerald-400' : problem.difficulty === 'Medium' ? 'bg-yellow-900/30 text-yellow-400' : 'bg-red-900/30 text-red-400'}`}>{problem.difficulty}</span>{isSolved && <CheckCircle2 className="w-5 h-5 text-emerald-500" />}</div></div><div className="flex items-center justify-between text-xs text-gray-500"><span>{problem.pattern || "General"}</span></div></div>); })}</div>) : (<div className="text-center py-8"><Sword className="w-12 h-12 text-gray-600 mx-auto mb-3" /><p className="text-gray-500 text-sm">No practice problems available</p></div>)}</div>
-              {practiceStats && (
-                <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-6"><h4 className="text-lg font-bold text-white mb-4"><BarChart3 className="w-5 h-5 text-red-400 inline mr-2" /> Difficulty Breakdown</h4><div className="grid grid-cols-3 gap-4"><div className="text-center"><div className="text-2xl font-black text-emerald-400">{practiceStats.difficultyBreakdown.Easy}</div><p className="text-sm text-gray-400">Easy</p></div><div className="text-center"><div className="text-2xl font-black text-yellow-400">{practiceStats.difficultyBreakdown.Medium}</div><p className="text-sm text-gray-400">Medium</p></div><div className="text-center"><div className="text-2xl font-black text-red-400">{practiceStats.difficultyBreakdown.Hard}</div><p className="text-sm text-gray-400">Hard</p></div></div></div>
-              )}
-            </div>
-          )}
+              {/* 2. COURSES TAB */}
+              {activeTab === 'course-analysis' && (
+                <>
+                  {!activeCourse ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {courses.map((course, index) => (
+                        <div
+                          key={course.id}
+                          onClick={() => handleCourseSelect(course)}
+                          className="group cursor-pointer rounded-2xl border border-zinc-700/50 bg-zinc-900/40 backdrop-blur-lg hover:bg-zinc-900/60 hover:border-zinc-600/50 transition-all duration-300 overflow-hidden relative"
+                        >
+                          <div className="absolute inset-0 bg-gradient-to-br from-red-500/3 via-transparent to-orange-500/3 pointer-events-none" />
+                          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
 
-          {activeTab === 'settings' && (
-            <div className="space-y-6">
-              <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-6">
-                <h2 className="text-2xl font-bold text-white mb-4">Settings</h2>
-                <p className="text-gray-400 mb-6">Manage your account settings and preferences</p>
-
-                <div className="space-y-6">
-                  <div className="p-4 bg-[#02040a]/30 rounded-lg">
-                    <h3 className="font-medium text-white mb-4">Password Update</h3>
-
-                    {passwordError && (
-                      <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg mb-4">
-                        <p className="text-red-400 text-sm">{passwordError}</p>
-                      </div>
-                    )}
-
-                    {passwordSuccess && (
-                      <div className="p-3 bg-green-500/10 border border-green-500/20 rounded-lg mb-4">
-                        <p className="text-green-400 text-sm">{passwordSuccess}</p>
-                      </div>
-                    )}
-
-                    <div className="space-y-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">Current Password</label>
-                        <input
-                          type="password"
-                          value={passwordData.currentPassword}
-                          onChange={(e) => handlePasswordChange("currentPassword", e.target.value)}
-                          className="w-full px-4 py-2 bg-[#02040a]/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:outline-none"
-                          placeholder="Enter current password"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">New Password</label>
-                        <input
-                          type="password"
-                          value={passwordData.newPassword}
-                          onChange={(e) => handlePasswordChange("newPassword", e.target.value)}
-                          className="w-full px-4 py-2 bg-[#02040a]/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:outline-none"
-                          placeholder="Enter new password"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">Confirm New Password</label>
-                        <input
-                          type="password"
-                          value={passwordData.confirmPassword}
-                          onChange={(e) => handlePasswordChange("confirmPassword", e.target.value)}
-                          className="w-full px-4 py-2 bg-[#02040a]/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:outline-none"
-                          placeholder="Confirm new password"
-                        />
-                      </div>
-
+                          <div className="w-full flex items-center justify-between p-6 relative z-10">
+                            <div className="flex items-center gap-5">
+                              {/* Course Index Box */}
+                              <div className="h-12 w-12 shrink-0 rounded-xl bg-zinc-900/50 backdrop-blur-sm border border-zinc-700/30 flex items-center justify-center font-mono text-lg font-bold text-zinc-500 group-hover:text-white group-hover:border-zinc-600/50 transition-all">
+                                {(index + 1).toString().padStart(2, '0')}
+                              </div>
+                              <div>
+                                <h4 className="text-xl font-bold text-zinc-200 group-hover:text-white transition-colors">
+                                  {course.title}
+                                </h4>
+                                <p className="text-sm text-zinc-500 mt-1 font-medium">
+                                  {course.difficulty || 'Self-paced / Cohort-based'}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="h-8 w-8 rounded-full bg-zinc-800/50 backdrop-blur-sm flex items-center justify-center text-zinc-500 group-hover:bg-white group-hover:text-black transition-all border border-zinc-700/30">
+                              <ArrowUpRight className="w-4 h-4" />
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                      {courses.length === 0 && !courseAnalysisLoading && (
+                        <div className="col-span-2 text-center py-20 text-zinc-500">
+                          No courses available yet.
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="space-y-8 animate-in slide-in-from-right-4 duration-300">
+                      {/* Back Button */}
                       <button
-                        onClick={handlePasswordUpdate}
-                        disabled={loading || !passwordData.newPassword || !passwordData.confirmPassword}
-                        className="w-full px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        onClick={deselectCourse}
+                        className="group flex items-center gap-2 text-sm font-bold text-zinc-500 hover:text-white transition-colors"
                       >
-                        {loading ? "Updating..." : "Update Password"}
+                        <div className="p-2 rounded-full bg-zinc-900 group-hover:bg-zinc-800 border border-zinc-800 transition-colors">
+                          <X className="w-4 h-4" />
+                        </div>
+                        Back to Course List
                       </button>
+
+                      {/* Course Header */}
+                      <div className="relative overflow-hidden rounded-3xl border border-zinc-700/50 bg-zinc-900/40 backdrop-blur-lg p-8">
+                        <div className="absolute inset-0 bg-gradient-to-br from-red-500/3 via-transparent to-orange-500/3 pointer-events-none" />
+                        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
+
+                        <div className="relative z-10">
+                          <h2 className="text-4xl font-black text-white mb-6 tracking-tight">
+                            {activeCourse.title}
+                          </h2>
+
+                          {/* Progress Bar */}
+                          <div className="flex flex-col gap-3 mb-8">
+                            <div className="flex justify-between items-end">
+                              <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">
+                                Overall Progress
+                              </span>
+                              <span className="text-2xl font-black text-white">
+                                {overallProgress}%
+                              </span>
+                            </div>
+                            <div className="w-full bg-zinc-800/50 h-2 rounded-full overflow-hidden">
+                              <div
+                                className="bg-white h-full rounded-full transition-all duration-1000 ease-out shadow-[0_0_15px_rgba(255,255,255,0.3)]"
+                                style={{ width: `${overallProgress}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Stats Grid */}
+                          <div className="grid grid-cols-3 gap-4">
+                            {[
+                              { label: 'Lessons Completed', val: getCompletedLessonsCount() },
+                              { label: 'Total Lessons', val: courseLessons.length },
+                              { label: 'Total Modules', val: courseModules.length },
+                            ].map((stat, i) => (
+                              <div
+                                key={i}
+                                className="bg-zinc-900/50 backdrop-blur-sm border border-zinc-700/30 rounded-2xl p-4 text-center relative overflow-hidden"
+                              >
+                                <div className="absolute inset-0 bg-gradient-to-br from-red-500/2 via-transparent to-orange-500/2 pointer-events-none" />
+                                <div className="relative z-10">
+                                  <div className="text-2xl font-black text-white">{stat.val}</div>
+                                  <div className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
+                                    {stat.label}
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Module List (Clean UI) */}
+                      <div className="flex flex-col gap-3">
+                        {courseModules.map((module, i) => {
+                          const modProgress = getModuleProgress(module.id);
+                          const isOpen = expandedModules.has(module.id);
+
+                          return (
+                            <div
+                              key={module.id}
+                              className={`
+                                rounded-2xl transition-all duration-300 overflow-hidden relative
+                                ${
+                                  isOpen
+                                    ? 'bg-zinc-900/40 backdrop-blur-lg ring-1 ring-zinc-700/50 border border-zinc-700/30'
+                                    : 'bg-zinc-900/20 backdrop-blur-md hover:bg-zinc-900/30 border border-zinc-800/50'
+                                }
+                              `}
+                            >
+                              {/* Background gradient overlay */}
+                              <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 via-transparent to-orange-500/5 pointer-events-none" />
+                              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.02),transparent_50%)] pointer-events-none" />
+                              <button
+                                onClick={() => toggleModuleExpansion(module.id)}
+                                className="w-full flex items-center justify-between p-5 text-left group relative z-10"
+                              >
+                                <div className="flex items-center gap-5">
+                                  <div
+                                    className={`
+                                    w-2 h-2 rounded-full transition-colors
+                                    ${
+                                      isOpen
+                                        ? 'bg-white shadow-[0_0_10px_white]'
+                                        : 'bg-zinc-700 group-hover:bg-zinc-500'
+                                    }
+                                  `}
+                                  />
+
+                                  <div>
+                                    <h4
+                                      className={`text-lg font-bold transition-colors ${
+                                        isOpen
+                                          ? 'text-white'
+                                          : 'text-zinc-400 group-hover:text-zinc-200'
+                                      }`}
+                                    >
+                                      {module.title}
+                                    </h4>
+                                    {isOpen && (
+                                      <p className="text-xs text-zinc-500 mt-1 animate-in fade-in">
+                                        {courseLessons.filter(l => l.moduleId === module.id).length}{' '}
+                                        Lessons in this module
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-4">
+                                  <span
+                                    className={`text-sm font-bold ${
+                                      modProgress === 100 ? 'text-emerald-500' : 'text-zinc-600'
+                                    }`}
+                                  >
+                                    {modProgress}%
+                                  </span>
+                                  <ChevronRight
+                                    className={`w-5 h-5 text-zinc-600 transition-transform duration-300 ${
+                                      isOpen ? 'rotate-90 text-white' : ''
+                                    }`}
+                                  />
+                                </div>
+                              </button>
+
+                              {/* Lessons Accordion */}
+                              {isOpen && (
+                                <div className="px-5 pb-5 pt-0 animate-in slide-in-from-top-2 duration-300 relative z-10">
+                                  <div className="pl-7 flex flex-col gap-2 border-l-2 border-zinc-800/50 ml-1">
+                                    {courseLessons
+                                      .filter(l => l.moduleId === module.id)
+                                      .sort((a, b) => a.order - b.order)
+                                      .map(lesson => {
+                                        const completed = isLessonCompleted(lesson.id);
+                                        return (
+                                          <div
+                                            key={lesson.id}
+                                            className="flex items-center justify-between p-3 rounded-xl hover:bg-zinc-800/50 transition-colors group/lesson cursor-pointer"
+                                          >
+                                            <div className="flex items-center gap-3">
+                                              <div
+                                                className={`w-1.5 h-1.5 rounded-full ${
+                                                  completed ? 'bg-emerald-500' : 'bg-zinc-700'
+                                                }`}
+                                              />
+                                              <span
+                                                className={`text-sm font-medium ${
+                                                  completed
+                                                    ? 'text-zinc-300 line-through decoration-zinc-600'
+                                                    : 'text-zinc-400 group-hover/lesson:text-white'
+                                                }`}
+                                                title={completed ? 'Completed' : ''}
+                                              >
+                                                {lesson.title}
+                                              </span>
+                                            </div>
+                                            {completed && (
+                                              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                                            )}
+                                          </div>
+                                        );
+                                      })}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* 3. PRACTICE ARENA TAB */}
+              {activeTab === 'practice-arena' && (
+                <div className="space-y-8">
+                  {/* Header & Stats */}
+                  <div className="flex flex-col md:flex-row items-end justify-between gap-4">
+                    <div className="w-full">
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                        <div>
+                          <h2 className="text-3xl font-black text-white tracking-tight">
+                            Practice Arena
+                          </h2>
+                          <p className="text-zinc-500 font-medium mt-1">
+                            Solve problems. Build patterns. Improve speed.
+                          </p>
+                        </div>
+                        {/* Success Rate Added Here */}
+                        <div className="flex items-center gap-4">
+                          {practiceStats && (
+                            <div className="bg-zinc-900/40 backdrop-blur-lg px-5 py-3 rounded-2xl border border-zinc-700/50 flex items-center gap-4 relative overflow-hidden">
+                              <div className="absolute inset-0 bg-gradient-to-br from-red-500/3 via-transparent to-orange-500/3 pointer-events-none" />
+                              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
+
+                              <div className="relative z-10">
+                                <div>
+                                  <div className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
+                                    Accuracy Rate
+                                  </div>
+                                  <div className="text-xl font-black text-white">
+                                    {practiceStats.successRate}%
+                                  </div>
+                                </div>
+                                <div className="h-10 w-10 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-500 border border-emerald-500/20 backdrop-blur-sm">
+                                  <Activity className="w-5 h-5" />
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Detailed Difficulty Stats */}
+                      {practiceStats && (
+                        <>
+                          <div className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">
+                            Difficulty Breakdown
+                          </div>
+                          <div className="flex gap-3 md:gap-4 flex-wrap">
+                            <div className="flex-1 min-w-[100px] max-w-[120px] px-4 py-4 bg-emerald-500/10 backdrop-blur-sm border border-emerald-500/20 rounded-xl text-emerald-500 text-xs font-bold flex flex-col items-center justify-center relative overflow-hidden h-20">
+                              <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/2 via-transparent to-emerald-500/1 pointer-events-none" />
+                              <div className="relative z-10 text-center">
+                                <span className="text-lg md:text-xl font-bold block">
+                                  {practiceStats.difficultyBreakdown.Easy}
+                                </span>
+                                <span className="block mt-1">Easy</span>
+                              </div>
+                            </div>
+                            <div className="flex-1 min-w-[100px] max-w-[120px] px-4 py-4 bg-yellow-500/10 backdrop-blur-sm border border-yellow-500/20 rounded-xl text-yellow-500 text-xs font-bold flex flex-col items-center justify-center relative overflow-hidden h-20">
+                              <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/2 via-transparent to-yellow-500/1 pointer-events-none" />
+                              <div className="relative z-10 text-center">
+                                <span className="text-lg md:text-xl font-bold block">
+                                  {practiceStats.difficultyBreakdown.Medium}
+                                </span>
+                                <span className="block mt-1">Medium</span>
+                              </div>
+                            </div>
+                            <div className="flex-1 min-w-[100px] max-w-[120px] px-4 py-4 bg-red-500/10 backdrop-blur-sm border border-red-500/20 rounded-xl text-red-500 text-xs font-bold flex flex-col items-center justify-center relative overflow-hidden h-20">
+                              <div className="absolute inset-0 bg-gradient-to-br from-red-500/2 via-transparent to-red-500/1 pointer-events-none" />
+                              <div className="relative z-10 text-center">
+                                <span className="text-lg md:text-xl font-bold block">
+                                  {practiceStats.difficultyBreakdown.Hard}
+                                </span>
+                                <span className="block mt-1">Hard</span>
+                              </div>
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* LEETCODE STYLE FILTER BAR with BLUR BACKGROUND */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {categories.map(cat => (
+                      <button
+                        key={cat}
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`
+                            px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-300 border backdrop-blur-md
+                            ${
+                              selectedCategory === cat
+                                ? 'bg-white text-black border-white shadow-[0_0_15px_rgba(255,255,255,0.2)] scale-105'
+                                : 'bg-white/5 border-white/10 text-zinc-400 hover:bg-white/10 hover:border-white/20 hover:text-white'
+                            }
+                        `}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Problem List */}
+                  <div className="bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 rounded-3xl overflow-hidden min-h-[400px] relative">
+                    <div className="absolute inset-0 bg-gradient-to-br from-red-500/3 via-transparent to-orange-500/3 pointer-events-none" />
+                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
+
+                    <div className="relative z-10">
+                      <div className="grid grid-cols-12 gap-4 p-4 border-b border-zinc-800 bg-zinc-900/50 text-xs font-bold text-zinc-500 uppercase tracking-widest">
+                        <div className="col-span-1 text-center">Status</div>
+                        <div className="col-span-7">Problem Statement</div>
+                        <div className="col-span-2 text-center">Difficulty</div>
+                        <div className="col-span-2 text-center">Open</div>
+                      </div>
+
+                      <div className="divide-y divide-zinc-800/50">
+                        {getFilteredProblems().length > 0 ? (
+                          getFilteredProblems().map((problem: any, idx: number) => {
+                            const isSolved =
+                              solvedProblemIds.has(problem.id) ||
+                              solvedProblemIds.has(normalizeId(problem.title));
+                            const diffColor =
+                              problem.difficulty === 'Easy'
+                                ? 'text-emerald-500 bg-emerald-500/10'
+                                : problem.difficulty === 'Hard'
+                                  ? 'text-red-500 bg-red-500/10'
+                                  : 'text-yellow-500 bg-yellow-500/10';
+
+                            return (
+                              <div
+                                key={idx}
+                                className="grid grid-cols-12 gap-4 p-4 items-center hover:bg-zinc-900/40 transition-colors group"
+                              >
+                                <div className="col-span-1 flex justify-center">
+                                  {isSolved ? (
+                                    <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                                  ) : (
+                                    <div className="w-5 h-5 rounded-full border-2 border-zinc-800 group-hover:border-zinc-600" />
+                                  )}
+                                </div>
+                                <div className="col-span-7">
+                                  <h4 className="text-sm font-bold text-zinc-300 group-hover:text-white transition-colors cursor-pointer truncate">
+                                    {idx + 1}. {problem.title}
+                                  </h4>
+                                </div>
+                                <div className="col-span-2 flex justify-center">
+                                  <span
+                                    className={`text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wide ${diffColor}`}
+                                  >
+                                    {problem.difficulty || 'Medium'}
+                                  </span>
+                                </div>
+                                <div className="col-span-2 flex justify-center">
+                                  <button className="p-2 rounded-lg bg-zinc-800 hover:bg-white hover:text-black transition-all text-zinc-400">
+                                    <ArrowUpRight className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })
+                        ) : (
+                          <div className="p-12 text-center text-zinc-500">
+                            <Sword className="w-12 h-12 mx-auto mb-4 opacity-20" />
+                            <p>No problems available for this pattern yet.</p>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
+              )}
+
+              {/* 4. SETTINGS TAB (CLEAN UI & WORKING) */}
+              {activeTab === 'settings' && (
+                <div className="flex justify-center items-start pt-10">
+                  <div className="w-full max-w-lg bg-zinc-900/50 backdrop-blur-xl border border-zinc-800 rounded-3xl p-8 relative overflow-hidden">
+                    {/* Decorative Blob */}
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-red-500/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" />
+
+                    <div className="flex items-center gap-3 mb-8">
+                      <div className="p-3 bg-red-500/10 rounded-xl text-red-500">
+                        <ShieldCheck className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-black text-white">Account Security</h3>
+                        <p className="text-zinc-500 text-sm">Manage your password and security</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-5">
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold text-zinc-400 uppercase tracking-wide ml-1">
+                          New Password
+                        </label>
+                        <input
+                          type="password"
+                          placeholder="Min. 6 characters"
+                          value={passwordData.newPassword}
+                          onChange={e => handlePasswordChange('newPassword', e.target.value)}
+                          className="w-full bg-black/40 border border-zinc-700 rounded-xl p-4 text-white focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none transition-all placeholder:text-zinc-700"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold text-zinc-400 uppercase tracking-wide ml-1">
+                          Confirm Password
+                        </label>
+                        <input
+                          type="password"
+                          placeholder="Re-enter password"
+                          value={passwordData.confirmPassword}
+                          onChange={e => handlePasswordChange('confirmPassword', e.target.value)}
+                          className="w-full bg-black/40 border border-zinc-700 rounded-xl p-4 text-white focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none transition-all placeholder:text-zinc-700"
+                        />
+                      </div>
+
+                      {passwordError && (
+                        <div className="bg-red-500/10 border border-red-500/20 text-red-500 p-3 rounded-lg text-sm font-bold flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4" /> {passwordError}
+                        </div>
+                      )}
+                      {passwordSuccess && (
+                        <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 p-3 rounded-lg text-sm font-bold flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4" /> {passwordSuccess}
+                        </div>
+                      )}
+
+                      <div className="pt-2">
+                        <Button
+                          onClick={handlePasswordUpdate}
+                          disabled={loading || !passwordData.newPassword}
+                          className={`w-full font-bold py-4 rounded-xl transition-all ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:scale-[1.02]'} bg-white text-black hover:bg-zinc-200`}
+                        >
+                          {loading ? 'Updating Security...' : 'Save New Password'}
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* === RIGHT COLUMN (SIDEBAR) === */}
+          <div className="lg:col-span-4 flex flex-col gap-6">
+            {/* Weekly Analysis Chart */}
+            <WeeklyAnalysisChart weeklyTime={weeklyTime} />
+
+            {/* Profile/Quick Actions */}
+            <div className="bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 rounded-3xl p-6 relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-red-500/3 via-transparent to-orange-500/3 pointer-events-none" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
+
+              <div className="relative z-10">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="h-12 w-12 rounded-full bg-gradient-to-br from-red-500 to-orange-500 p-[1px]">
+                    <img
+                      src={user.photoURL || '/default-profile.png'}
+                      className="rounded-full bg-black h-full w-full object-cover"
+                      alt="Profile"
+                    />
+                  </div>
+                  <div>
+                    {/* PREMIUM BADGE ADDED HERE */}
+                    <div className="flex items-center gap-2">
+                      <div className="font-bold text-white text-lg">{user.displayName}</div>
+                      <div className="bg-gradient-to-r from-yellow-400 to-orange-500 text-black text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 shadow-lg shadow-orange-500/20">
+                        <Crown className="w-3 h-3 fill-black" /> PRO
+                      </div>
+                    </div>
+                    <div className="text-xs text-zinc-500 font-mono mt-0.5">{user.email}</div>
+                  </div>
+                </div>
+                <Button
+                  onClick={handleSignOut}
+                  className="w-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold py-3 rounded-xl flex items-center justify-center gap-2"
+                >
+                  <LogOut className="w-4 h-4" /> Log Out
+                </Button>
               </div>
             </div>
-          )}
-        </main>
+          </div>
+        </div>
       </div>
+      <Footer />
     </AppShell>
-  );
-}
-
-function StatCard({ label, value, suffix, icon }: any) {
-  return (
-    <div className="bg-black/50 backdrop-blur-sm border border-red-500/10 rounded-2xl p-5 flex flex-col justify-between hover:border-red-500/30 transition-all duration-300 group">
-      <div className="flex justify-between items-start mb-4">
-        <span className="text-[10px] font-bold text-red-400 uppercase tracking-widest">{label}</span>
-        <span className="opacity-80 grayscale group-hover:grayscale-0 transition-all">{icon}</span>
-      </div>
-      <div className="text-3xl font-black italic text-white tracking-tighter">{value} {suffix && <span className="text-base not-italic text-gray-500 font-medium ml-1">{suffix}</span>}</div>
-    </div>
   );
 }

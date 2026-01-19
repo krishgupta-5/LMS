@@ -104,7 +104,10 @@ export default function CohortPageUI({ courses }: { courses?: any[] }) {
   }, [coursesArray, selectedCategory]);
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans selection:bg-red-500/30 flex flex-col relative overflow-x-hidden">
+    <div
+      className="min-h-screen bg-black text-white selection:bg-red-500/30 flex flex-col relative overflow-x-hidden"
+      style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+    >
       <div className="fixed inset-0 pointer-events-none z-0 bg-black" />
 
       <main className="relative z-10 flex-grow pt-28 pb-12">

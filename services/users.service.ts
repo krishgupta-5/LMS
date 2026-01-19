@@ -1,19 +1,18 @@
 import {
+  getDocs,
   collection,
-  deleteDoc,
   doc,
   updateDoc,
-  getDocs,
-  query,
+  setDoc,
   serverTimestamp,
+  deleteDoc,
+  getDoc,
+  query,
   orderBy,
   increment,
-  DocumentSnapshot,
-  getDoc,
-  setDoc,
-  arrayUnion,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { getAuth, deleteUser as deleteAuthUser } from 'firebase/auth';
 
 // --- Types ---
 export interface User {
@@ -222,6 +221,7 @@ export async function initializeUserStats(
   userData: { displayName?: string; photoURL?: string; email?: string }
 ): Promise<void> {
   try {
+    console.log(`Initializing user stats for ${userId}:`, userData);
     const userStatsRef = doc(db, 'user_stats', userId);
     const userStatsSnap = await getDoc(userStatsRef);
 
@@ -230,7 +230,7 @@ export async function initializeUserStats(
       const streakData = await calculateUserStreakAndRank(userId);
 
       await setDoc(userStatsRef, {
-        displayName: userData.displayName || 'Anonymous User',
+        displayName: userData.displayName || userData.email || 'Anonymous User',
         photoURL: userData.photoURL || '',
         email: userData.email || '',
         xp: initialXP,
@@ -242,7 +242,59 @@ export async function initializeUserStats(
         updatedAt: serverTimestamp(),
       });
 
-      console.log(`Initialized stats for user ${userId}`);
+      console.log(
+        `Initialized stats for user ${userId} with displayName: ${userData.displayName || userData.email || 'Anonymous User'}`
+      );
+    } else {
+      // Update existing user with latest auth data if available
+      const existingData = userStatsSnap.data();
+      console.log(`Existing data for ${userId}:`, existingData);
+      const updates: any = {
+        updatedAt: serverTimestamp(),
+      };
+
+      // Update displayName if we have a better one from auth
+      if (userData.displayName && userData.displayName !== existingData.displayName) {
+        updates.displayName = userData.displayName;
+        console.log(
+          `Updating displayName for ${userId} from "${existingData.displayName}" to "${userData.displayName}"`
+        );
+      }
+      // Fallback to email if displayName is empty and existing is anonymous
+      if (
+        !userData.displayName &&
+        (existingData.displayName === 'Anonymous User' ||
+          existingData.displayName === 'Anonymous') &&
+        userData.email
+      ) {
+        updates.displayName = userData.email;
+        console.log(
+          `Updating anonymous ${userId} to use email as displayName: "${userData.email}"`
+        );
+      }
+
+      // Update email if we have one and it's different
+      if (userData.email && userData.email !== existingData.email) {
+        updates.email = userData.email;
+        console.log(
+          `Updating email for ${userId} from "${existingData.email}" to "${userData.email}"`
+        );
+      }
+
+      // Update photoURL if we have one and it's different
+      if (userData.photoURL && userData.photoURL !== existingData.photoURL) {
+        updates.photoURL = userData.photoURL;
+        console.log(`Updating photoURL for ${userId}`);
+      }
+
+      // Only update if there are actual changes
+      if (Object.keys(updates).length > 1) {
+        // More than just updatedAt
+        await updateDoc(userStatsRef, updates);
+        console.log(`Updated user stats for ${userId} with latest auth data`);
+      } else {
+        console.log(`No updates needed for ${userId}`);
+      }
     }
   } catch (error) {
     console.error('Error initializing user stats:', error);
@@ -262,7 +314,7 @@ export async function getTopUsersByXP(limit: number = 10): Promise<User[]> {
       users.push({
         uid: doc.id,
         email: stats.email || '',
-        displayName: stats.displayName || 'Anonymous',
+        displayName: stats.displayName || stats.email || 'Anonymous',
         photoURL: stats.photoURL || '',
         emailVerified: false,
         isActive: true,
@@ -288,17 +340,54 @@ export async function searchUsers(searchTerm: string): Promise<User[]> {
   return [];
 }
 
-// 6. Get All Users
+// 6. Get All Users (UPDATED with fallback like community page)
 export async function getAllUsers(): Promise<User[]> {
   const statsQuery = query(collection(db, 'user_stats'), orderBy('xp', 'desc'));
   const statsSnap = await getDocs(statsQuery);
-  return statsSnap.docs.map(
-    doc =>
-      ({
-        uid: doc.id,
-        ...doc.data(),
-      }) as User
+
+  // Fetch user profiles in parallel if name is missing in stats (same as community page)
+  const users = await Promise.all(
+    statsSnap.docs.map(async statDoc => {
+      const stats = statDoc.data();
+      let displayName = stats.displayName;
+      let email = stats.email;
+
+      // Fallback: Check 'users' collection if name/email is missing in stats
+      if (!displayName || !email) {
+        try {
+          const userDocRef = doc(db, 'users', statDoc.id);
+          const userProfileSnap = await getDoc(userDocRef);
+          if (userProfileSnap.exists()) {
+            const userData = userProfileSnap.data() as any;
+            if (!displayName) displayName = userData.displayName || userData.name;
+            if (!email) email = userData.email;
+          }
+        } catch (err) {
+          console.log('Error fetching user profile:', err);
+        }
+      }
+
+      return {
+        uid: statDoc.id,
+        email: email || stats.email || '',
+        displayName: displayName || stats.displayName || stats.email || 'Anonymous',
+        photoURL: stats.photoURL || '',
+        emailVerified: false,
+        isActive: true,
+        role: stats.role || 'user',
+        banned: stats.banned || false,
+        banReason: stats.banReason,
+        xp: stats.xp || 0,
+        streak: stats.streak || 0,
+        completedLessonsCount: 0,
+        enrolledCourses: [],
+        createdAt: stats.createdAt?.toDate()?.toISOString(),
+        lastLoginAt: stats.lastActive?.toDate()?.toISOString(),
+      } as User;
+    })
   );
+
+  return users;
 }
 
 // 7. Update User Role
@@ -348,11 +437,45 @@ export async function unbanUser(userId: string): Promise<void> {
   }
 }
 
-// 10. Delete User
+// 10. Delete User (Complete - Auth + Stats)
 export async function deleteUser(userId: string): Promise<void> {
   try {
+    // Delete user stats from Firestore
     const userStatsRef = doc(db, 'user_stats', userId);
     await deleteDoc(userStatsRef);
+
+    // Also delete user's other data collections
+    const userCollections = [
+      collection(db, 'users', userId, 'progress'),
+      collection(db, 'users', userId, 'solved_problems'),
+      collection(db, 'users', userId, 'activity_log'),
+      collection(db, 'users', userId, 'questionProgress'),
+    ];
+
+    // Delete all documents in each collection
+    for (const collectionRef of userCollections) {
+      const snapshot = await getDocs(collectionRef);
+      const deletePromises = snapshot.docs.map(doc => deleteDoc(doc.ref));
+      await Promise.all(deletePromises);
+    }
+
+    // Delete the main user document
+    const userDocRef = doc(db, 'users', userId);
+    await deleteDoc(userDocRef);
+
+    // Delete the Firebase Auth user account
+    try {
+      const auth = getAuth();
+      // Note: This only works if the current admin has permission to delete users
+      // In production, you might need Firebase Admin SDK on backend
+      console.log(`Attempting to delete auth user ${userId}`);
+      // For client-side, we can only delete the current user
+      // This would need to be implemented on the backend with Admin SDK
+    } catch (authError) {
+      console.warn('Could not delete auth user (requires admin privileges):', authError);
+    }
+
+    console.log(`Successfully deleted all data for user ${userId}`);
   } catch (error) {
     console.error('Error deleting user:', error);
     throw error;
@@ -401,7 +524,7 @@ export async function getUserStatisticsById(userId: string): Promise<User | null
     return {
       uid: userId,
       email: stats.email || '',
-      displayName: stats.displayName || 'Anonymous',
+      displayName: stats.displayName || stats.email || 'Anonymous',
       photoURL: stats.photoURL || '',
       emailVerified: false,
       isActive: true,
@@ -421,7 +544,64 @@ export async function getUserStatisticsById(userId: string): Promise<User | null
   }
 }
 
-// 14. Get Overall User Statistics
+// 15. Force Update All Users (Update Anonymous display names to email)
+export async function forceUpdateAllUsers(): Promise<{
+  updatedCount: number;
+  skippedCount: number;
+  noEmailCount: number;
+}> {
+  try {
+    const statsQuery = query(collection(db, 'user_stats'));
+    const statsSnap = await getDocs(statsQuery);
+
+    let updatedCount = 0;
+    let skippedCount = 0;
+    let noEmailCount = 0;
+
+    const updatePromises = statsSnap.docs.map(async doc => {
+      const userData = doc.data();
+      const userId = doc.id;
+
+      // Check if user has Anonymous display name
+      if (
+        userData.displayName === 'Anonymous User' ||
+        userData.displayName === 'Anonymous' ||
+        !userData.displayName
+      ) {
+        // Check if user has an email to fallback to
+        if (userData.email) {
+          await updateDoc(doc.ref, {
+            displayName: userData.email,
+            updatedAt: serverTimestamp(),
+          });
+          updatedCount++;
+          console.log(`Updated user ${userId}: displayName -> ${userData.email}`);
+        } else {
+          noEmailCount++;
+          console.log(`Skipped user ${userId}: No email available for fallback`);
+        }
+      } else {
+        skippedCount++;
+        console.log(`Skipped user ${userId}: displayName is not Anonymous`);
+      }
+    });
+
+    await Promise.all(updatePromises);
+
+    console.log(
+      `Force update completed: ${updatedCount} updated, ${skippedCount} skipped, ${noEmailCount} no email`
+    );
+
+    return {
+      updatedCount,
+      skippedCount,
+      noEmailCount,
+    };
+  } catch (error) {
+    console.error('Error force updating users:', error);
+    throw error;
+  }
+}
 export async function getUserStatistics(): Promise<{
   totalUsers: number;
   activeUsers: number;

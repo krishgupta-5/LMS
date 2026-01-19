@@ -1,7 +1,6 @@
 'use client';
 
 import { useAuthGuard } from '@/lib/useAuthGuard';
-import AppShell from '@/components/ui/AppShell';
 import { useEffect, useState } from 'react';
 import { getUserProblemStats, ProblemStats } from '@/services/dashboard.service';
 
@@ -42,7 +41,7 @@ export default function PracticeArenaPage() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen font-sans text-gray-100 bg-[#02040a]">
+    <div className="min-h-screen text-gray-100 bg-[#02040a] font-sans">
       {/* Animated blue background like main website */}
       <div className="fixed inset-0 -z-40 pointer-events-none overflow-hidden flex justify-center items-center">
         <div className="absolute top-[-10%] w-[70vw] h-[70vh] bg-blue-700/10 blur-[130px] rounded-full animate-pulse" />
