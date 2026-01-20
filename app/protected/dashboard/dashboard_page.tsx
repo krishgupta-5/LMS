@@ -576,7 +576,7 @@ export default function DashboardPage() {
                         </div>
                         Upcoming Sessions
                       </h3>
-                      <div className="space-y-3 flex-1">
+                      <div className="space-y-3 flex-1 overflow-y-auto scrollbar-hide">
                         {upcomingEvents.length > 0 ? (
                           upcomingEvents.map(ev => (
                             <div

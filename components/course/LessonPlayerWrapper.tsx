@@ -367,9 +367,9 @@ export default function LessonPlayerWrapper({
               </button>
             </div>
           </div>
-          <p className="text-sm text-gray-400 leading-relaxed max-w-4xl">
+          <div className="text-sm text-gray-400 leading-relaxed max-w-4xl">
             <MarkdownRenderer content={lesson.description || ''} />
-          </p>
+          </div>
         </div>
 
         {/* Resources (Same as before) */}

@@ -104,8 +104,43 @@ export default function CommunityPage() {
   // Format Helper
   const formatDate = (timestamp: any) => {
     if (!timestamp) return 'Today';
-    const date = timestamp.toDate ? timestamp.toDate() : new Date();
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const announcementDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+    // If it's today, show "Today"
+    if (announcementDate.getTime() === today.getTime()) {
+      return 'Today';
+    }
+
+    // If it's yesterday, show "Yesterday"
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (announcementDate.getTime() === yesterday.getTime()) {
+      return 'Yesterday';
+    }
+
+    // Otherwise show formatted date
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined,
+    });
+  };
+
+  // Format full date with time for hover tooltip
+  const formatFullDate = (timestamp: any) => {
+    if (!timestamp) return new Date().toLocaleString();
+    const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+    return date.toLocaleString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
   };
 
   if (loading)
@@ -377,9 +412,15 @@ export default function CommunityPage() {
                         >
                           <AlertCircle className="w-3 h-3" /> {ann.type || 'Update'}
                         </span>
-                        <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">
-                          {formatDate(ann.timestamp)}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-3 h-3 text-zinc-500" />
+                          <span
+                            className="text-xs font-bold text-zinc-400 uppercase tracking-widest cursor-help hover:text-zinc-300 transition-colors"
+                            title={formatFullDate(ann.timestamp)}
+                          >
+                            {formatDate(ann.timestamp)}
+                          </span>
+                        </div>
                       </div>
                       <h3 className="text-2xl sm:text-3xl font-bold text-white mb-6">
                         {ann.title}

@@ -206,6 +206,7 @@ export default function AdminDashboard() {
     type: 'info',
     link: '',
     linkLabel: '',
+    date: '',
   });
   const [editingAnnId, setEditingAnnId] = useState<string | null>(null);
 
@@ -894,14 +895,20 @@ Babua Plus Team`
     setIsSubmitting(true);
     try {
       if (editingAnnId) {
-        await updateDoc(doc(db, 'announcements', editingAnnId), { ...annForm });
+        await updateDoc(doc(db, 'announcements', editingAnnId), {
+          ...annForm,
+          timestamp: annForm.date ? new Date(annForm.date) : serverTimestamp(),
+        });
         setEditingAnnId(null);
         showToast('Announcement updated', 'success');
       } else {
-        await addDoc(collection(db, 'announcements'), { ...annForm, timestamp: serverTimestamp() });
+        await addDoc(collection(db, 'announcements'), {
+          ...annForm,
+          timestamp: annForm.date ? new Date(annForm.date) : serverTimestamp(),
+        });
         showToast('Announcement posted', 'success');
       }
-      setAnnForm({ title: '', message: '', type: 'info', link: '', linkLabel: '' });
+      setAnnForm({ title: '', message: '', type: 'info', link: '', linkLabel: '', date: '' });
       fetchAllData();
     } catch (error) {
       showToast('Failed to post announcement', 'error');
@@ -916,6 +923,11 @@ Babua Plus Team`
       type: ann.type || 'info',
       link: ann.link || '',
       linkLabel: ann.linkLabel || '',
+      date: ann.timestamp
+        ? ann.timestamp.toDate
+          ? ann.timestamp.toDate().toISOString().split('T')[0]
+          : new Date(ann.timestamp).toISOString().split('T')[0]
+        : '',
     });
     setEditingAnnId(ann.id);
   };
@@ -936,7 +948,7 @@ Babua Plus Team`
   };
   const handleCancelAnnEdit = () => {
     setEditingAnnId(null);
-    setAnnForm({ title: '', message: '', type: 'info', link: '', linkLabel: '' });
+    setAnnForm({ title: '', message: '', type: 'info', link: '', linkLabel: '', date: '' });
   };
   const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -2471,6 +2483,18 @@ Babua Plus Team`
                             value={annForm.linkLabel}
                             onChange={e => setAnnForm({ ...annForm, linkLabel: e.target.value })}
                           />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-xs font-bold text-zinc-400 uppercase">
+                            Announcement Date
+                          </label>
+                          <input
+                            type="date"
+                            className="w-full rounded-xl border border-zinc-700 bg-black p-3 text-sm text-white focus:border-red-500 outline-none"
+                            value={annForm.date}
+                            onChange={e => setAnnForm({ ...annForm, date: e.target.value })}
+                          />
+                          <p className="text-xs text-zinc-500">Leave empty to use current date</p>
                         </div>
                         <Button type="submit" disabled={isSubmitting} fullWidth>
                           {isSubmitting

@@ -39,6 +39,7 @@ import {
   CodeSnippet,
 } from '@/services/codeEditor.service';
 import { useAuthGuard } from '@/lib/useAuthGuard';
+import { useAlert } from '@/components/ui/Alert';
 
 // --- STARTER TEMPLATES ---
 const STARTER_CODE: Record<string, string> = {
@@ -55,6 +56,7 @@ const STARTER_CODE: Record<string, string> = {
 
 export default function CodeEditor() {
   const user = useAuthGuard();
+  const { showAlert } = useAlert();
 
   // --- STATE ---
   const [language, setLanguage] = useState('javascript');
@@ -223,24 +225,101 @@ export default function CodeEditor() {
   };
 
   const handleSave = async () => {
-    if (!user) return alert('Login to save.');
-    const title = prompt('Snippet Name:', 'Untitled');
-    if (!title) return;
+    if (!user) {
+      await showAlert({
+        title: 'Authentication Required',
+        message: 'Please login to save your code snippets.',
+        type: 'warning',
+        actions: [
+          {
+            text: 'OK',
+            variant: 'primary',
+            onClick: () => {},
+          },
+        ],
+      });
+      return;
+    }
+
+    const result = await showAlert({
+      title: 'Snippet Name',
+      message: 'Please enter a name for your snippet:',
+      type: 'prompt',
+      defaultValue: 'Untitled',
+      placeholder: 'Enter snippet name...',
+      actions: [
+        {
+          text: 'Cancel',
+          variant: 'secondary',
+          onClick: () => {},
+        },
+        {
+          text: 'OK',
+          variant: 'primary',
+          onClick: value => value,
+        },
+      ],
+    });
+
+    if (!result) return;
+
     setIsSaving(true);
     try {
-      await saveSnippet(user.uid, title, language, code);
+      await saveSnippet(user.uid, result, language, code);
       refreshSnippets();
-    } catch {
-      alert('Failed to save.');
+      await showAlert({
+        title: 'Success',
+        message: 'Your code snippet has been saved successfully.',
+        type: 'success',
+        actions: [
+          {
+            text: 'OK',
+            variant: 'primary',
+            onClick: () => {},
+          },
+        ],
+      });
+    } catch (error) {
+      await showAlert({
+        title: 'Save Failed',
+        message: 'Failed to save your snippet. Please try again.',
+        type: 'error',
+        actions: [
+          {
+            text: 'OK',
+            variant: 'primary',
+            onClick: () => {},
+          },
+        ],
+      });
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!user || !confirm('Delete this snippet?')) return;
-    await deleteSnippet(user.uid, id);
-    refreshSnippets();
+    if (!user) return;
+
+    await showAlert({
+      title: 'Delete Snippet',
+      message: 'Are you sure you want to delete this snippet? This action cannot be undone.',
+      type: 'warning',
+      actions: [
+        {
+          text: 'Cancel',
+          variant: 'secondary',
+          onClick: () => {},
+        },
+        {
+          text: 'Delete',
+          variant: 'primary',
+          onClick: async () => {
+            await deleteSnippet(user.uid, id);
+            refreshSnippets();
+          },
+        },
+      ],
+    });
   };
 
   // --- STYLES ---

@@ -161,7 +161,7 @@ export default function LandingPage() {
 
           {/* Logo Container */}
           <div
-            className="relative w-40 h-40 md:w-64 md:h-64 mx-auto mb-8 animate-in zoom-in-50 duration-700 cursor-pointer"
+            className="relative w-32 h-32 md:w-52 md:h-52 mx-auto mb-8 animate-in zoom-in-50 duration-700 cursor-pointer"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
             <div className="absolute inset-0 bg-orange-600/30 blur-[80px] rounded-full" />
