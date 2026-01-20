@@ -254,10 +254,9 @@ export default function TimeArenaPage() {
                     onClick={() => setCurrentView(tab.id)}
                     className={`
                       flex-1 px-6 py-2.5 rounded-xl text-sm font-black whitespace-nowrap transition-all duration-300 flex items-center justify-center gap-2
-                      ${
-                        currentView === tab.id
-                          ? 'bg-zinc-800 text-white shadow-lg shadow-black/50'
-                          : 'text-zinc-500 font-black hover:text-zinc-300 hover:bg-zinc-900/50'
+                      ${currentView === tab.id
+                        ? 'bg-zinc-800 text-white shadow-lg shadow-black/50'
+                        : 'text-zinc-500 font-black hover:text-zinc-300 hover:bg-zinc-900/50'
                       }
                     `}
                   >
@@ -575,21 +574,21 @@ function TimerView({
   return (
     <div className="h-full flex flex-col gap-4">
       {/* 1. TIMER HUD (Top Section) */}
-      <div className="h-3/5 relative overflow-hidden rounded-3xl border border-zinc-700/50 bg-zinc-900/40 backdrop-blur-lg p-3 md:p-4 text-center flex flex-col justify-start pt-4 md:pt-6">
+      <div className="flex-1 relative overflow-hidden rounded-3xl border border-zinc-700/50 bg-zinc-900/40 backdrop-blur-lg p-4 sm:p-6 text-center flex flex-col justify-start min-h-[400px] sm:min-h-[500px]">
         <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 via-transparent to-orange-500/5 pointer-events-none" />
 
         {/* Category & Config - Moved to Top */}
-        <div className="relative z-10 flex flex-wrap justify-between items-center gap-4 mb-3 md:mb-4">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 sm:mb-6">
           {/* Left Side: Category (Start of Box) */}
-          <div className="flex items-center gap-2">
-            <span className="text-zinc-500 text-xs font-black uppercase whitespace-nowrap">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <span className="text-zinc-500 text-xs sm:text-sm font-black uppercase whitespace-nowrap">
               What are you working on?
             </span>
             <select
               value={category}
               onChange={e => setCategory(e.target.value)}
               disabled={isActive}
-              className="bg-zinc-800 text-white font-black py-1.5 px-3 rounded-lg border border-zinc-700 focus:border-orange-500 outline-none disabled:opacity-50 appearance-none cursor-pointer hover:bg-zinc-700 transition-colors text-xs"
+              className="bg-zinc-800 text-white font-black py-2 px-3 sm:py-1.5 sm:px-3 rounded-lg border border-zinc-700 focus:border-orange-500 outline-none disabled:opacity-50 appearance-none cursor-pointer hover:bg-zinc-700 transition-colors text-xs sm:text-sm w-full sm:w-auto"
             >
               {['Coding', 'Debugging', 'Learning', 'System Design', 'Project'].map(c => (
                 <option key={c} value={c}>
@@ -600,7 +599,7 @@ function TimerView({
           </div>
 
           {/* Right Side: Duration Buttons (Time at Front/End) */}
-          <div className="flex gap-1 flex-wrap justify-end">
+          <div className="flex flex-wrap gap-1 sm:gap-2 justify-center sm:justify-end">
             {TIMER_DURATIONS.map(dur => (
               <button
                 key={dur.label}
@@ -611,11 +610,10 @@ function TimerView({
                   }
                 }}
                 disabled={isActive}
-                className={`px-2 py-1 rounded-full text-xs font-black border transition-all ${
-                  totalDuration === dur.minutes * 60
-                    ? 'bg-white text-black border-white shadow-[0_0_10px_rgba(255,255,255,0.3)]'
-                    : 'bg-black text-zinc-500 font-black border-zinc-800 hover:text-white'
-                } ${isActive ? 'opacity-30' : ''}`}
+                className={`px-3 py-2 sm:px-2 sm:py-1 rounded-full text-xs sm:text-xs font-black border transition-all min-w-[44px] sm:min-w-0 ${totalDuration === dur.minutes * 60
+                  ? 'bg-white text-black border-white shadow-[0_0_10px_rgba(255,255,255,0.3)]'
+                  : 'bg-black text-zinc-500 font-black border-zinc-800 hover:text-white'
+                  } ${isActive ? 'opacity-30' : ''}`}
               >
                 {dur.label}
               </button>
@@ -624,40 +622,39 @@ function TimerView({
         </div>
 
         {/* Clock Display - Now Centered */}
-        <div className="flex-1 flex items-center justify-center">
+        <div className="flex-1 flex items-center justify-center py-4 sm:py-6">
           <div
-            className={`relative z-10 text-[12vw] md:text-[100px] font-black font-mono tracking-tighter tabular-nums leading-none select-none transition-all duration-500 ${isActive ? 'text-white drop-shadow-[0_0_30px_rgba(234,88,12,0.5)]' : 'text-zinc-700 font-black'}`}
+            className={`relative z-10 text-[16vw] sm:text-[12vw] md:text-[8vw] lg:text-[100px] font-black font-mono tracking-tighter tabular-nums leading-none select-none transition-all duration-500 ${isActive ? 'text-white drop-shadow-[0_0_30px_rgba(234,88,12,0.5)]' : 'text-zinc-700'}`}
           >
             {formatTime(timeLeft)}
           </div>
         </div>
 
         {/* Controls - Now Acting as Heading */}
-        <div className="relative z-10 flex flex-col items-center gap-3">
+        <div className="relative z-10 flex flex-col items-center gap-4 sm:gap-3 pb-4">
           <div className="flex justify-center gap-4">
             <button
               onClick={
                 isActive
                   ? () => {
-                      setIsActive(false);
-                      clearTimerState(user.uid);
-                    }
+                    setIsActive(false);
+                    clearTimerState(user.uid);
+                  }
                   : handleStart
               }
-              className={`h-16 w-16 rounded-xl flex items-center justify-center transition-all shadow-xl border-2 ${
-                isActive
-                  ? 'bg-zinc-800 border-orange-500/50 text-orange-500 shadow-[0_0_30px_rgba(234,88,12,0.15)]'
-                  : 'bg-white text-black border-white hover:scale-105 hover:shadow-[0_0_30px_rgba(255,255,255,0.4)]'
-              }`}
+              className={`h-20 w-20 sm:h-16 sm:w-16 rounded-xl flex items-center justify-center transition-all shadow-xl border-2 ${isActive
+                ? 'bg-zinc-800 border-orange-500/50 text-orange-500 shadow-[0_0_30px_rgba(234,88,12,0.15)]'
+                : 'bg-white text-black border-white hover:scale-105 hover:shadow-[0_0_30px_rgba(255,255,255,0.4)]'
+                }`}
             >
               {isActive ? (
-                <Pause className="w-6 h-6 fill-current" />
+                <Pause className="w-8 h-8 sm:w-6 sm:h-6 fill-current" />
               ) : (
-                <Play className="w-6 h-6 fill-current ml-1" />
+                <Play className="w-8 h-8 sm:w-6 sm:h-6 fill-current ml-1" />
               )}
             </button>
           </div>
-          <span className="text-white font-black text-lg md:text-xl text-center">
+          <span className="text-white font-black text-xl sm:text-lg md:text-xl text-center px-4">
             {isActive ? 'Pause Session' : 'Start Focus Session'}
           </span>
 
@@ -665,18 +662,18 @@ function TimerView({
             {!isActive && (
               <button
                 onClick={handleReset}
-                className="h-12 w-12 rounded-xl bg-zinc-800/50 border border-zinc-700 flex items-center justify-center text-zinc-400 font-black hover:text-white hover:bg-zinc-800 transition-all"
+                className="h-14 w-14 sm:h-12 sm:w-12 rounded-xl bg-zinc-800/50 border border-zinc-700 flex items-center justify-center text-zinc-400 font-black hover:text-white hover:bg-zinc-800 transition-all"
               >
-                <RotateCcw className="w-5 h-5" />
+                <RotateCcw className="w-6 h-6 sm:w-5 sm:h-5" />
               </button>
             )}
 
             {isActive && timeLeft !== totalDuration && (
               <button
                 onClick={() => setIsEnding(true)}
-                className="h-12 w-12 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500 hover:bg-red-500/20 transition-all"
+                className="h-14 w-14 sm:h-12 sm:w-12 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500 hover:bg-red-500/20 transition-all"
               >
-                <StopCircle className="w-5 h-5" />
+                <StopCircle className="w-6 h-6 sm:w-5 sm:h-5" />
               </button>
             )}
           </div>
@@ -684,24 +681,24 @@ function TimerView({
       </div>
 
       {/* 2. RECENT SESSIONS STRIP (FIXED: Padding added to prevent clipping) */}
-      <div className="h-48 shrink-0 bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 rounded-3xl p-6 relative overflow-hidden flex flex-col justify-center">
+      <div className="h-56 sm:h-48 shrink-0 bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 rounded-3xl p-4 sm:p-6 relative overflow-hidden flex flex-col justify-center">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
 
-        <div className="flex items-center gap-2 mb-2 relative z-10 px-2">
-          <div className="p-1.5 bg-orange-500/10 rounded-lg">
-            <History className="w-4 h-4 text-orange-500" />
+        <div className="flex items-center gap-2 mb-3 sm:mb-2 relative z-10 px-2">
+          <div className="p-1.5 sm:p-1.5 bg-orange-500/10 rounded-lg">
+            <History className="w-5 h-5 sm:w-4 sm:h-4 text-orange-500" />
           </div>
-          <h3 className="text-sm font-black text-zinc-400 uppercase tracking-widest">
+          <h3 className="text-sm sm:text-sm font-black text-zinc-400 uppercase tracking-widest">
             Recent Focus Sessions
           </h3>
         </div>
 
-        <div className="flex gap-4 overflow-x-auto pb-2 pt-2 scrollbar-hide relative z-10 h-full items-center px-2">
+        <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-2 pt-2 scrollbar-hide relative z-10 h-full items-center px-2">
           {recentSessions && recentSessions.length > 0 ? (
             recentSessions.slice(0, 10).map((s: any) => (
               <div
                 key={s.id}
-                className="min-w-[240px] h-24 bg-black/40 border border-zinc-800 p-4 rounded-2xl flex flex-col justify-between hover:border-zinc-600 transition-all group"
+                className="min-w-[200px] sm:min-w-[240px] h-24 bg-black/40 border border-zinc-800 p-3 sm:p-4 rounded-2xl flex flex-col justify-between hover:border-zinc-600 transition-all group"
               >
                 <div className="flex justify-between items-start">
                   <span className="text-white font-black group-hover:text-orange-500 transition-colors">
@@ -735,32 +732,34 @@ function TimerView({
       </div>
 
       {/* End Session Modal */}
-      {isEnding && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md rounded-3xl animate-in fade-in">
-          <div className="w-full max-w-sm p-6">
-            <h3 className="text-xl font-black text-white mb-4">End Session Early?</h3>
-            <input
-              autoFocus
-              value={endReason}
-              onChange={e => setEndReason(e.target.value)}
-              placeholder="Reason (optional)"
-              className="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-white font-black mb-4 focus:border-orange-500 outline-none"
-            />
-            <div className="flex gap-2">
-              <Button onClick={handleEndEarly} className="w-full bg-red-600 hover:bg-red-500">
-                End & Save
-              </Button>
-              <Button
-                onClick={() => setIsEnding(false)}
-                className="bg-transparent border border-zinc-700 hover:bg-zinc-800"
-              >
-                Cancel
-              </Button>
+      {
+        isEnding && (
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md rounded-3xl animate-in fade-in">
+            <div className="w-full max-w-sm p-6">
+              <h3 className="text-xl font-black text-white mb-4">End Session Early?</h3>
+              <input
+                autoFocus
+                value={endReason}
+                onChange={e => setEndReason(e.target.value)}
+                placeholder="Reason (optional)"
+                className="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-white font-black mb-4 focus:border-orange-500 outline-none"
+              />
+              <div className="flex gap-2">
+                <Button onClick={handleEndEarly} className="w-full bg-red-600 hover:bg-red-500">
+                  End & Save
+                </Button>
+                <Button
+                  onClick={() => setIsEnding(false)}
+                  className="bg-transparent border border-zinc-700 hover:bg-zinc-800"
+                >
+                  Cancel
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        )
+      }
+    </div >
   );
 }
 
@@ -963,7 +962,7 @@ function SocketOverflowView({
                   {
                     text: 'Okay',
                     variant: 'primary',
-                    onClick: () => {},
+                    onClick: () => { },
                   },
                 ],
               });
@@ -971,9 +970,8 @@ function SocketOverflowView({
             }
             setIsPosting(!isPosting);
           }}
-          className={`bg-white text-black hover:bg-zinc-200 font-black px-6 py-3 h-auto ${
-            dailyQuestionCount >= 3 ? 'opacity-50 cursor-not-allowed bg-zinc-700 text-zinc-400' : ''
-          }`}
+          className={`bg-white text-black hover:bg-zinc-200 font-black px-6 py-3 h-auto ${dailyQuestionCount >= 3 ? 'opacity-50 cursor-not-allowed bg-zinc-700 text-zinc-400' : ''
+            }`}
         >
           {isPosting ? 'Cancel' : 'Ask Question'}
         </Button>
@@ -1006,11 +1004,10 @@ function SocketOverflowView({
       <div className="flex gap-4 pb-1">
         <button
           onClick={() => setActiveTab('community')}
-          className={`pb-3 px-2 text-sm font-black transition-all ${
-            activeTab === 'community'
-              ? 'text-white border-b-2 border-white'
-              : 'text-zinc-500 hover:text-zinc-300'
-          }`}
+          className={`pb-3 px-2 text-sm font-black transition-all ${activeTab === 'community'
+            ? 'text-white border-b-2 border-white'
+            : 'text-zinc-500 hover:text-zinc-300'
+            }`}
         >
           Community
           <span className="bg-zinc-800 px-2 py-0.5 rounded-full text-xs ml-2">
@@ -1019,11 +1016,10 @@ function SocketOverflowView({
         </button>
         <button
           onClick={() => setActiveTab('mine')}
-          className={`pb-3 px-2 text-sm font-black transition-all ${
-            activeTab === 'mine'
-              ? 'text-white border-b-2 border-white'
-              : 'text-zinc-500 hover:text-zinc-300'
-          }`}
+          className={`pb-3 px-2 text-sm font-black transition-all ${activeTab === 'mine'
+            ? 'text-white border-b-2 border-white'
+            : 'text-zinc-500 hover:text-zinc-300'
+            }`}
         >
           My Questions{' '}
           <span className="bg-zinc-800 px-2 py-0.5 rounded-full text-xs ml-2">
