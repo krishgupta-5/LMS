@@ -46,11 +46,16 @@ import {
   LayoutGrid,
   Activity,
   ChevronDown,
-  Lock,
   History,
   Check,
-  Minimize2,
+  Flame,
+  Users,
+  ArrowUpRight,
 } from 'lucide-react';
+
+import MarkdownRenderer from '@/components/ui/MarkdownRenderer';
+import MarkdownInput from '@/components/ui/MarkdownInput';
+import Button from '@/components/ui/Button';
 
 // --- CONSTANTS ---
 const VIEWS = { TIMER: 'timer', TASKS: 'tasks', LEADERBOARD: 'leaderboard', SOCKET: 'socket' };
@@ -67,12 +72,7 @@ const TIMER_DURATIONS = [
   { label: '40m', minutes: 40 },
   { label: '60m', minutes: 60 },
   { label: '1.5h', minutes: 90 },
-  { label: '2h', minutes: 120 },
-  { label: '3h', minutes: 180 },
 ];
-
-import MarkdownRenderer from '@/components/ui/MarkdownRenderer';
-import MarkdownInput from '@/components/ui/MarkdownInput';
 
 // --- MAIN PAGE ---
 
@@ -84,8 +84,10 @@ export default function TimeArenaPage() {
   const [tasks, setTasks] = useState<ArenaTask[]>([]);
   const [helpRequests, setHelpRequests] = useState<HelpRequest[]>([]);
   const [recentSessions, setRecentSessions] = useState<any[]>([]);
+  const [selectedQuestionFromSidebar, setSelectedQuestionFromSidebar] =
+    useState<HelpRequest | null>(null);
 
-  // Lifted Timer State
+  // Timer State
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [timerCategory, setTimerCategory] = useState('Coding');
 
@@ -124,65 +126,19 @@ export default function TimeArenaPage() {
     };
   }, [user, isTimerActive, timerCategory]);
 
-  if (!user)
-    return (
-      <AppShell>
-        <div className="h-screen flex flex-col items-center justify-center bg-black text-zinc-500 font-mono">
-          <Loader2 className="w-12 h-12 animate-spin mb-6 text-orange-500" />
-          <span className="animate-pulse text-xl font-bold tracking-wider">ENTERING ARENA...</span>
-        </div>
-      </AppShell>
-    );
+  if (!user) return null;
 
-  const renderContent = () => {
-    switch (currentView) {
-      case VIEWS.TIMER:
-        return (
-          <TimerView
-            user={user}
-            recentSessions={recentSessions}
-            showToast={showToast}
-            isActive={isTimerActive}
-            setIsActive={setIsTimerActive}
-            category={timerCategory}
-            setCategory={setTimerCategory}
-          />
-        );
-      case VIEWS.TASKS:
-        return (
-          <TaskBoardView
-            user={user}
-            tasks={tasks}
-            onAdd={addTask}
-            onUpdate={updateTaskStatus}
-            onDelete={deleteTask}
-            onToggleSubtask={toggleSubtask}
-            showToast={showToast}
-          />
-        );
-      case VIEWS.SOCKET:
-        return (
-          <SocketOverflowView
-            user={user}
-            requests={helpRequests}
-            onPost={postHelpRequest}
-            onResolve={resolveHelpRequest}
-            onReply={addReply}
-            onAccept={acceptSolution}
-            showToast={showToast}
-          />
-        );
-      case VIEWS.LEADERBOARD:
-        return <LeaderboardView />;
-      default:
-        return null;
-    }
-  };
+  const TABS = [
+    { id: VIEWS.TIMER, label: 'Focus Timer', icon: Clock },
+    { id: VIEWS.TASKS, label: 'Task Board', icon: LayoutGrid },
+    { id: VIEWS.SOCKET, label: 'Socket Overflow', icon: Zap },
+    { id: VIEWS.LEADERBOARD, label: 'Rankings', icon: Trophy },
+  ];
 
   return (
     <AppShell>
       {/* --- BACKGROUND LAYER --- */}
-      <div className="fixed inset-0 z-0 bg-black pointer-events-none">
+      <div className="fixed inset-0 z-0 bg-black">
         <div
           className="absolute inset-0 opacity-20"
           style={{
@@ -193,175 +149,239 @@ export default function TimeArenaPage() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_10%,#000_90%)]" />
       </div>
 
-      {/* --- MAIN LAYOUT --- */}
-      {/* We use relative to allow absolute positioning of floating islands */}
-      <div className="relative z-10 h-[calc(100vh-64px)] w-full overflow-hidden">
-        {/* 1. FLOATING NAV ISLAND (Top Center) */}
-        <div className="absolute top-6 left-1/2 -translate-x-1/2 z-50 flex items-center justify-center">
-          <div className="flex items-center gap-6 px-6 py-3 bg-zinc-950/80 backdrop-blur-2xl border border-white/10 rounded-full shadow-2xl animate-in slide-in-from-top-4 duration-500">
-            {/* Brand */}
-            <div className="flex items-center gap-3 border-r border-zinc-800 pr-6">
-              <Clock className="w-6 h-6 text-orange-600 fill-orange-500/20" />
-              <h1 className="text-xl font-black tracking-tighter text-white">
-                TIME<span className="text-zinc-400">ARENA</span>
-              </h1>
+      <div
+        className="relative z-10 h-screen overflow-hidden text-gray-100 p-4 md:p-8 max-w-[1800px] mx-auto flex flex-col"
+        style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+      >
+        {/* --- SPLIT LAYOUT (Left: Header+Content | Right: Sidebar) --- */}
+        <div className="flex flex-col lg:flex-row gap-8 h-full">
+          {/* === LEFT COLUMN (Header + Dynamic View) === */}
+          <div className="flex-1 flex flex-col min-w-0 h-full">
+            {/* HEADER SECTION (Now inside left column) */}
+            <div className="shrink-0 flex flex-col gap-4 mb-4">
+              <div className="flex flex-col gap-1">
+                <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight flex items-center gap-3">
+                  Time{' '}
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500">
+                    Arena
+                  </span>
+                </h1>
+                <p className="text-zinc-500 font-black">
+                  Sync with the community. Build in public. Conquer your tasks.
+                </p>
+              </div>
+
+              {/* Tab Navigation */}
+              <div className="bg-[#0A0A0A]/90 backdrop-blur-xl p-1.5 rounded-2xl border border-zinc-800/80 flex overflow-x-auto no-scrollbar shadow-2xl w-full md:w-fit">
+                {TABS.map(tab => (
+                  <button
+                    key={tab.id}
+                    data-view={tab.id}
+                    onClick={() => setCurrentView(tab.id)}
+                    className={`
+                      flex-1 px-6 py-2.5 rounded-xl text-sm font-black whitespace-nowrap transition-all duration-300 flex items-center justify-center gap-2
+                      ${
+                        currentView === tab.id
+                          ? 'bg-zinc-800 text-white shadow-lg shadow-black/50'
+                          : 'text-zinc-500 font-black hover:text-zinc-300 hover:bg-zinc-900/50'
+                      }
+                    `}
+                  >
+                    <tab.icon
+                      className={`w-4 h-4 ${currentView === tab.id ? 'text-orange-500' : ''}`}
+                    />
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Tabs */}
-            <nav className="flex items-center gap-1">
-              <NavTab
-                active={currentView === VIEWS.TIMER}
-                onClick={() => setCurrentView(VIEWS.TIMER)}
-                icon={Clock}
-                label="Timer"
-              />
-              <NavTab
-                active={currentView === VIEWS.TASKS}
-                onClick={() => setCurrentView(VIEWS.TASKS)}
-                icon={LayoutGrid}
-                label="Tasks"
-              />
-              <NavTab
-                active={currentView === VIEWS.SOCKET}
-                onClick={() => setCurrentView(VIEWS.SOCKET)}
-                icon={Zap}
-                label="Socket"
-              />
-              <NavTab
-                active={currentView === VIEWS.LEADERBOARD}
-                onClick={() => setCurrentView(VIEWS.LEADERBOARD)}
-                icon={Trophy}
-                label="Rankings"
-              />
-            </nav>
+            {/* DYNAMIC VIEW AREA (Scrollable) */}
+            <div className="flex-1 overflow-y-auto scrollbar-hide rounded-3xl pb-20 lg:pb-0">
+              {currentView === VIEWS.TIMER && (
+                <TimerView
+                  user={user}
+                  recentSessions={recentSessions}
+                  showToast={showToast}
+                  isActive={isTimerActive}
+                  setIsActive={setIsTimerActive}
+                  category={timerCategory}
+                  setCategory={setTimerCategory}
+                />
+              )}
+
+              {currentView === VIEWS.TASKS && (
+                <TaskBoardView
+                  user={user}
+                  tasks={tasks}
+                  onAdd={addTask}
+                  onUpdate={updateTaskStatus}
+                  onDelete={deleteTask}
+                  onToggleSubtask={toggleSubtask}
+                  showToast={showToast}
+                />
+              )}
+
+              {currentView === VIEWS.SOCKET && (
+                <SocketOverflowView
+                  user={user}
+                  requests={helpRequests}
+                  onPost={postHelpRequest}
+                  onResolve={resolveHelpRequest}
+                  onReply={addReply}
+                  onAccept={acceptSolution}
+                  showToast={showToast}
+                  selectedQuestionFromSidebar={selectedQuestionFromSidebar}
+                  clearSelectedQuestion={() => setSelectedQuestionFromSidebar(null)}
+                />
+              )}
+
+              {currentView === VIEWS.LEADERBOARD && <LeaderboardView />}
+            </div>
           </div>
-        </div>
 
-        {/* 2. FLOATING LIVE ZONE (Right Side) */}
-        {/* CHANGED: bottom-6 -> bottom-32 (Makes it shorter/smaller from the bottom) */}
-        <aside className="absolute top-6 right-6 bottom-32 w-80 z-40 flex flex-col pointer-events-none">
-          {/* The Panel Container (Pointer events auto to allow interaction within) */}
-          <div className="flex-1 flex flex-col bg-zinc-950/80 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl overflow-hidden pointer-events-auto animate-in slide-in-from-right-4 duration-500">
-            {/* A. LIVE STATS */}
-            <div className="p-5 relative overflow-hidden shrink-0 border-b border-zinc-900">
-              <div className="absolute top-0 right-0 w-full h-full bg-gradient-to-b from-green-500/5 to-transparent pointer-events-none"></div>
+          {/* === RIGHT COLUMN: SIDEBAR (Starts parallel to header) === */}
+          <aside className="w-full lg:w-96 shrink-0 flex flex-col gap-6 h-full pb-20 lg:pb-0">
+            {/* 1. LIVE STATS CARD */}
+            <div className="shrink-0 bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 rounded-3xl p-4 relative overflow-hidden group">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-green-500/10 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 via-transparent to-transparent pointer-events-none" />
 
-              <div className="relative z-10 flex flex-col items-center justify-center py-2">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
-                  </span>
-                  <span className="text-[10px] font-bold text-green-500 uppercase tracking-[0.2em]">
-                    Live Zone
-                  </span>
+              <div className="relative z-10">
+                <div className="flex justify-between items-start mb-6">
+                  <div>
+                    <h3 className="text-lg font-black text-white flex items-center gap-2">
+                      <Activity className="w-5 h-5 text-green-500" /> Live Zone
+                    </h3>
+                    <p className="text-zinc-500 text-xs font-black uppercase tracking-wider mt-1">
+                      Active Now
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="relative flex h-3 w-3">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                    </span>
+                    <span className="text-2xl font-black text-white">{onlineData.count}</span>
+                  </div>
                 </div>
-                <span className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-zinc-500 tracking-tighter mb-1 relative z-10">
-                  {onlineData.count}
-                </span>
-                <span className="text-xs font-bold text-zinc-500">Students Online</span>
-              </div>
 
-              {/* Mini Breakdown Grid */}
-              <div className="mt-4 grid grid-cols-2 gap-2">
-                {Object.entries(onlineData.breakdown)
-                  .slice(0, 4)
-                  .map(([cat, num]: any) => (
-                    <div
-                      key={cat}
-                      className="bg-white/5 backdrop-blur-md border border-white/10 rounded p-2 text-center hover:bg-white/10 transition-all"
-                    >
-                      <div className="text-sm font-black text-white">{num}</div>
-                      <div className="text-[9px] text-zinc-500 uppercase font-bold truncate">
-                        {cat}
+                <div className="space-y-3">
+                  {Object.entries(onlineData.breakdown)
+                    .slice(0, 4)
+                    .map(([cat, num]: any) => (
+                      <div
+                        key={cat}
+                        className="flex items-center justify-between p-3 rounded-xl bg-zinc-800/50 border border-zinc-700/30"
+                      >
+                        <span className="text-sm font-black text-zinc-300">{cat}</span>
+                        <span className="text-xs font-black bg-white text-black px-2 py-0.5 rounded-md">
+                          {num}
+                        </span>
                       </div>
+                    ))}
+                  {Object.keys(onlineData.breakdown).length === 0 && (
+                    <div className="text-center py-4 text-zinc-500 text-xs font-black italic">
+                      No one else is online.
                     </div>
-                  ))}
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* B. ACTIVE QUESTIONS */}
-            <div className="flex-1 flex flex-col min-h-0 bg-transparent">
+            {/* 2. REQUESTS / HELP TAB (Scrollable) */}
+            <div className="flex-1 min-h-0 bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 rounded-3xl relative overflow-hidden flex flex-col">
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
+
               {/* Header */}
-              <div className="px-5 py-3 flex items-center justify-between shrink-0 bg-zinc-900/20">
-                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-2">
-                  <MessageSquare className="w-3 h-3 text-orange-500" /> Requests
-                </span>
-                <span className="text-[10px] bg-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded">
-                  {helpRequests.length}
-                </span>
+              <div className="p-6 shrink-0 border-b border-zinc-700/30 relative z-10">
+                <h3 className="font-black text-white flex items-center gap-2 text-lg">
+                  <div className="p-2 bg-orange-500/10 backdrop-blur-sm rounded-lg border border-orange-500/20">
+                    <MessageSquare className="w-5 h-5 text-orange-500" />
+                  </div>
+                  Live Requests
+                  <span className="bg-zinc-800 text-zinc-400 font-black text-xs px-2 py-0.5 rounded-full ml-auto">
+                    {helpRequests.length}
+                  </span>
+                </h3>
               </div>
 
-              <div className="flex-1 overflow-y-auto scrollbar-hide p-3 space-y-3">
+              {/* Scrollable List */}
+              <div className="flex-1 overflow-y-auto scrollbar-hide p-4 space-y-3 relative z-10">
                 {helpRequests.length > 0 ? (
                   helpRequests.map((req: any) => (
                     <div
                       key={req.id}
-                      className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-3 hover:border-white/20 transition-all group relative shadow-sm cursor-default"
+                      onClick={() => {
+                        // Switch to Socket tab and set the selected question
+                        setCurrentView(VIEWS.SOCKET);
+                        setSelectedQuestionFromSidebar(req);
+                      }}
+                      className="bg-black/20 border border-zinc-800 p-4 rounded-2xl hover:bg-black/40 hover:border-zinc-700 transition-all cursor-pointer group"
                     >
-                      <div className="flex justify-between items-start gap-2 mb-1">
-                        <span className="text-[10px] font-bold text-orange-500">
-                          {req.username}
+                      <div className="flex justify-between items-start mb-2">
+                        <span
+                          className={`text-[10px] font-black px-2 py-1 rounded border ${req.userId === user.uid ? 'bg-orange-500/10 border-orange-500/20 text-orange-500' : 'bg-zinc-800 border-zinc-700 text-zinc-400'}`}
+                        >
+                          {req.userId === user.uid ? 'YOU' : req.username}
                         </span>
-                        <span className="text-[9px] text-zinc-600">
-                          {new Date(req.createdAt?.seconds * 1000).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-black text-zinc-600">
+                            {new Date(req.createdAt?.seconds * 1000).toLocaleTimeString([], {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </span>
+                          {req.userId === user.uid && (
+                            <button
+                              onClick={e => {
+                                e.stopPropagation();
+                                resolveHelpRequest(req.id);
+                                showToast('Question resolved', 'success');
+                              }}
+                              className="text-[10px] font-black bg-green-500/10 border border-green-500/20 text-green-500 px-2 py-1 rounded hover:bg-green-500/20 transition-colors"
+                            >
+                              Resolve
+                            </button>
+                          )}
+                        </div>
                       </div>
-                      <p className="text-xs text-zinc-300 font-medium line-clamp-2 leading-relaxed mb-2">
+                      <h4 className="text-sm font-black text-zinc-200 group-hover:text-white line-clamp-1 mb-1">
                         {req.title}
+                      </h4>
+                      <p className="text-xs font-black text-zinc-500 line-clamp-2">
+                        {req.description}
                       </p>
-
-                      <div className="flex items-center justify-between mt-2 pt-2 border-t border-zinc-800/50">
-                        <span className="text-[10px] text-zinc-500 font-mono flex items-center gap-1">
-                          <MessageSquare className="w-3 h-3" /> {req.replies?.length || 0}
-                        </span>
-                        {user.uid === req.userId && (
-                          <button
-                            onClick={e => {
-                              e.stopPropagation();
-                              resolveHelpRequest(req.id);
-                              showToast('Marked as Resolved');
-                            }}
-                            className="flex items-center gap-1 text-[10px] bg-green-900/20 text-green-500 px-2 py-1 rounded border border-green-900/30 hover:bg-green-900/40 transition-colors"
-                          >
-                            <Check className="w-3 h-3" /> Resolve
-                          </button>
-                        )}
-                      </div>
+                      {req.replies?.length > 0 && (
+                        <div className="mt-3 flex items-center gap-1 text-[10px] font-black text-blue-400">
+                          <MessageSquare className="w-3 h-3" /> {req.replies.length} replies
+                        </div>
+                      )}
                     </div>
                   ))
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-10 text-zinc-700 gap-2">
-                    <Zap className="w-4 h-4 opacity-50" />
-                    <p className="text-[10px] italic">Quiet on the floor.</p>
+                  <div className="flex flex-col items-center justify-center h-full text-zinc-600 font-black">
+                    <Zap className="w-8 h-8 mb-2 opacity-20" />
+                    <p className="text-xs font-black">No active requests.</p>
                   </div>
                 )}
               </div>
             </div>
-          </div>
-        </aside>
+          </aside>
+        </div>
 
-        {/* 3. MAIN WORKSPACE (Behind Floating Elements) */}
-        {/* We add padding top to clear Nav, padding right to clear Live Zone */}
-        <main className="h-full w-full pt-24 pr-0 md:pr-96 pb-4 overflow-hidden">
-          <div className="h-full w-full max-w-[1600px] mx-auto">{renderContent()}</div>
-        </main>
-
-        {/* --- TOAST NOTIFICATION --- */}
+        {/* --- TOAST --- */}
         {toast && (
           <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] animate-in slide-in-from-bottom-5 fade-in duration-300">
             <div
-              className={`flex items-center gap-3 px-5 py-3 rounded-full border shadow-2xl backdrop-blur-2xl ${toast.type === 'success' ? 'bg-white/10 border-green-500/30 text-white' : 'bg-white/10 border-red-500/30 text-white'}`}
+              className={`flex items-center gap-3 px-5 py-3 rounded-full border shadow-2xl backdrop-blur-2xl ${toast.type === 'success' ? 'bg-zinc-900/90 border-green-500/30 text-white' : 'bg-zinc-900/90 border-red-500/30 text-white'}`}
             >
               {toast.type === 'success' ? (
                 <CheckCircle2 className="w-4 h-4 text-green-500" />
               ) : (
                 <AlertTriangle className="w-4 h-4 text-red-500" />
               )}
-              <span className="font-bold text-xs tracking-wide">{toast.message}</span>
+              <span className="font-black text-xs tracking-wide">{toast.message}</span>
             </div>
           </div>
         )}
@@ -370,29 +390,10 @@ export default function TimeArenaPage() {
   );
 }
 
-// --- NAVIGATION COMPONENT ---
-function NavTab({ active, onClick, icon: Icon, label }: any) {
-  return (
-    <button
-      onClick={onClick}
-      className={`
-              h-9 px-4 rounded-full font-bold text-xs transition-all flex items-center gap-2
-              ${
-                active
-                  ? 'bg-zinc-800 text-white shadow-lg'
-                  : 'text-zinc-500 hover:text-white hover:bg-zinc-900'
-              }
-            `}
-    >
-      <Icon className={`w-3.5 h-3.5 ${active ? 'text-orange-500' : 'text-zinc-500'}`} />
-      {label}
-    </button>
-  );
-}
+// ----------------------------------------------------------------------
+// SUB-COMPONENTS
+// ----------------------------------------------------------------------
 
-// ----------------------------------------------------------------------
-// 1. TIMER VIEW (RESIZED & BALANCED)
-// ----------------------------------------------------------------------
 function TimerView({
   user,
   recentSessions,
@@ -404,11 +405,10 @@ function TimerView({
 }: any) {
   const [timeLeft, setTimeLeft] = useState(0);
   const [totalDuration, setTotalDuration] = useState(20 * 60);
-  const [isLoading, setIsLoading] = useState(true);
   const [isEnding, setIsEnding] = useState(false);
   const [endReason, setEndReason] = useState('');
 
-  // ... Logic ...
+  // (Timer Logic preserved)
   useEffect(() => {
     if (!user?.uid) return;
     const loadState = async () => {
@@ -428,7 +428,6 @@ function TimerView({
         setTimeLeft(20 * 60);
         setTotalDuration(20 * 60);
       }
-      setIsLoading(false);
     };
     loadState();
   }, [user, setIsActive, setCategory]);
@@ -466,9 +465,7 @@ function TimerView({
     const timeSpent = totalDuration - timeLeft;
     if (timeSpent > 1) {
       await saveSession(user.uid, timeSpent, category, endReason || 'Stopped Early');
-      showToast(`Session Saved: ${Math.floor(timeSpent / 60)}m ${timeSpent % 60}s`, 'success');
-    } else {
-      showToast('Session too short to save.', 'error');
+      showToast(`Saved: ${Math.floor(timeSpent / 60)}m`, 'success');
     }
     await clearTimerState(user.uid);
     setTimeLeft(totalDuration);
@@ -482,12 +479,6 @@ function TimerView({
     await saveTimerState(user.uid, { isActive: true, endTime, totalDuration, category });
   };
 
-  const handlePause = async () => {
-    if (!user?.uid) return;
-    setIsActive(false);
-    await clearTimerState(user.uid);
-  };
-
   const handleReset = async () => {
     if (!user?.uid) return;
     setIsActive(false);
@@ -495,215 +486,183 @@ function TimerView({
     await clearTimerState(user.uid);
   };
 
-  const handleDurationChange = (minutes: number) => {
-    if (isActive) return;
-    setTotalDuration(minutes * 60);
-    setTimeLeft(minutes * 60);
-  };
-
   const formatTime = (seconds: number) => {
     const h = Math.floor(seconds / 3600);
     const m = Math.floor((seconds % 3600) / 60);
     const s = seconds % 60;
-    if (h > 0) return `${h}:${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
-    return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+    return `${h > 0 ? h + ':' : ''}${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
-  if (isLoading)
-    return (
-      <div className="h-full flex flex-col items-center justify-center bg-black text-zinc-500 font-mono">
-        <Loader2 className="w-12 h-12 animate-spin mb-6 text-orange-500" />
-        <span className="animate-pulse text-xl font-bold tracking-wider">SYNCING SYSTEMS...</span>
-      </div>
-    );
-
   return (
-    <div className="h-full overflow-y-auto scrollbar-hide px-6 py-2">
-      <div className="flex flex-col gap-6 h-full">
-        {/* TIMER HUD - Auto Sizing Vertical Space */}
-        <div className="flex-1 flex flex-col bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 relative overflow-hidden shadow-2xl justify-center">
-          {/* Decoration */}
-          <div
-            className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-zinc-800 via-zinc-700 to-zinc-800 transition-opacity duration-700 ${isActive ? 'opacity-100' : 'opacity-20'}`}
-          ></div>
+    <div className="h-full flex flex-col gap-6">
+      {/* 1. TIMER HUD (Top Section) */}
+      <div className="flex-1 relative overflow-hidden rounded-3xl border border-zinc-700/50 bg-zinc-900/40 backdrop-blur-lg p-8 md:p-12 text-center flex flex-col justify-center">
+        <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 via-transparent to-orange-500/5 pointer-events-none" />
 
-          {/* Controls Area (Moved to Top corners) */}
-          <div className="absolute top-6 left-6 right-6 flex justify-between items-start z-20">
-            {/* Left: Mode Selection */}
-            <div className="relative w-56 group">
-              <select
-                value={category}
-                onChange={e => setCategory(e.target.value)}
-                disabled={isActive}
-                className="w-full appearance-none bg-zinc-800 border border-zinc-700 text-white font-bold py-2.5 pl-4 pr-10 rounded-lg text-sm focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500/50 disabled:opacity-50 transition-all cursor-pointer hover:bg-zinc-700"
-              >
-                <option value="Coding" className="bg-zinc-800 text-white">
-                  Coding
-                </option>
-                <option value="Debugging" className="bg-zinc-800 text-white">
-                  Debugging
-                </option>
-                <option value="Learning" className="bg-zinc-800 text-white">
-                  Learning
-                </option>
-                <option value="System Design" className="bg-zinc-800 text-white">
-                  System Design
-                </option>
-                <option value="Project" className="bg-zinc-800 text-white">
-                  Project
-                </option>
-              </select>
-              <ChevronDown className="absolute right-3 top-3 w-4 h-4 text-zinc-500 pointer-events-none group-hover:text-white transition-colors" />
-            </div>
-
-            {/* Right: Duration Buttons */}
-            <div className="flex gap-2">
-              {TIMER_DURATIONS.map(dur => (
-                <button
-                  key={dur.label}
-                  onClick={() => handleDurationChange(dur.minutes)}
-                  disabled={isActive}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
-                    totalDuration === dur.minutes * 60
-                      ? 'bg-white text-black border-white shadow-[0_0_10px_rgba(255,255,255,0.3)]'
-                      : 'bg-black text-zinc-500 border-zinc-800 hover:text-white hover:border-zinc-600'
-                  } ${isActive ? 'opacity-30 cursor-not-allowed' : ''}`}
-                >
-                  {dur.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* THE CLOCK - Adjusted Size */}
-          <div className="relative z-10 text-center flex items-center justify-center gap-12 mt-8">
-            <div
-              className={`text-[12vh] font-black font-mono tracking-tighter tabular-nums transition-colors duration-500 leading-none select-none ${
-                isActive ? 'text-white drop-shadow-[0_0_40px_rgba(255,100,0,0.3)]' : 'text-zinc-800'
-              }`}
+        {/* Category & Config */}
+        <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-6 mb-8 md:mb-12">
+          <div className="flex items-center gap-3">
+            <span className="text-zinc-500 text-sm font-black uppercase">Focus Mode:</span>
+            <select
+              value={category}
+              onChange={e => setCategory(e.target.value)}
+              disabled={isActive}
+              className="bg-zinc-800 text-white font-black py-2 px-4 rounded-lg border border-zinc-700 focus:border-orange-500 outline-none disabled:opacity-50 appearance-none cursor-pointer hover:bg-zinc-700 transition-colors"
             >
-              {formatTime(timeLeft)}
-            </div>
-
-            {/* Play Button Inline */}
-            <div className="flex flex-col gap-4">
+              {['Coding', 'Debugging', 'Learning', 'System Design', 'Project'].map(c => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex gap-2">
+            {TIMER_DURATIONS.map(dur => (
               <button
-                onClick={isActive ? handlePause : handleStart}
-                className={`w-24 h-24 rounded-[2rem] flex items-center justify-center transition-all shadow-xl border-2 ${
-                  isActive
-                    ? 'bg-zinc-800 border-orange-500/50 text-orange-500 shadow-[0_0_30px_rgba(234,88,12,0.15)]'
-                    : 'bg-zinc-800 border-zinc-600 text-white hover:scale-105 hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] hover:bg-zinc-700'
-                }`}
+                key={dur.label}
+                onClick={() => {
+                  if (!isActive) {
+                    setTotalDuration(dur.minutes * 60);
+                    setTimeLeft(dur.minutes * 60);
+                  }
+                }}
+                disabled={isActive}
+                className={`px-3 py-1.5 rounded-full text-xs font-black border transition-all ${
+                  totalDuration === dur.minutes * 60
+                    ? 'bg-white text-black border-white shadow-[0_0_10px_rgba(255,255,255,0.3)]'
+                    : 'bg-black text-zinc-500 font-black border-zinc-800 hover:text-white'
+                } ${isActive ? 'opacity-30' : ''}`}
               >
-                {isActive ? (
-                  <Pause className="fill-current w-10 h-10" />
-                ) : (
-                  <Play className="fill-current w-10 h-10 ml-1" />
-                )}
+                {dur.label}
               </button>
-
-              {!isActive && (
-                <div className="flex gap-2 justify-center">
-                  {timeLeft !== totalDuration && (
-                    <button
-                      onClick={() => setIsEnding(true)}
-                      className="w-11 h-11 rounded-xl bg-red-950/20 border border-red-900/50 text-red-500 flex items-center justify-center hover:bg-red-900/40 hover:text-white transition-all"
-                    >
-                      <StopCircle className="w-5 h-5" />
-                    </button>
-                  )}
-                  <button
-                    onClick={handleReset}
-                    className="w-11 h-11 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-zinc-500 flex items-center justify-center hover:text-white hover:border-white/30 transition-all"
-                  >
-                    <RotateCcw className="w-5 h-5" />
-                  </button>
-                </div>
-              )}
-            </div>
+            ))}
           </div>
         </div>
 
-        {/* RECENT ACTIVITY SECTION - Bottom Strip */}
-        <div className="h-48 shrink-0 flex flex-col gap-3">
-          <div className="flex items-center gap-2 px-2">
-            <History className="w-4 h-4 text-zinc-500" />
-            <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-widest">
-              Recent Sessions
-            </h3>
-          </div>
-          <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide h-full">
-            {recentSessions && recentSessions.length > 0 ? (
-              recentSessions.slice(0, 10).map((s: any) => (
-                <div
-                  key={s.id}
-                  className="min-w-[280px] w-[280px] bg-white/5 backdrop-blur-md border border-white/10 p-6 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-all group shadow-sm"
-                >
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <div className="text-white font-black text-xl mb-2 tracking-tight group-hover:text-orange-500 transition-colors">
-                        {s.category}
-                      </div>
-                      <div className="text-xs text-zinc-500 font-mono">
-                        {s.completedAt?.toDate
-                          ? s.completedAt.toDate().toLocaleDateString()
-                          : 'Today'}
-                      </div>
-                    </div>
-                  </div>
+        {/* Clock Display */}
+        <div
+          className={`relative z-10 text-[15vw] md:text-[120px] font-black font-mono tracking-tighter tabular-nums leading-none mb-12 select-none transition-all duration-500 ${isActive ? 'text-white drop-shadow-[0_0_30px_rgba(234,88,12,0.5)]' : 'text-zinc-700 font-black'}`}
+        >
+          {formatTime(timeLeft)}
+        </div>
 
-                  <div className="flex justify-between items-end border-t border-zinc-800/50 pt-3 mt-2">
-                    <div className="text-3xl font-mono font-black text-zinc-700 group-hover:text-white transition-colors">
-                      {Math.floor(s.duration / 60)}
-                      <span className="text-base text-zinc-600">m</span>
-                    </div>
-                    {s.reason ? (
-                      <div className="text-xs text-zinc-500 italic max-w-[100px] truncate">
-                        {s.reason}
-                      </div>
-                    ) : (
-                      <CheckCircle2 className="w-4 h-4 text-green-900" />
-                    )}
-                  </div>
-                </div>
-              ))
+        {/* Controls */}
+        <div className="relative z-10 flex justify-center gap-6">
+          <button
+            onClick={
+              isActive
+                ? () => {
+                    setIsActive(false);
+                    clearTimerState(user.uid);
+                  }
+                : handleStart
+            }
+            className={`h-20 w-20 rounded-2xl flex items-center justify-center transition-all shadow-xl border-2 ${
+              isActive
+                ? 'bg-zinc-800 border-orange-500/50 text-orange-500 shadow-[0_0_30px_rgba(234,88,12,0.15)]'
+                : 'bg-white text-black border-white hover:scale-105 hover:shadow-[0_0_30px_rgba(255,255,255,0.4)]'
+            }`}
+          >
+            {isActive ? (
+              <Pause className="w-8 h-8 fill-current" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center border-2 border-dashed border-zinc-900 rounded-2xl text-zinc-600 bg-zinc-950/50">
-                No sessions recorded yet. Start the timer above!
-              </div>
+              <Play className="w-8 h-8 fill-current ml-1" />
             )}
-          </div>
+          </button>
+
+          {!isActive && (
+            <button
+              onClick={handleReset}
+              className="h-20 w-20 rounded-2xl bg-zinc-800/50 border border-zinc-700 flex items-center justify-center text-zinc-400 font-black hover:text-white hover:bg-zinc-800 transition-all"
+            >
+              <RotateCcw className="w-8 h-8" />
+            </button>
+          )}
+
+          {isActive && timeLeft !== totalDuration && (
+            <button
+              onClick={() => setIsEnding(true)}
+              className="h-20 w-20 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500 hover:bg-red-500/20 transition-all"
+            >
+              <StopCircle className="w-8 h-8" />
+            </button>
+          )}
         </div>
       </div>
 
-      {/* END SESSION MODAL */}
+      {/* 2. RECENT SESSIONS STRIP (FIXED: Padding added to prevent clipping) */}
+      <div className="h-48 shrink-0 bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 rounded-3xl p-6 relative overflow-hidden flex flex-col justify-center">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
+
+        <div className="flex items-center gap-2 mb-2 relative z-10 px-2">
+          <div className="p-1.5 bg-orange-500/10 rounded-lg">
+            <History className="w-4 h-4 text-orange-500" />
+          </div>
+          <h3 className="text-sm font-black text-zinc-400 uppercase tracking-widest">
+            Recent Sessions
+          </h3>
+        </div>
+
+        <div className="flex gap-4 overflow-x-auto pb-2 pt-2 scrollbar-hide relative z-10 h-full items-center px-2">
+          {recentSessions && recentSessions.length > 0 ? (
+            recentSessions.slice(0, 10).map((s: any) => (
+              <div
+                key={s.id}
+                className="min-w-[240px] h-24 bg-black/40 border border-zinc-800 p-4 rounded-2xl flex flex-col justify-between hover:border-zinc-600 transition-all group"
+              >
+                <div className="flex justify-between items-start">
+                  <span className="text-white font-black group-hover:text-orange-500 transition-colors">
+                    {s.category}
+                  </span>
+                  <span className="text-[10px] font-black text-zinc-500">
+                    {s.completedAt?.toDate ? s.completedAt.toDate().toLocaleDateString() : 'Today'}
+                  </span>
+                </div>
+                <div className="flex justify-between items-end">
+                  <span className="text-2xl font-mono font-black text-zinc-400 group-hover:text-white transition-colors">
+                    {Math.floor(s.duration / 60)}
+                    <span className="text-xs">m</span>
+                  </span>
+                  {s.reason ? (
+                    <span className="text-[10px] font-black text-zinc-600 italic truncate max-w-[80px]">
+                      {s.reason}
+                    </span>
+                  ) : (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                  )}
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="w-full text-center text-zinc-600 font-black text-sm border-2 border-dashed border-zinc-800 rounded-xl py-6">
+              No completed sessions yet. Start the clock!
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* End Session Modal */}
       {isEnding && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white/10 backdrop-blur-2xl border border-white/20 rounded-xl w-full max-w-md p-6 shadow-2xl animate-in zoom-in-95">
-            <h3 className="text-2xl md:text-3xl font-black text-white mb-2">End Session Early?</h3>
-            <p className="text-zinc-400 text-sm md:text-base mb-4">
-              Enter a reason to save this partial session.
-            </p>
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md rounded-3xl animate-in fade-in">
+          <div className="w-full max-w-sm p-6">
+            <h3 className="text-xl font-black text-white mb-4">End Session Early?</h3>
             <input
               autoFocus
-              className="w-full bg-white/10 backdrop-blur-md border border-white/20 rounded-lg p-3 text-white focus:border-red-500 focus:outline-none mb-4 placeholder:text-white/50"
-              placeholder="e.g. Completed the task early..."
               value={endReason}
               onChange={e => setEndReason(e.target.value)}
+              placeholder="Reason (optional)"
+              className="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-white font-black mb-4 focus:border-orange-500 outline-none"
             />
             <div className="flex gap-2">
-              <button
-                onClick={handleEndEarly}
-                className="flex-1 bg-red-600 text-white font-bold py-2.5 rounded-lg hover:bg-red-500"
-              >
+              <Button onClick={handleEndEarly} className="w-full bg-red-600 hover:bg-red-500">
                 End & Save
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => setIsEnding(false)}
-                className="px-4 text-zinc-500 font-bold hover:text-white"
+                className="bg-transparent border border-zinc-700 hover:bg-zinc-800"
               >
                 Cancel
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -711,10 +670,6 @@ function TimerView({
     </div>
   );
 }
-
-// ... (TaskBoardView, LeaderboardView, Modals remain mostly the same but ensure they fit in the container)
-// We just need to ensure the other views are wrapped to fit the layout if they were not already.
-// TaskBoardView Example Fix for new Container:
 
 function TaskBoardView({
   user,
@@ -728,7 +683,6 @@ function TaskBoardView({
   const [isCreating, setIsCreating] = useState(false);
   const [viewingTask, setViewingTask] = useState<ArenaTask | null>(null);
 
-  // DnD handlers remain same
   const handleDragStart = (e: React.DragEvent, taskId: string) =>
     e.dataTransfer.setData('taskId', taskId);
   const handleDrop = (e: React.DragEvent, statusId: string) => {
@@ -739,105 +693,75 @@ function TaskBoardView({
   const handleDragOver = (e: React.DragEvent) => e.preventDefault();
 
   return (
-    <div className="h-full flex flex-col p-4 scrollbar-hide">
-      {/* Header matched to screenshot */}
-      <div className="flex justify-between items-start mb-6 shrink-0 mt-4">
-        <div>
-          <h2 className="text-2xl md:text-3xl font-black text-white mb-1">Task Board</h2>
-          <p className="text-zinc-400 text-xs md:text-sm">
-            Drag and drop tasks between columns to update their status
-          </p>
-        </div>
-        <button
+    <div className="flex flex-col h-full overflow-hidden">
+      <div className="flex justify-between items-center mb-6 px-1">
+        <h2 className="text-xl font-black text-white">Task Board</h2>
+        <Button
           onClick={() => setIsCreating(true)}
-          className="bg-white/10 backdrop-blur-md hover:bg-white/15 text-white border border-white/20 px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-3 transition-all shadow-lg"
+          className="bg-zinc-100 text-black hover:bg-zinc-200"
         >
-          <Plus className="w-5 h-5" /> New Task
-        </button>
+          <Plus className="w-4 h-4 mr-2" /> New Task
+        </Button>
       </div>
 
-      {/* Full Height Column Container */}
-      <div className="flex-1 flex gap-4 min-w-0 min-h-0 overflow-hidden pb-2">
+      <div className="flex-1 flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
         {TASK_COLUMNS.map(col => {
           const colTasks = tasks.filter((t: any) => t.status === col.id);
-          // Map color names to specific tailwind classes for text/border
-          const colorMap: any = {
-            purple: 'text-purple-500 border-purple-900/30',
-            orange: 'text-orange-500 border-orange-900/30',
-            zinc: 'text-zinc-400 border-zinc-800',
-            green: 'text-green-500 border-green-900/30',
-          };
-          const colorClass = colorMap[col.color];
-
           return (
             <div
               key={col.id}
-              className="flex-1 flex flex-col h-full bg-white/5 backdrop-blur-md rounded-xl border border-white/10 min-w-[240px]"
               onDrop={e => handleDrop(e, col.id)}
               onDragOver={handleDragOver}
+              className="min-w-[280px] w-full md:w-1/4 flex flex-col bg-zinc-900/40 border border-zinc-800 rounded-2xl h-full"
             >
-              {/* Column Header */}
-              <div className="p-4 flex justify-between items-center shrink-0">
+              <div className="p-4 border-b border-zinc-800 flex justify-between items-center">
                 <span
-                  className={`text-[10px] font-black uppercase tracking-[0.2em] ${colorClass.split(' ')[0]}`}
+                  className={`text-[10px] font-black uppercase tracking-widest text-${col.color}-500`}
                 >
                   {col.label}
                 </span>
-                <span className="bg-white/10 backdrop-blur-md text-zinc-300 text-[10px] px-2 py-0.5 rounded font-mono font-bold">
+                <span className="bg-zinc-800 text-zinc-400 font-black text-[10px] px-2 py-0.5 rounded-full">
                   {colTasks.length}
                 </span>
               </div>
-
-              {/* Column Body - Dashed border logic from screenshot */}
-              <div className="flex-1 p-2 overflow-y-auto scrollbar-hide relative mx-2 mb-2 rounded-lg border-2 border-dashed border-zinc-900 bg-zinc-950/30">
+              <div className="p-3 flex-1 overflow-y-auto space-y-3 scrollbar-hide">
+                {colTasks.map((task: any) => (
+                  <div
+                    key={task.id}
+                    draggable
+                    onDragStart={e => handleDragStart(e, task.id)}
+                    onClick={() => setViewingTask(task)}
+                    className="bg-black/40 border border-zinc-800 p-3 rounded-xl hover:border-zinc-600 cursor-pointer group transition-all hover:-translate-y-1 hover:shadow-lg"
+                  >
+                    <div className="flex justify-between items-start mb-2">
+                      <span className="text-[10px] font-black text-zinc-500 border border-zinc-800 px-1.5 rounded bg-black">
+                        {task.category}
+                      </span>
+                    </div>
+                    <p className="text-sm text-zinc-200 font-black line-clamp-2">{task.title}</p>
+                    {task.subtasks && task.subtasks.length > 0 && (
+                      <div className="mt-2 h-1 w-full bg-zinc-800 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-zinc-500 group-hover:bg-orange-500 transition-colors"
+                          style={{
+                            width: `${(task.subtasks.filter((s: any) => s.completed).length / task.subtasks.length) * 100}%`,
+                          }}
+                        ></div>
+                      </div>
+                    )}
+                  </div>
+                ))}
                 {colTasks.length === 0 && (
-                  <div className="absolute inset-0 flex items-center justify-center text-zinc-800 text-xs font-medium pointer-events-none">
-                    Drop tasks here
+                  <div className="h-20 flex items-center justify-center text-zinc-700 font-black text-xs font-medium border-2 border-dashed border-zinc-800 rounded-xl m-1 opacity-50">
+                    Drop Here
                   </div>
                 )}
-                <div className="space-y-3 relative z-10">
-                  {colTasks.map((task: any) => (
-                    <div
-                      key={task.id}
-                      draggable
-                      onDragStart={e => handleDragStart(e, task.id)}
-                      onClick={() => setViewingTask(task)}
-                      className="group p-3 bg-white/5 backdrop-blur-md border border-white/10 rounded-lg cursor-grab active:cursor-grabbing hover:border-white/20 transition-all hover:shadow-lg hover:-translate-y-1"
-                    >
-                      <div className="flex justify-between items-start mb-2">
-                        <span className="text-[9px] font-bold text-zinc-600 uppercase border border-zinc-800 px-1.5 rounded bg-black">
-                          {task.category}
-                        </span>
-                      </div>
-                      <p className="text-sm text-zinc-200 font-medium leading-relaxed mb-2 line-clamp-2">
-                        {task.title}
-                      </p>
-                      {task.subtasks && task.subtasks.length > 0 && (
-                        <div className="flex items-center gap-2">
-                          <div className="h-1 flex-1 bg-zinc-900 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-zinc-600 group-hover:bg-orange-500 transition-colors"
-                              style={{
-                                width: `${(task.subtasks.filter((s: any) => s.completed).length / task.subtasks.length) * 100}%`,
-                              }}
-                            ></div>
-                          </div>
-                          <span className="text-[9px] text-zinc-600 font-mono">
-                            {task.subtasks.filter((s: any) => s.completed).length}/
-                            {task.subtasks.length}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* --- MODALS --- */}
       {isCreating && (
         <CreateTaskModal
           user={user}
@@ -855,7 +779,7 @@ function TaskBoardView({
           onUpdate={onUpdate}
           onDelete={(...args: any) => {
             onDelete(...args);
-            showToast('Task Deleted', 'error');
+            showToast('Deleted');
           }}
           onToggleSubtask={onToggleSubtask}
         />
@@ -864,7 +788,6 @@ function TaskBoardView({
   );
 }
 
-// SocketOverflowView and LeaderboardView can use standard container
 function SocketOverflowView({
   user,
   requests,
@@ -873,206 +796,175 @@ function SocketOverflowView({
   onReply,
   onAccept,
   showToast,
+  selectedQuestionFromSidebar,
+  clearSelectedQuestion,
 }: any) {
   const [isPosting, setIsPosting] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<HelpRequest | null>(null);
   const [newPost, setNewPost] = useState({ title: '', description: '' });
 
-  // --- SEPARATE THE DATA ---
-  const myQuestions = requests.filter((r: any) => r.userId === user.uid);
-  const communityQuestions = requests.filter((r: any) => r.userId !== user.uid);
+  // NEW: Tab Switcher State
+  const [activeTab, setActiveTab] = useState<'community' | 'mine'>('community');
 
-  // Check daily question limit
-  const checkDailyLimit = () => {
-    const today = new Date().toDateString();
-    const userRequests = requests.filter(
-      (req: HelpRequest) =>
-        req.userId === user.uid && req.createdAt?.toDate?.().toDateString() === today
-    );
-    return userRequests.length < 3;
-  };
+  // Handle external question selection from sidebar
+  useEffect(() => {
+    if (selectedQuestionFromSidebar) {
+      setSelectedRequest(selectedQuestionFromSidebar);
+      // Switch to appropriate tab based on question ownership
+      if (selectedQuestionFromSidebar.userId === user.uid) {
+        setActiveTab('mine');
+      } else {
+        setActiveTab('community');
+      }
+      // Clear the selected question after setting it to prevent auto-opening on future tab switches
+      if (clearSelectedQuestion) {
+        clearSelectedQuestion();
+      }
+    }
+  }, [selectedQuestionFromSidebar, user.uid, clearSelectedQuestion]);
 
   const handlePost = async () => {
-    if (!newPost.title || !newPost.description) {
-      showToast('Please fill in both title and description', 'error');
-      return;
-    }
-
-    if (!checkDailyLimit()) {
-      showToast(
-        'Daily limit reached: You can only ask 3 questions per day. Try again tomorrow!',
-        'error'
-      );
-      return;
-    }
-
+    if (!newPost.title || !newPost.description) return showToast('Fill all fields', 'error');
     try {
       await onPost(user.uid, user.displayName, newPost.title, newPost.description);
       setIsPosting(false);
       setNewPost({ title: '', description: '' });
-      showToast('Question Posted!');
+      showToast('Question Posted');
+      setActiveTab('mine'); // Auto-switch to show the new post
     } catch (e: any) {
-      console.error('Post error:', e);
-      showToast(e.message || 'Failed to post', 'error');
+      showToast(e.message, 'error');
     }
   };
 
-  // --- HELPER COMPONENT FOR RENDERING A CARD ---
-  const RequestCard = ({ req, isMine }: { req: any; isMine: boolean }) => (
-    <div
-      onClick={() => setSelectedRequest(req)}
-      className={`group backdrop-blur-md border p-6 rounded-xl transition-all cursor-pointer relative ${
-        isMine
-          ? 'bg-orange-950/10 border-orange-500/20 hover:border-orange-500/40 hover:bg-orange-950/20'
-          : 'bg-white/5 border-white/10 hover:border-white/20'
-      }`}
-    >
-      <div className="flex justify-between items-start mb-2">
-        <div className="flex items-center gap-2">
-          <span
-            className={`text-xs md:text-sm font-black px-3 py-1 rounded-lg border ${
-              isMine
-                ? 'text-orange-400 bg-orange-950/40 border-orange-500/30'
-                : 'text-zinc-400 bg-zinc-900 border-zinc-700'
-            }`}
-          >
-            {isMine ? 'YOU' : req.username}
-          </span>
-          <span className="text-xs md:text-sm text-zinc-500">
-            {new Date(req.createdAt?.seconds * 1000).toLocaleDateString()}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-zinc-400 text-sm md:text-base font-bold flex items-center gap-1">
-            <MessageSquare className="w-4 h-4" /> {req.replies?.length || 0}
-          </span>
-          {req.status === 'resolved' && <CheckCircle2 className="w-4 h-4 text-green-500" />}
-          {req.status !== 'resolved' && isMine && (
-            <button
-              onClick={e => {
-                e.stopPropagation();
-                onResolve(req.id);
-                showToast('Question marked as resolved');
-              }}
-              className="text-xs md:text-sm bg-green-900/20 text-green-500 px-2 py-1 rounded border border-green-900/30 hover:bg-green-900/40 transition-colors z-20"
-            >
-              Resolve
-            </button>
-          )}
-        </div>
-      </div>
-      <h4
-        className={`text-xl md:text-2xl font-black transition-colors mb-3 ${
-          isMine
-            ? 'text-orange-100 group-hover:text-orange-400'
-            : 'text-white group-hover:text-blue-400'
-        }`}
-      >
-        {req.title}
-      </h4>
-      <p className="text-sm md:text-base text-zinc-400 line-clamp-2 leading-relaxed">
-        {req.description}
-      </p>
-    </div>
+  // Filter requests based on active tab
+  const displayedRequests = requests.filter((req: any) =>
+    activeTab === 'mine' ? req.userId === user.uid : req.userId !== user.uid
   );
 
   return (
-    <div className="max-w-4xl mx-auto h-full overflow-y-auto scrollbar-hide p-6 mt-8">
-      {/* Banner */}
-      <div className="bg-white/5 backdrop-blur-2xl border border-white/10 p-6 rounded-2xl mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+    <div className="space-y-6 h-full overflow-y-auto scrollbar-hide pr-2">
+      <div className="flex flex-col md:flex-row justify-between items-center bg-zinc-900/40 border border-zinc-800 p-8 rounded-3xl gap-4">
         <div>
-          <h3 className="text-2xl md:text-3xl font-black text-white flex items-center gap-3">
-            <Zap className="w-6 h-6 text-orange-500 fill-orange-500" /> Socket Overflow
+          <h3 className="text-2xl font-black text-white flex items-center gap-2">
+            <Zap className="text-orange-500 fill-orange-500" /> Socket Overflow
           </h3>
-          <p className="text-zinc-400 text-sm md:text-base mt-2">
-            Community debugging. Ask up to 3 questions/day.
+          <p className="text-zinc-500 font-black text-sm mt-1">
+            Community debugging. Ask 3 questions/day.
           </p>
         </div>
-        <button
-          onClick={() => {
-            if (!checkDailyLimit()) {
-              showToast(
-                'Daily limit reached: You can only ask 3 questions per day. Try again tomorrow!',
-                'error'
-              );
-              return;
-            }
-            setIsPosting(!isPosting);
-          }}
-          className="bg-white text-black font-black uppercase tracking-wider px-6 py-3 rounded-lg text-sm md:text-base hover:scale-105 transition-transform shadow-lg"
+        <Button
+          onClick={() => setIsPosting(!isPosting)}
+          className="bg-white text-black hover:bg-zinc-200 font-black px-6 py-3 h-auto"
         >
           {isPosting ? 'Cancel' : 'Ask Question'}
-        </button>
+        </Button>
       </div>
 
       {isPosting && (
-        <div className="bg-white/5 backdrop-blur-md border border-white/10 p-6 rounded-xl mb-8 animate-in slide-in-from-top-4">
+        <div className="bg-zinc-900/40 border border-zinc-800 p-6 rounded-3xl animate-in slide-in-from-top-2">
           <input
-            className="w-full bg-white/10 backdrop-blur-md border border-white/20 rounded p-4 text-white mb-3 focus:border-orange-500 outline-none font-bold placeholder:text-white/50"
+            className="w-full bg-black/40 border border-zinc-700 rounded-xl p-4 text-white mb-4 focus:border-orange-500 outline-none font-black placeholder:text-zinc-700"
             placeholder="Question Title"
             value={newPost.title}
             onChange={e => setNewPost({ ...newPost, title: e.target.value })}
           />
           <MarkdownInput
             value={newPost.description}
-            onChange={value => setNewPost({ ...newPost, description: value })}
-            placeholder="Describe your problem... (Markdown supported)"
-            rows={6}
-            className="mb-6"
-            previewPosition="bottom"
-            showPreview={true}
+            onChange={val => setNewPost({ ...newPost, description: val })}
+            placeholder="Describe your issue..."
+            className="mb-4"
           />
-          <div className="mt-4">
-            <button
-              onClick={handlePost}
-              className="bg-orange-600 text-white font-black px-8 py-3 rounded-lg hover:bg-orange-500 w-full text-sm md:text-base transition-colors"
-            >
-              POST TO COMMUNITY
-            </button>
-          </div>
+          <Button
+            onClick={handlePost}
+            className="w-full bg-orange-600 hover:bg-orange-500 font-black py-3 h-auto"
+          >
+            POST TO COMMUNITY
+          </Button>
         </div>
       )}
 
-      {/* --- SECTION 1: MY QUESTIONS --- */}
-      {myQuestions.length > 0 && (
-        <div className="mb-10">
-          <div className="flex items-center gap-2 mb-4 px-2">
-            <Activity className="w-4 h-4 text-orange-500" />
-            <h3 className="text-sm font-black text-zinc-400 uppercase tracking-widest">
-              My Questions
-            </h3>
-          </div>
-          <div className="grid grid-cols-1 gap-4">
-            {myQuestions.map((req: any) => (
-              <RequestCard key={req.id} req={req} isMine={true} />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* --- SECTION 2: COMMUNITY QUESTIONS --- */}
-      <div>
-        <div className="flex items-center gap-2 mb-4 px-2">
-          <LayoutGrid className="w-4 h-4 text-zinc-500" />
-          <h3 className="text-sm font-black text-zinc-400 uppercase tracking-widest">
-            Community Requests
-          </h3>
-        </div>
-        <div className="grid grid-cols-1 gap-4">
-          {communityQuestions.length > 0 ? (
-            communityQuestions.map((req: any) => (
-              <RequestCard key={req.id} req={req} isMine={false} />
-            ))
-          ) : (
-            <div className="text-center py-12 md:py-16 bg-white/5 border border-white/10 rounded-xl">
-              <p className="text-zinc-500 italic text-sm md:text-base">
-                No active community questions right now.
-              </p>
-            </div>
-          )}
-        </div>
+      {/* NEW: Tab Switcher UI */}
+      <div className="flex gap-4 pb-1">
+        <button
+          onClick={() => setActiveTab('community')}
+          className={`pb-3 px-2 text-sm font-black transition-all ${
+            activeTab === 'community'
+              ? 'text-white border-b-2 border-white'
+              : 'text-zinc-500 hover:text-zinc-300'
+          }`}
+        >
+          Community Stack{' '}
+          <span className="bg-zinc-800 px-2 py-0.5 rounded-full text-xs ml-2">
+            {requests.filter((r: any) => r.userId !== user.uid).length}
+          </span>
+        </button>
+        <button
+          onClick={() => setActiveTab('mine')}
+          className={`pb-3 px-2 text-sm font-black transition-all ${
+            activeTab === 'mine'
+              ? 'text-white border-b-2 border-white'
+              : 'text-zinc-500 hover:text-zinc-300'
+          }`}
+        >
+          My Questions{' '}
+          <span className="bg-zinc-800 px-2 py-0.5 rounded-full text-xs ml-2">
+            {requests.filter((r: any) => r.userId === user.uid).length}
+          </span>
+        </button>
       </div>
 
+      <div className="grid gap-4 pb-20">
+        {displayedRequests.map((req: any) => (
+          <div
+            key={req.id}
+            onClick={() => setSelectedRequest(req)}
+            className="bg-zinc-900/40 border border-zinc-800 p-6 rounded-2xl hover:border-zinc-600 cursor-pointer group transition-all hover:bg-zinc-900/60"
+          >
+            <div className="flex justify-between items-start mb-3">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`text-xs font-black px-2 py-1 rounded border ${req.userId === user.uid ? 'bg-orange-900/30 border-orange-500/30 text-orange-500' : 'bg-zinc-800 border-zinc-700 text-zinc-400'}`}
+                >
+                  {req.userId === user.uid ? 'YOU' : req.username}
+                </span>
+                <span className="text-xs font-black text-zinc-600">
+                  {new Date(req.createdAt?.seconds * 1000).toLocaleDateString()}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                {req.userId === user.uid && (
+                  <button
+                    onClick={e => {
+                      e.stopPropagation();
+                      onResolve(req.id);
+                      showToast('Question resolved', 'success');
+                    }}
+                    className="text-xs font-black bg-green-500/10 border border-green-500/20 text-green-500 px-3 py-1 rounded hover:bg-green-500/20 transition-colors"
+                  >
+                    Resolve
+                  </button>
+                )}
+                <span className="flex items-center gap-1 text-zinc-500 text-xs font-black bg-zinc-950 px-2 py-1 rounded-md border border-zinc-800">
+                  <MessageSquare className="w-3 h-3" /> {req.replies?.length || 0}
+                </span>
+              </div>
+            </div>
+            <h4 className="text-lg font-black text-white group-hover:text-orange-400 transition-colors mb-2">
+              {req.title}
+            </h4>
+            <p className="text-zinc-400 font-black text-sm line-clamp-2 leading-relaxed">
+              {req.description}
+            </p>
+          </div>
+        ))}
+        {displayedRequests.length === 0 && (
+          <div className="text-center py-20 text-zinc-600 font-black italic">
+            {activeTab === 'mine'
+              ? "You haven't asked anything yet."
+              : 'No community questions active.'}
+          </div>
+        )}
+      </div>
       {selectedRequest && (
         <QuestionDetailModal
           request={selectedRequest}
@@ -1090,241 +982,178 @@ function SocketOverflowView({
 
 function LeaderboardView() {
   const [leaders, setLeaders] = useState<LeaderboardUser[]>([]);
-  const [loading, setLoading] = useState(true);
-
   useEffect(() => {
-    getLeaderboard().then(data => {
-      setLeaders(data);
-      setLoading(false);
-    });
+    getLeaderboard().then(setLeaders);
   }, []);
 
-  if (loading)
-    return (
-      <div className="h-full flex flex-col items-center justify-center bg-black text-zinc-500 font-mono">
-        <Loader2 className="w-12 h-12 animate-spin mb-6 text-orange-500" />
-        <span className="animate-pulse text-xl font-bold tracking-wider">LOADING RANKINGS...</span>
-      </div>
-    );
-
-  const top3 = leaders.slice(0, 3);
-
+  // FIXED: Removed background and border styling
   return (
-    <div className="h-full overflow-y-auto scrollbar-hide p-4 flex flex-col items-center mt-8">
-      <div className="w-full max-w-5xl mt-6">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <Trophy className="w-8 h-8 text-blue-500 mx-auto mb-2" />
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-2">
-            Helper Quality
-          </h2>
-          <p className="text-zinc-400 text-sm md:text-base">Ranked by reputation score</p>
-        </div>
+    <div className="p-8 min-h-[500px]">
+      <div className="text-center mb-10">
+        <Trophy className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
+        <h2 className="text-4xl font-black text-white mb-2">Helper Rankings</h2>
+        <p className="text-zinc-500 font-black">Top contributors this week</p>
+      </div>
 
-        {/* BLUE PODIUM (Rank 2, 1, 3) */}
-        <div className="flex justify-center items-end gap-4 md:gap-6 mb-16 h-auto">
-          {/* RANK 2 (Left) */}
-          {leaders[1] && (
-            <div className="flex flex-col items-center w-36 md:w-40 group">
-              <div className="mb-6 flex flex-col items-center">
-                <div className="w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center text-base md:text-lg font-bold text-white mb-3 shadow-lg shadow-blue-500/20 border-2 border-black">
-                  {leaders[1].displayName === 'Anonymous' ? 'U' : leaders[1].displayName[0]}
-                </div>
-                <span className="text-base md:text-lg text-blue-300 font-black truncate max-w-full">
-                  {leaders[1].displayName === 'Anonymous'
-                    ? `User ${leaders[1].userId.slice(-6)}`
-                    : leaders[1].displayName}
-                </span>
-                <span className="text-sm md:text-base bg-blue-900/50 text-white px-3 py-2 rounded-full border border-blue-500/30 mt-2 font-bold">
-                  {leaders[1].xp} XP
-                </span>
-              </div>
-              {/* Bar */}
-              <div className="w-full h-40 bg-gradient-to-b from-blue-500 to-blue-700 rounded-t-lg relative flex items-center justify-center shadow-lg shadow-blue-600/20">
-                <span className="text-6xl md:text-7xl font-black text-white drop-shadow-md">2</span>
-              </div>
-            </div>
-          )}
-          {/* RANK 1 (Center) */}
-          {leaders[0] && (
-            <div className="flex flex-col items-center w-44 md:w-48 group z-10">
-              <div className="mb-6 flex flex-col items-center">
-                <Crown className="w-8 h-8 text-yellow-400 mb-3 animate-bounce" />
-                <div className="w-20 h-20 rounded-full bg-blue-500 flex items-center justify-center text-2xl md:text-3xl font-bold text-white mb-3 shadow-xl shadow-blue-500/40 border-4 border-black">
-                  {leaders[0].displayName === 'Anonymous' ? 'U' : leaders[0].displayName[0]}
-                </div>
-                <span className="text-lg md:text-xl text-blue-200 font-black truncate max-w-full">
-                  {leaders[0].displayName === 'Anonymous'
-                    ? `User ${leaders[0].userId.slice(-6)}`
-                    : leaders[0].displayName}
-                </span>
-                <span className="text-base md:text-lg bg-blue-500 text-white px-4 py-2 rounded-full font-black mt-2 shadow-lg shadow-blue-500/40">
-                  {leaders[0].xp} XP
-                </span>
-              </div>
-              {/* Bar */}
-              <div className="w-full h-56 bg-gradient-to-b from-blue-400 to-blue-600 rounded-t-lg relative flex items-center justify-center shadow-xl shadow-blue-600/30">
-                <span className="text-7xl md:text-8xl font-black text-white drop-shadow-md">1</span>
-              </div>
-            </div>
-          )}
-          {/* RANK 3 (Right) */}
-          {leaders[2] && (
-            <div className="flex flex-col items-center w-32 group">
-              <div className="mb-4 flex flex-col items-center">
-                <div className="w-12 h-12 rounded-full bg-blue-700 flex items-center justify-center text-sm font-bold text-white mb-2 shadow-lg shadow-blue-500/20 border-2 border-black">
-                  {leaders[2].displayName === 'Anonymous' ? 'U' : leaders[2].displayName[0]}
-                </div>
-                <span className="text-[10px] text-blue-300 font-bold truncate max-w-full">
-                  {leaders[2].displayName === 'Anonymous'
-                    ? `User ${leaders[2].userId.slice(-6)}`
-                    : leaders[2].displayName}
-                </span>
-                <span className="text-[9px] bg-blue-900/50 text-white px-2 py-0.5 rounded-full border border-blue-500/30 mt-1">
-                  {leaders[2].xp} XP
-                </span>
-              </div>
-              {/* Bar */}
-              <div className="w-full h-24 bg-gradient-to-b from-blue-600 to-blue-800 rounded-t-lg relative flex items-center justify-center shadow-lg shadow-blue-600/20">
-                <span className="text-4xl font-black text-white drop-shadow-md">3</span>
-              </div>
-            </div>
-          )}
-        </div>
+      {/* Top 3 Visuals */}
+      <div className="flex justify-center items-end gap-4 mb-16 px-4">
+        {leaders[1] && (
+          <PodiumUser user={leaders[1]} rank={2} height="h-32 md:h-40" color="bg-zinc-700" />
+        )}
+        {leaders[0] && (
+          <PodiumUser user={leaders[0]} rank={1} height="h-48 md:h-56" color="bg-yellow-500" />
+        )}
+        {leaders[2] && (
+          <PodiumUser user={leaders[2]} rank={3} height="h-24 md:h-32" color="bg-orange-700" />
+        )}
+      </div>
 
-        {/* LIST 4-10 (Full Width) */}
-        <div className="w-full space-y-2 pb-8">
-          {leaders.slice(3).map((l, idx) => (
-            <div
-              key={l.userId}
-              className="flex items-center justify-between p-4 bg-[#09090b] border border-zinc-800 rounded-xl hover:border-zinc-700 transition-colors w-full group"
-            >
-              <div className="flex items-center gap-6">
-                <div className="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-sm font-bold text-zinc-500 border border-zinc-700">
-                  {l.rank}
+      {/* List */}
+      <div className="space-y-3 max-w-3xl mx-auto pb-12">
+        {leaders.slice(3).map(l => (
+          <div
+            key={l.userId}
+            className="flex items-center justify-between p-4 bg-black/40 border border-zinc-800 rounded-xl hover:border-zinc-700 transition-colors"
+          >
+            <div className="flex items-center gap-6">
+              <span className="text-zinc-500 font-black w-6 text-center">{l.rank}</span>
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center font-black text-xs">
+                  {l.displayName[0]}
                 </div>
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-blue-900/20 text-blue-400 flex items-center justify-center text-sm font-bold border border-blue-900/50">
-                    {l.displayName === 'Anonymous' ? 'U' : l.displayName[0]}
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-zinc-200 font-bold text-sm group-hover:text-blue-400 transition-colors">
-                      {l.displayName === 'Anonymous' ? `User ${l.userId.slice(-6)}` : l.displayName}
-                    </span>
-                    <span className="text-[10px] text-zinc-600">4 helps • 2 excellent</span>
-                  </div>
-                </div>
+                <span className="text-white font-black">{l.displayName}</span>
               </div>
-              <span className="text-zinc-400 text-xs font-bold bg-black border border-zinc-800 px-3 py-1.5 rounded">
-                {l.xp} XP
-              </span>
             </div>
-          ))}
-        </div>
+            <span className="text-orange-500 font-mono font-black bg-orange-900/10 px-3 py-1 rounded-md border border-orange-500/10">
+              {l.xp} XP
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
-// ... Modals (CreateTaskModal, ViewTaskModal, QuestionDetailModal) are standard modals, ensure z-index is > 50
+const PodiumUser = ({ user, rank, height, color }: any) => (
+  <div className="flex flex-col items-center gap-3 w-1/3 max-w-[150px]">
+    <div className="w-12 h-12 rounded-full bg-zinc-800 border-2 border-zinc-700 flex items-center justify-center font-black text-white text-lg shadow-xl">
+      {user.displayName[0]}
+    </div>
+    <div className="text-center">
+      <div className="text-white font-black truncate w-full text-sm md:text-base">
+        {user.displayName}
+      </div>
+      <div className="text-orange-500 font-black text-xs">{user.xp} XP</div>
+    </div>
+    <div
+      className={`w-full ${height} ${color} rounded-t-2xl flex items-start justify-center pt-4 shadow-2xl relative overflow-hidden group`}
+    >
+      <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-20 transition-opacity"></div>
+      <span className="text-white font-black text-3xl mix-blend-overlay opacity-50">{rank}</span>
+    </div>
+  </div>
+);
+
 function CreateTaskModal({ user, onClose, onAdd }: any) {
-  // ... state ...
-  const [data, setData] = useState({
-    title: '',
-    description: '',
-    category: 'Coding',
-    subtasks: [] as any[],
-  });
-  const [subtaskInput, setSubtaskInput] = useState('');
-  const handleAddSubtask = () => {
-    if (!subtaskInput) return;
+  const [data, setData] = useState({ title: '', subtasks: [] as any[] });
+  const [subInput, setSubInput] = useState('');
+
+  const addSub = () => {
+    if (!subInput) return;
     setData({
       ...data,
       subtasks: [
         ...data.subtasks,
-        { id: Date.now().toString(), title: subtaskInput, completed: false },
+        { id: Date.now().toString(), title: subInput, completed: false },
       ],
     });
-    setSubtaskInput('');
+    setSubInput('');
   };
-  const handleRemoveSubtask = (id: string) =>
-    setData({ ...data, subtasks: data.subtasks.filter(s => s.id !== id) });
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
-      {/* Content same as before */}
-      <div className="bg-[#09090b] border border-zinc-800 rounded-2xl w-full max-w-lg p-8 shadow-2xl">
-        <h3 className="text-white font-black text-2xl mb-6">NEW OBJECTIVE</h3>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
+      <div className="bg-zinc-900 border border-zinc-700 rounded-2xl w-full max-w-lg p-6 shadow-2xl">
+        <h3 className="text-white font-black text-xl mb-6">New Objective</h3>
         <input
           autoFocus
-          className="w-full bg-black border border-zinc-800 rounded p-4 text-white mb-4 focus:border-white outline-none"
+          className="w-full bg-black/50 border border-zinc-700 rounded-xl p-4 text-white mb-4 outline-none focus:border-white transition-colors font-black placeholder:text-zinc-600"
           placeholder="Task Title"
           value={data.title}
           onChange={e => setData({ ...data, title: e.target.value })}
         />
+
         <div className="mb-6">
           <div className="flex gap-2 mb-2">
             <input
-              className="flex-1 bg-black border border-zinc-800 rounded p-3 text-white text-sm focus:border-white outline-none"
+              className="flex-1 bg-black/50 border border-zinc-700 rounded-lg p-2 text-sm text-white outline-none focus:border-zinc-500 font-black placeholder:text-zinc-600"
               placeholder="Add subtask..."
-              value={subtaskInput}
-              onChange={e => setSubtaskInput(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && handleAddSubtask()}
+              value={subInput}
+              onChange={e => setSubInput(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && addSub()}
             />
             <button
-              onClick={handleAddSubtask}
-              className="bg-zinc-800 text-white px-4 rounded hover:bg-zinc-700"
+              onClick={addSub}
+              className="bg-zinc-800 px-3 rounded-lg text-white hover:bg-zinc-700 font-black"
             >
-              <Plus className="w-5 h-5" />
+              <Plus className="w-4 h-4" />
             </button>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1">
             {data.subtasks.map(s => (
               <div
                 key={s.id}
-                className="flex justify-between items-center text-zinc-400 text-xs px-3 py-2 bg-zinc-900 rounded border border-zinc-800"
+                className="text-xs font-black text-zinc-400 bg-zinc-950/50 p-2 rounded flex justify-between items-center"
               >
-                <span>{s.title}</span>
-                <button onClick={() => handleRemoveSubtask(s.id)}>
+                <span className="font-black">{s.title}</span>
+                <button
+                  onClick={() =>
+                    setData({ ...data, subtasks: data.subtasks.filter(x => x.id !== s.id) })
+                  }
+                >
                   <X className="w-3 h-3 hover:text-red-500" />
                 </button>
               </div>
             ))}
           </div>
         </div>
+
         <div className="flex gap-3">
-          <button
+          <Button
             onClick={() => {
               onAdd(user.uid, data);
               onClose();
             }}
-            className="flex-1 bg-white text-black font-bold py-3 rounded hover:bg-zinc-200"
+            className="flex-1 bg-white text-black hover:bg-zinc-200 font-black"
           >
-            INITIATE TASK
-          </button>
-          <button onClick={onClose} className="px-6 text-zinc-500 font-bold hover:text-white">
+            Create Task
+          </Button>
+          <Button
+            onClick={onClose}
+            className="bg-transparent border border-zinc-700 hover:bg-zinc-800 text-zinc-400"
+          >
             Cancel
-          </button>
+          </Button>
         </div>
       </div>
     </div>
   );
 }
 
-// ... Repeat for other modals with z-[60]
 function ViewTaskModal({ task, onClose, onUpdate, onDelete, onToggleSubtask }: any) {
-  const currentStatusLabel = TASK_COLUMNS.find(c => c.id === task.status)?.label;
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
-      {/* Content same as before */}
-      <div className="bg-[#09090b] border border-zinc-800 rounded-2xl w-full max-w-lg p-8 shadow-2xl relative">
-        <button onClick={onClose} className="absolute top-4 right-4 text-zinc-600 hover:text-white">
-          <X className="w-6 h-6" />
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
+      <div className="bg-zinc-900 border border-zinc-700 rounded-2xl w-full max-w-lg p-8 shadow-2xl relative">
+        <button onClick={onClose} className="absolute top-4 right-4 text-zinc-500 hover:text-white">
+          <X className="w-5 h-5" />
         </button>
-        <h3 className="text-white font-black text-2xl mb-2">{task.title}</h3>
-        <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-6 block">
-          Status: {currentStatusLabel}
-        </span>
+
+        <div className="mb-6">
+          <span className="text-[10px] font-black text-zinc-500 uppercase tracking-widest border border-zinc-800 px-2 py-1 rounded mb-2 inline-block">
+            {task.category}
+          </span>
+          <h3 className="text-white font-black text-2xl leading-tight">{task.title}</h3>
+        </div>
+
         <div className="flex flex-wrap gap-2 mb-8">
           {TASK_COLUMNS.filter(c => c.id !== task.status).map(col => (
             <button
@@ -1333,14 +1162,15 @@ function ViewTaskModal({ task, onClose, onUpdate, onDelete, onToggleSubtask }: a
                 onUpdate(task.id, col.id);
                 onClose();
               }}
-              className="text-[10px] font-bold uppercase bg-zinc-900 border border-zinc-800 text-zinc-400 px-3 py-2 rounded hover:text-white hover:border-zinc-600 transition-colors"
+              className="text-[10px] font-black uppercase border border-zinc-700 text-zinc-400 px-3 py-2 rounded-lg hover:bg-zinc-800 hover:text-white transition-all"
             >
               Move to {col.label}
             </button>
           ))}
         </div>
-        {task.subtasks && (
-          <div className="space-y-3 mb-8">
+
+        {task.subtasks && task.subtasks.length > 0 && (
+          <div className="space-y-2 mb-8 bg-black/20 p-4 rounded-xl border border-zinc-800/50">
             {task.subtasks.map((s: any) => (
               <div
                 key={s.id}
@@ -1352,15 +1182,15 @@ function ViewTaskModal({ task, onClose, onUpdate, onDelete, onToggleSubtask }: a
                     )
                   )
                 }
-                className="flex items-center gap-3 cursor-pointer p-3 bg-zinc-900/50 rounded-lg hover:bg-zinc-900 border border-transparent hover:border-zinc-800 transition-all"
+                className="flex items-center gap-3 cursor-pointer group"
               >
                 <div
-                  className={`w-5 h-5 rounded border flex items-center justify-center ${s.completed ? 'bg-green-500 border-green-500' : 'border-zinc-600'}`}
+                  className={`w-4 h-4 rounded border flex items-center justify-center ${s.completed ? 'bg-green-500 border-green-500' : 'border-zinc-600 group-hover:border-zinc-400'}`}
                 >
-                  {s.completed && <CheckSquare className="w-3 h-3 text-black" />}
+                  {s.completed && <Check className="w-3 h-3 text-black" />}
                 </div>
                 <span
-                  className={`text-sm ${s.completed ? 'text-zinc-500 line-through' : 'text-zinc-300'}`}
+                  className={`text-sm font-black ${s.completed ? 'text-zinc-500 line-through' : 'text-zinc-300'}`}
                 >
                   {s.title}
                 </span>
@@ -1368,145 +1198,93 @@ function ViewTaskModal({ task, onClose, onUpdate, onDelete, onToggleSubtask }: a
             ))}
           </div>
         )}
-        <button
+
+        <Button
           onClick={() => {
             onDelete(task.id);
             onClose();
           }}
-          className="w-full py-3 text-red-500 text-sm font-bold bg-red-950/20 border border-red-900/50 rounded hover:bg-red-900/30 transition-colors flex items-center justify-center gap-2"
+          className="w-full bg-red-500/10 text-red-500 hover:bg-red-500/20 border border-red-500/20"
         >
-          <Trash2 className="w-4 h-4" /> TERMINATE TASK
-        </button>
+          <Trash2 className="w-4 h-4 mr-2" /> Delete Task
+        </Button>
       </div>
     </div>
   );
 }
 
-function QuestionDetailModal({
-  request,
-  user,
-  onClose,
-  onReply,
-  onAccept,
-  onResolve,
-  showToast,
-}: any) {
-  const [viewMode, setViewMode] = useState<'read' | 'reply'>('read');
-  const [replyText, setReplyText] = useState('');
-  const handleSendReply = async () => {
-    if (!replyText.trim()) return;
-    await onReply(request.id, user.uid, user.displayName || 'User', replyText);
-    showToast('Reply sent!');
-    onClose();
-  };
-  const handleAccept = async (solverId: string, idx: number) => {
-    if (confirm('Accept this answer? The solver will earn 10 XP.')) {
-      try {
-        await onAccept(request.id, solverId, idx, request.replies);
-        showToast('Answer Accepted!', 'success');
-        onClose();
-      } catch (e) {
-        showToast('Failed to award XP', 'error');
-      }
-    }
-  };
-
+function QuestionDetailModal({ request, user, onClose, onReply, onAccept }: any) {
+  const [reply, setReply] = useState('');
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
-      {/* Content same as before */}
-      <div className="bg-[#09090b] border border-zinc-800 rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col shadow-2xl">
-        <div className="p-6 border-b border-zinc-800 flex justify-between items-center bg-zinc-900/50 rounded-t-2xl">
-          <h2 className="text-xl font-bold text-white max-w-lg truncate">{request.title}</h2>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
+      <div className="bg-zinc-900 border border-zinc-700 rounded-2xl w-full max-w-2xl h-[60vh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="p-4 border-b border-zinc-800 flex justify-between items-center bg-zinc-950">
+          <h3 className="text-white font-black text-lg truncate pr-4">{request.title}</h3>
           <button onClick={onClose}>
-            <X className="text-zinc-500 hover:text-white" />
+            <X className="text-zinc-500 hover:text-white transition-colors" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto scrollbar-hide p-8">
-          {viewMode === 'read' ? (
-            <>
-              <div className="mb-10 text-zinc-300 leading-relaxed">
-                <MarkdownRenderer content={request.description} />
-              </div>
-              <div className="border-t border-zinc-800 pt-6">
-                <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-6">
-                  Community Answers
-                </h3>
-                <div className="space-y-6">
-                  {request.replies?.map((reply: any, idx: number) => (
-                    <div
-                      key={idx}
-                      className={`p-6 rounded-xl border ${reply.isAccepted ? 'bg-green-950/20 border-green-900/50' : 'bg-zinc-900/30 border-zinc-800'}`}
-                    >
-                      <div className="flex justify-between items-start mb-4">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-orange-500 text-sm">
-                            {reply.username}
-                          </span>
-                          {reply.isAccepted && (
-                            <span className="text-[10px] font-bold text-green-500 bg-green-900/20 px-2 py-0.5 rounded">
-                              ACCEPTED SOLUTION
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-[10px] text-zinc-600">
-                          {new Date(reply.createdAt).toLocaleDateString()}
-                        </span>
-                      </div>
-                      <MarkdownRenderer content={reply.text} />
-                      {user.uid === request.userId && request.status !== 'resolved' && (
-                        <button
-                          onClick={() => handleAccept(reply.userId || user.uid, idx)}
-                          className="mt-4 text-xs font-bold text-green-400 hover:text-green-300 flex items-center gap-1"
-                        >
-                          <CheckCircle2 className="w-3 h-3" /> Accept & Award XP
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                  {(!request.replies || request.replies.length === 0) && (
-                    <p className="text-zinc-600 italic text-sm">No answers yet.</p>
-                  )}
+        <div className="flex-1 overflow-y-auto p-8 scrollbar-hide">
+          <div className="prose prose-invert max-w-none mb-8">
+            <MarkdownRenderer content={request.description} />
+          </div>
+
+          <div className="border-t border-zinc-800 pt-8">
+            <h4 className="text-xs font-black text-zinc-500 uppercase tracking-widest mb-6">
+              Community Answers
+            </h4>
+            <div className="space-y-6">
+              {request.replies?.map((r: any, i: number) => (
+                <div
+                  key={i}
+                  className={`p-6 rounded-xl border ${r.isAccepted ? 'bg-green-950/10 border-green-500/30' : 'bg-black/30 border-zinc-800'}`}
+                >
+                  <div className="flex justify-between mb-4">
+                    <span className="text-orange-500 text-sm font-black">{r.username}</span>
+                    {r.isAccepted && (
+                      <span className="text-green-500 text-[10px] font-black bg-green-500/10 px-2 py-1 rounded border border-green-500/20 flex items-center gap-1">
+                        <Check className="w-3 h-3" /> SOLUTION
+                      </span>
+                    )}
+                  </div>
+                  <MarkdownRenderer content={r.text} />
+                  {user.uid === request.userId &&
+                    !r.isAccepted &&
+                    request.status !== 'resolved' && (
+                      <button
+                        onClick={() => {
+                          onAccept(request.id, r.userId, i, request.replies);
+                          onClose();
+                        }}
+                        className="mt-4 text-xs font-black text-green-500 hover:text-green-400 flex items-center gap-1 transition-colors"
+                      >
+                        <CheckCircle2 className="w-3 h-3" /> Accept & Award XP
+                      </button>
+                    )}
                 </div>
-              </div>
-            </>
-          ) : (
-            <div className="h-full flex flex-col">
-              <MarkdownInput
-                value={replyText}
-                onChange={setReplyText}
-                placeholder="Type your solution..."
-                rows={8}
-                className="flex-1"
-                previewPosition="bottom"
-                showPreview={true}
-              />
+              ))}
+              {(!request.replies || request.replies.length === 0) && (
+                <p className="text-zinc-600 font-black italic text-sm">No answers yet.</p>
+              )}
             </div>
-          )}
+          </div>
         </div>
-        <div className="p-6 border-t border-zinc-800 bg-zinc-900/50 rounded-b-2xl flex justify-end gap-3">
-          {viewMode === 'read' ? (
-            <button
-              onClick={() => setViewMode('reply')}
-              className="bg-white text-black font-bold px-6 py-2 rounded hover:bg-zinc-200"
-            >
-              Reply to Thread
-            </button>
-          ) : (
-            <>
-              <button
-                onClick={() => setViewMode('read')}
-                className="text-zinc-500 font-bold px-4 hover:text-white"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSendReply}
-                className="bg-orange-600 text-white font-bold px-6 py-2 rounded hover:bg-orange-500"
-              >
-                Post Reply
-              </button>
-            </>
-          )}
+        <div className="p-4 border-t border-zinc-800 bg-zinc-950 flex gap-3">
+          <input
+            className="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg p-3 text-white outline-none focus:border-zinc-500 transition-colors font-black placeholder:text-zinc-600"
+            placeholder="Type your solution..."
+            value={reply}
+            onChange={e => setReply(e.target.value)}
+          />
+          <Button
+            onClick={() => {
+              onReply(request.id, user.uid, user.displayName, reply);
+              onClose();
+            }}
+            className="bg-white text-black font-black px-6"
+          >
+            Reply
+          </Button>
         </div>
       </div>
     </div>
