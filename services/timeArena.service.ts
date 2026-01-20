@@ -363,16 +363,6 @@ export const acceptSolution = async (
 
 export const resolveHelpRequest = async (requestId: string, userId?: string) => {
   try {
-    // If userId is provided, check if this resolution counts towards daily limit
-    if (userId) {
-      const dailyCount = await getUserDailyQuestionCount(userId);
-      if (dailyCount >= 3) {
-        throw new Error(
-          'Daily question limit reached. You can ask up to 3 questions per day from 12 PM to 12 PM.'
-        );
-      }
-    }
-
     await updateDoc(doc(db, 'ta_requests', requestId), { status: 'resolved' });
   } catch (error) {
     console.error('Error resolving help request:', error);
