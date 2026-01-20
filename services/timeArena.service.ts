@@ -239,16 +239,24 @@ export const postHelpRequest = async (
   title: string,
   description: string
 ) => {
-  // Simple check logic (client side limit check or more robust server side preferred)
-  await addDoc(collection(db, 'ta_requests'), {
-    userId,
-    username,
-    title,
-    description,
-    status: 'open',
-    replies: [],
-    createdAt: serverTimestamp(),
-  });
+  console.log('postHelpRequest called with:', { userId, username, title, description });
+
+  try {
+    // Simple check logic (client side limit check or more robust server side preferred)
+    const docRef = await addDoc(collection(db, 'ta_requests'), {
+      userId,
+      username,
+      title,
+      description,
+      status: 'open',
+      replies: [],
+      createdAt: serverTimestamp(),
+    });
+    console.log('Document created with ID:', docRef.id);
+  } catch (error) {
+    console.error('Error posting help request:', error);
+    throw error;
+  }
 };
 
 export const addReply = async (
@@ -319,13 +327,45 @@ export const getLeaderboard = async (): Promise<LeaderboardUser[]> => {
     // Requires Index: users collection -> timeArenaXP (Desc)
     const q = query(collection(db, 'users'), orderBy('timeArenaXP', 'desc'), limit(10));
     const snapshot = await getDocs(q);
-    return snapshot.docs.map((doc, index) => ({
-      userId: doc.id,
-      displayName: doc.data().displayName || 'Anonymous',
-      photoURL: doc.data().photoURL,
-      xp: doc.data().timeArenaXP || 0,
-      rank: index + 1,
-    }));
+
+    // Fetch user profiles in parallel if name is missing (similar to getAllUsers function)
+    const leaders = await Promise.all(
+      snapshot.docs.map(async (userDoc, index) => {
+        const stats = userDoc.data();
+        let displayName = stats.displayName;
+        let photoURL = stats.photoURL;
+
+        // Fallback: Check 'user_stats' collection if name is missing in users collection
+        if (!displayName || displayName === 'Anonymous' || displayName === 'Anonymous User') {
+          try {
+            const userStatsRef = doc(db, 'user_stats', userDoc.id);
+            const userStatsSnap = await getDoc(userStatsRef);
+            if (userStatsSnap.exists()) {
+              const userStatsData = userStatsSnap.data() as any;
+              displayName = userStatsData.displayName || userStatsData.email;
+              photoURL = userStatsData.photoURL || photoURL;
+            }
+          } catch (err) {
+            console.log('Error fetching user stats for fallback:', err);
+          }
+        }
+
+        // Final fallback: Use email if available
+        if (!displayName || displayName === 'Anonymous' || displayName === 'Anonymous User') {
+          displayName = stats.email || 'Anonymous';
+        }
+
+        return {
+          userId: userDoc.id,
+          displayName: displayName || 'Anonymous',
+          photoURL: photoURL,
+          xp: stats.timeArenaXP || 0,
+          rank: index + 1,
+        };
+      })
+    );
+
+    return leaders;
   } catch (error) {
     console.error('Leaderboard fetch error:', error);
     return [];

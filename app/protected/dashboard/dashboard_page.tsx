@@ -44,6 +44,7 @@ import {
   ShieldCheck,
   AlertCircle,
 } from 'lucide-react';
+import ProfileIcon from '@/components/ui/ProfileIcon';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { updatePassword, signOut } from 'firebase/auth';
@@ -457,11 +458,22 @@ export default function DashboardPage() {
         <div className="lg:hidden flex justify-between items-center mb-6 bg-zinc-900/50 backdrop-blur-lg p-4 rounded-2xl border border-zinc-800">
           <div className="flex items-center gap-3">
             <div className="h-8 w-8 rounded-full bg-gradient-to-br from-red-500 to-orange-500 p-[1px]">
-              <img
-                src={user.photoURL || '/default-profile.png'}
-                className="rounded-full bg-black h-full w-full object-cover"
-                alt="Profile"
-              />
+              {user.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  className="rounded-full bg-black h-full w-full object-cover"
+                  alt="Profile"
+                  onError={e => {
+                    e.currentTarget.style.display = 'none';
+                    e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                  }}
+                />
+              ) : null}
+              <div
+                className={`rounded-full bg-black h-full w-full flex items-center justify-center ${user.photoURL ? 'hidden' : ''}`}
+              >
+                <ProfileIcon size="sm" />
+              </div>
             </div>
             <div>
               <span className="font-bold text-sm block">{user.displayName}</span>
@@ -1136,11 +1148,22 @@ export default function DashboardPage() {
               <div className="relative z-10">
                 <div className="flex items-center gap-4 mb-6">
                   <div className="h-12 w-12 rounded-full bg-gradient-to-br from-red-500 to-orange-500 p-[1px]">
-                    <img
-                      src={user.photoURL || '/default-profile.png'}
-                      className="rounded-full bg-black h-full w-full object-cover"
-                      alt="Profile"
-                    />
+                    {user.photoURL ? (
+                      <img
+                        src={user.photoURL}
+                        className="rounded-full bg-black h-full w-full object-cover"
+                        alt="Profile"
+                        onError={e => {
+                          e.currentTarget.style.display = 'none';
+                          e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                        }}
+                      />
+                    ) : null}
+                    <div
+                      className={`rounded-full bg-black h-full w-full flex items-center justify-center ${user.photoURL ? 'hidden' : ''}`}
+                    >
+                      <ProfileIcon size="md" />
+                    </div>
                   </div>
                   <div>
                     {/* DYNAMIC PREMIUM BADGE LOGIC */}

@@ -1155,7 +1155,7 @@ export default function AdminDashboard() {
           {/* ======================= COURSES TAB ======================= */}
           {activeTab === 'courses' && (
             <>
-              <div className="lg:col-span-5">
+              <div className="lg:col-span-6">
                 <Card className="p-6 border-zinc-800 bg-zinc-900 sticky top-24 shadow-xl max-h-[85vh] overflow-y-auto custom-scrollbar">
                   <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
                     <Plus className="w-5 h-5 text-red-500" /> Create Course
@@ -1367,7 +1367,7 @@ export default function AdminDashboard() {
                   </form>
                 </Card>
               </div>
-              <div className="lg:col-span-7 space-y-6">
+              <div className="lg:col-span-6 space-y-6">
                 <h3 className="text-lg font-bold text-white mb-4">
                   Existing Courses ({courses.length})
                 </h3>
@@ -2328,7 +2328,7 @@ export default function AdminDashboard() {
 
               {activeCommunityTab === 'announcements' && (
                 <div className="grid gap-10 lg:grid-cols-12 items-start">
-                  <div className="lg:col-span-5">
+                  <div className="lg:col-span-6">
                     <Card className="p-6 border-zinc-800 bg-zinc-900 sticky top-24 shadow-xl">
                       <div className="flex justify-between items-center mb-6">
                         <h3 className="text-lg font-bold text-white flex items-center gap-2">
@@ -2397,7 +2397,7 @@ export default function AdminDashboard() {
                       </form>
                     </Card>
                   </div>
-                  <div className="lg:col-span-7 space-y-4">
+                  <div className="lg:col-span-6 space-y-4">
                     {announcements.map(ann => (
                       <div
                         key={ann.id}
@@ -2933,9 +2933,9 @@ export default function AdminDashboard() {
           {/* ======================= SUBSCRIPTION MANAGER TAB ======================= */}
           {activeTab === 'subscription' && (
             <div className="lg:col-span-12">
-              <div className="grid lg:grid-cols-3 gap-8">
+              <div className="grid lg:grid-cols-4 gap-8">
                 {/* Event Form */}
-                <div className="lg:col-span-1">
+                <div className="lg:col-span-2">
                   <Card className="p-6 border-zinc-800 bg-zinc-900 sticky top-24 shadow-xl max-h-[85vh] overflow-y-auto custom-scrollbar">
                     <div className="flex items-center justify-between mb-6">
                       <h3 className="text-lg font-bold text-white flex items-center gap-2">
