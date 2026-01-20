@@ -221,6 +221,42 @@ export const deleteTask = async (taskId: string) => {
 };
 
 // --- HELP REQUESTS & XP SYSTEM ---
+
+// Helper function to get start of day (12:00 PM)
+const getStartOfDay = () => {
+  const now = new Date();
+  const startOfDay = new Date(now);
+  startOfDay.setHours(12, 0, 0, 0); // Set to 12:00 PM today
+
+  // If it's before 12 PM, set to yesterday's 12 PM
+  if (now.getHours() < 12) {
+    startOfDay.setDate(startOfDay.getDate() - 1);
+  }
+
+  return startOfDay;
+};
+
+// Check user's daily question count
+export const getUserDailyQuestionCount = async (userId: string): Promise<number> => {
+  try {
+    const startOfDay = getStartOfDay();
+    const startTimestamp = Timestamp.fromDate(startOfDay);
+
+    const q = query(
+      collection(db, 'ta_requests'),
+      where('userId', '==', userId),
+      where('createdAt', '>=', startTimestamp),
+      limit(10)
+    );
+
+    const snapshot = await getDocs(q);
+    return snapshot.size;
+  } catch (error) {
+    console.error('Error checking daily question count:', error);
+    return 0;
+  }
+};
+
 export const subscribeToHelpRequests = (callback: (requests: HelpRequest[]) => void) => {
   const q = query(
     collection(db, 'ta_requests'),
@@ -242,6 +278,14 @@ export const postHelpRequest = async (
   console.log('postHelpRequest called with:', { userId, username, title, description });
 
   try {
+    // Check daily question limit
+    const dailyCount = await getUserDailyQuestionCount(userId);
+    if (dailyCount >= 3) {
+      throw new Error(
+        'Daily question limit reached. You can ask up to 3 questions per day from 12 PM to 12 PM.'
+      );
+    }
+
     // Simple check logic (client side limit check or more robust server side preferred)
     const docRef = await addDoc(collection(db, 'ta_requests'), {
       userId,
@@ -317,8 +361,23 @@ export const acceptSolution = async (
   }
 };
 
-export const resolveHelpRequest = async (requestId: string) => {
-  await updateDoc(doc(db, 'ta_requests', requestId), { status: 'resolved' });
+export const resolveHelpRequest = async (requestId: string, userId?: string) => {
+  try {
+    // If userId is provided, check if this resolution counts towards daily limit
+    if (userId) {
+      const dailyCount = await getUserDailyQuestionCount(userId);
+      if (dailyCount >= 3) {
+        throw new Error(
+          'Daily question limit reached. You can ask up to 3 questions per day from 12 PM to 12 PM.'
+        );
+      }
+    }
+
+    await updateDoc(doc(db, 'ta_requests', requestId), { status: 'resolved' });
+  } catch (error) {
+    console.error('Error resolving help request:', error);
+    throw error;
+  }
 };
 
 // ✅ LEADERBOARD SERVICE

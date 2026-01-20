@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useAlert } from '@/components/ui/Alert';
 import AppShell from '@/components/ui/AppShell';
 import { useAuthGuard } from '@/lib/useAuthGuard';
 import {
@@ -22,6 +23,7 @@ import {
   addReply,
   acceptSolution,
   getLeaderboard,
+  getUserDailyQuestionCount,
   ArenaTask,
   HelpRequest,
   LeaderboardUser,
@@ -67,11 +69,15 @@ const TASK_COLUMNS = [
   { id: 'done', label: 'Done', color: 'green' },
 ];
 
+// UPDATED: Added durations up to 3 hours
 const TIMER_DURATIONS = [
   { label: '20m', minutes: 20 },
   { label: '40m', minutes: 40 },
   { label: '60m', minutes: 60 },
   { label: '1.5h', minutes: 90 },
+  { label: '2h', minutes: 120 },
+  { label: '2.5h', minutes: 150 },
+  { label: '3h', minutes: 180 },
 ];
 
 // --- MAIN PAGE ---
@@ -97,11 +103,29 @@ export default function TimeArenaPage() {
     breakdown: Record<string, number>;
   }>({ count: 0, breakdown: {} });
 
+  // Daily question count state
+  const [dailyQuestionCount, setDailyQuestionCount] = useState(0);
+
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const { showAlert } = useAlert();
 
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
+  };
+
+  const handleResolveQuestion = async (requestId: string, userId?: string) => {
+    try {
+      await resolveHelpRequest(requestId, userId);
+      if (userId && user?.uid === userId) {
+        // Refresh daily count if user is resolving their own question
+        const count = await getUserDailyQuestionCount(user.uid);
+        setDailyQuestionCount(count);
+      }
+    } catch (error: any) {
+      showToast(error.message, 'error');
+      throw error;
+    }
   };
 
   useEffect(() => {
@@ -117,6 +141,17 @@ export default function TimeArenaPage() {
     sendHeartbeat();
     const heartbeatInterval = setInterval(sendHeartbeat, 2 * 60 * 1000);
 
+    // Fetch daily question count
+    const fetchDailyCount = async () => {
+      try {
+        const count = await getUserDailyQuestionCount(user.uid);
+        setDailyQuestionCount(count);
+      } catch (error) {
+        console.error('Error fetching daily question count:', error);
+      }
+    };
+    fetchDailyCount();
+
     return () => {
       unsubTasks();
       unsubHelp();
@@ -126,13 +161,47 @@ export default function TimeArenaPage() {
     };
   }, [user, isTimerActive, timerCategory]);
 
+  // Refresh daily count when help requests change
+  useEffect(() => {
+    if (!user?.uid) return;
+    const fetchDailyCount = async () => {
+      try {
+        const count = await getUserDailyQuestionCount(user.uid);
+        setDailyQuestionCount(count);
+      } catch (error) {
+        console.error('Error fetching daily question count:', error);
+      }
+    };
+    fetchDailyCount();
+  }, [helpRequests, user?.uid]);
+
   if (!user) return null;
 
   const TABS = [
-    { id: VIEWS.TIMER, label: 'Focus Timer', icon: Clock },
-    { id: VIEWS.TASKS, label: 'Task Board', icon: LayoutGrid },
-    { id: VIEWS.SOCKET, label: 'Socket Overflow', icon: Zap },
-    { id: VIEWS.LEADERBOARD, label: 'Rankings', icon: Trophy },
+    {
+      id: VIEWS.TIMER,
+      label: 'Focus Timer',
+      icon: Clock,
+      intent: 'Deep work sessions with public accountability',
+    },
+    {
+      id: VIEWS.TASKS,
+      label: 'Task Board',
+      icon: LayoutGrid,
+      intent: 'Plan, execute, and track real work',
+    },
+    {
+      id: VIEWS.SOCKET,
+      label: 'Socket Overflow',
+      icon: Zap,
+      intent: 'Ask for help. Solve for others. Earn respect.',
+    },
+    {
+      id: VIEWS.LEADERBOARD,
+      label: 'Rankings',
+      icon: Trophy,
+      intent: 'Consistency and contribution, ranked.',
+    },
   ];
 
   return (
@@ -150,24 +219,29 @@ export default function TimeArenaPage() {
       </div>
 
       <div
-        className="relative z-10 h-screen overflow-hidden text-gray-100 p-4 md:p-8 max-w-[1800px] mx-auto flex flex-col"
+        // UPDATED: Removed top padding (pt-0) and adjusted x/bottom padding to remove space between nav and content
+        className="relative z-10 h-screen overflow-hidden text-gray-100 px-4 pb-4 md:px-8 md:pb-8 pt-0 md:pt-0 max-w-[1800px] mx-auto flex flex-col"
         style={{ fontFamily: 'Space Grotesk, sans-serif' }}
       >
         {/* --- SPLIT LAYOUT (Left: Header+Content | Right: Sidebar) --- */}
         <div className="flex flex-col lg:flex-row gap-8 h-full">
           {/* === LEFT COLUMN (Header + Dynamic View) === */}
-          <div className="flex-1 flex flex-col min-w-0 h-full">
+          <div className="flex-1 flex flex-col min-w-0 h-full pt-4">
+            {' '}
+            {/* Added pt-4 here to give just a tiny breathing room for the header content specifically, but keeping container tight */}
             {/* HEADER SECTION (Now inside left column) */}
             <div className="shrink-0 flex flex-col gap-4 mb-4">
               <div className="flex flex-col gap-1">
                 <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight flex items-center gap-3">
+                  {/* UPDATED: Added Clock Icon before Time Arena */}
+                  <Clock className="w-10 h-10 md:w-12 md:h-12 text-white" strokeWidth={2.5} />
                   Time{' '}
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500">
                     Arena
                   </span>
                 </h1>
                 <p className="text-zinc-500 font-black">
-                  Sync with the community. Build in public. Conquer your tasks.
+                  A shared focus space to build consistency, help others, and stay accountable.
                 </p>
               </div>
 
@@ -195,7 +269,6 @@ export default function TimeArenaPage() {
                 ))}
               </div>
             </div>
-
             {/* DYNAMIC VIEW AREA (Scrollable) */}
             <div className="flex-1 overflow-y-auto scrollbar-hide rounded-3xl pb-20 lg:pb-0">
               {currentView === VIEWS.TIMER && (
@@ -227,12 +300,13 @@ export default function TimeArenaPage() {
                   user={user}
                   requests={helpRequests}
                   onPost={postHelpRequest}
-                  onResolve={resolveHelpRequest}
+                  onResolve={handleResolveQuestion}
                   onReply={addReply}
                   onAccept={acceptSolution}
                   showToast={showToast}
                   selectedQuestionFromSidebar={selectedQuestionFromSidebar}
                   clearSelectedQuestion={() => setSelectedQuestionFromSidebar(null)}
+                  dailyQuestionCount={dailyQuestionCount}
                 />
               )}
 
@@ -241,7 +315,9 @@ export default function TimeArenaPage() {
           </div>
 
           {/* === RIGHT COLUMN: SIDEBAR (Starts parallel to header) === */}
-          <aside className="w-full lg:w-96 shrink-0 flex flex-col gap-6 h-full pb-20 lg:pb-0">
+          <aside className="w-full lg:w-96 shrink-0 flex flex-col gap-6 h-full pb-20 lg:pb-0 pt-4">
+            {' '}
+            {/* Added matching pt-4 to align with left column */}
             {/* 1. LIVE STATS CARD */}
             <div className="shrink-0 bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 rounded-3xl p-4 relative overflow-hidden group">
               <div className="absolute top-0 right-0 w-64 h-64 bg-green-500/10 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none" />
@@ -288,19 +364,18 @@ export default function TimeArenaPage() {
                 </div>
               </div>
             </div>
-
             {/* 2. REQUESTS / HELP TAB (Scrollable) */}
-            <div className="flex-1 min-h-0 bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 rounded-3xl relative overflow-hidden flex flex-col">
+            <div className="h-[71%] bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 rounded-3xl relative overflow-hidden flex flex-col">
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
 
               {/* Header */}
-              <div className="p-6 shrink-0 border-b border-zinc-700/30 relative z-10">
-                <h3 className="font-black text-white flex items-center gap-2 text-lg">
+              <div className="p-5 shrink-0 border-b border-zinc-700/30 relative z-10">
+                <h3 className="font-black text-white flex items-center gap-2 text-base">
                   <div className="p-2 bg-orange-500/10 backdrop-blur-sm rounded-lg border border-orange-500/20">
                     <MessageSquare className="w-5 h-5 text-orange-500" />
                   </div>
                   Live Requests
-                  <span className="bg-zinc-800 text-zinc-400 font-black text-xs px-2 py-0.5 rounded-full ml-auto">
+                  <span className="bg-zinc-800 text-zinc-400 font-black text-sm px-3 py-1 rounded-full ml-auto">
                     {helpRequests.length}
                   </span>
                 </h3>
@@ -319,14 +394,14 @@ export default function TimeArenaPage() {
                       }}
                       className="bg-black/20 border border-zinc-800 p-4 rounded-2xl hover:bg-black/40 hover:border-zinc-700 transition-all cursor-pointer group"
                     >
-                      <div className="flex justify-between items-start mb-2">
+                      <div className="flex justify-between items-start mb-3">
                         <span
-                          className={`text-[10px] font-black px-2 py-1 rounded border ${req.userId === user.uid ? 'bg-orange-500/10 border-orange-500/20 text-orange-500' : 'bg-zinc-800 border-zinc-700 text-zinc-400'}`}
+                          className={`text-xs font-black px-2 py-1 rounded border ${req.userId === user.uid ? 'bg-orange-500/10 border-orange-500/20 text-orange-500' : 'bg-zinc-800 border-zinc-700 text-zinc-400'}`}
                         >
                           {req.userId === user.uid ? 'YOU' : req.username}
                         </span>
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-black text-zinc-600">
+                          <span className="text-xs font-black text-zinc-600">
                             {new Date(req.createdAt?.seconds * 1000).toLocaleTimeString([], {
                               hour: '2-digit',
                               minute: '2-digit',
@@ -334,35 +409,39 @@ export default function TimeArenaPage() {
                           </span>
                           {req.userId === user.uid && (
                             <button
-                              onClick={e => {
+                              onClick={async e => {
                                 e.stopPropagation();
-                                resolveHelpRequest(req.id);
-                                showToast('Question resolved', 'success');
+                                try {
+                                  await handleResolveQuestion(req.id, user.uid);
+                                  showToast('Question resolved', 'success');
+                                } catch (e: any) {
+                                  showToast(e.message, 'error');
+                                }
                               }}
-                              className="text-[10px] font-black bg-green-500/10 border border-green-500/20 text-green-500 px-2 py-1 rounded hover:bg-green-500/20 transition-colors"
+                              className="text-xs font-black bg-green-500/10 border border-green-500/20 text-green-500 px-2 py-1 rounded hover:bg-green-500/20 transition-colors"
                             >
                               Resolve
                             </button>
                           )}
                         </div>
                       </div>
-                      <h4 className="text-sm font-black text-zinc-200 group-hover:text-white line-clamp-1 mb-1">
+                      <h4 className="text-sm font-black text-zinc-200 group-hover:text-white line-clamp-1 mb-2">
                         {req.title}
                       </h4>
-                      <p className="text-xs font-black text-zinc-500 line-clamp-2">
+                      <p className="text-sm font-black text-zinc-500 line-clamp-2">
                         {req.description}
                       </p>
                       {req.replies?.length > 0 && (
-                        <div className="mt-3 flex items-center gap-1 text-[10px] font-black text-blue-400">
-                          <MessageSquare className="w-3 h-3" /> {req.replies.length} replies
+                        <div className="mt-3 flex items-center gap-1 text-xs font-black text-blue-400">
+                          <MessageSquare className="w-4 h-4" /> {req.replies.length} replies
                         </div>
                       )}
                     </div>
                   ))
                 ) : (
                   <div className="flex flex-col items-center justify-center h-full text-zinc-600 font-black">
-                    <Zap className="w-8 h-8 mb-2 opacity-20" />
-                    <p className="text-xs font-black">No active requests.</p>
+                    <Zap className="w-8 h-8 mb-3 opacity-20" />
+                    <p className="text-sm font-black">No active requests.</p>
                   </div>
                 )}
               </div>
@@ -454,7 +533,7 @@ function TimerView({
       await saveSession(user.uid, duration, cat);
       await clearTimerState(user.uid);
     }
-    showToast('Session Completed! XP Earned.', 'success');
+    showToast('Session completed. Focus time logged.', 'success');
     setTimeLeft(duration);
   };
 
@@ -465,7 +544,7 @@ function TimerView({
     const timeSpent = totalDuration - timeLeft;
     if (timeSpent > 1) {
       await saveSession(user.uid, timeSpent, category, endReason || 'Stopped Early');
-      showToast(`Saved: ${Math.floor(timeSpent / 60)}m`, 'success');
+      showToast(`Session saved. Partial focus recorded.`, 'success');
     }
     await clearTimerState(user.uid);
     setTimeLeft(totalDuration);
@@ -494,20 +573,23 @@ function TimerView({
   };
 
   return (
-    <div className="h-full flex flex-col gap-6">
+    <div className="h-full flex flex-col gap-4">
       {/* 1. TIMER HUD (Top Section) */}
-      <div className="flex-1 relative overflow-hidden rounded-3xl border border-zinc-700/50 bg-zinc-900/40 backdrop-blur-lg p-8 md:p-12 text-center flex flex-col justify-center">
+      <div className="h-3/5 relative overflow-hidden rounded-3xl border border-zinc-700/50 bg-zinc-900/40 backdrop-blur-lg p-3 md:p-4 text-center flex flex-col justify-start pt-4 md:pt-6">
         <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 via-transparent to-orange-500/5 pointer-events-none" />
 
-        {/* Category & Config */}
-        <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-6 mb-8 md:mb-12">
-          <div className="flex items-center gap-3">
-            <span className="text-zinc-500 text-sm font-black uppercase">Focus Mode:</span>
+        {/* Category & Config - Moved to Top */}
+        <div className="relative z-10 flex flex-wrap justify-between items-center gap-4 mb-3 md:mb-4">
+          {/* Left Side: Category (Start of Box) */}
+          <div className="flex items-center gap-2">
+            <span className="text-zinc-500 text-xs font-black uppercase whitespace-nowrap">
+              What are you working on?
+            </span>
             <select
               value={category}
               onChange={e => setCategory(e.target.value)}
               disabled={isActive}
-              className="bg-zinc-800 text-white font-black py-2 px-4 rounded-lg border border-zinc-700 focus:border-orange-500 outline-none disabled:opacity-50 appearance-none cursor-pointer hover:bg-zinc-700 transition-colors"
+              className="bg-zinc-800 text-white font-black py-1.5 px-3 rounded-lg border border-zinc-700 focus:border-orange-500 outline-none disabled:opacity-50 appearance-none cursor-pointer hover:bg-zinc-700 transition-colors text-xs"
             >
               {['Coding', 'Debugging', 'Learning', 'System Design', 'Project'].map(c => (
                 <option key={c} value={c}>
@@ -516,7 +598,9 @@ function TimerView({
               ))}
             </select>
           </div>
-          <div className="flex gap-2">
+
+          {/* Right Side: Duration Buttons (Time at Front/End) */}
+          <div className="flex gap-1 flex-wrap justify-end">
             {TIMER_DURATIONS.map(dur => (
               <button
                 key={dur.label}
@@ -527,7 +611,7 @@ function TimerView({
                   }
                 }}
                 disabled={isActive}
-                className={`px-3 py-1.5 rounded-full text-xs font-black border transition-all ${
+                className={`px-2 py-1 rounded-full text-xs font-black border transition-all ${
                   totalDuration === dur.minutes * 60
                     ? 'bg-white text-black border-white shadow-[0_0_10px_rgba(255,255,255,0.3)]'
                     : 'bg-black text-zinc-500 font-black border-zinc-800 hover:text-white'
@@ -539,54 +623,63 @@ function TimerView({
           </div>
         </div>
 
-        {/* Clock Display */}
-        <div
-          className={`relative z-10 text-[15vw] md:text-[120px] font-black font-mono tracking-tighter tabular-nums leading-none mb-12 select-none transition-all duration-500 ${isActive ? 'text-white drop-shadow-[0_0_30px_rgba(234,88,12,0.5)]' : 'text-zinc-700 font-black'}`}
-        >
-          {formatTime(timeLeft)}
+        {/* Clock Display - Now Centered */}
+        <div className="flex-1 flex items-center justify-center">
+          <div
+            className={`relative z-10 text-[12vw] md:text-[100px] font-black font-mono tracking-tighter tabular-nums leading-none select-none transition-all duration-500 ${isActive ? 'text-white drop-shadow-[0_0_30px_rgba(234,88,12,0.5)]' : 'text-zinc-700 font-black'}`}
+          >
+            {formatTime(timeLeft)}
+          </div>
         </div>
 
-        {/* Controls */}
-        <div className="relative z-10 flex justify-center gap-6">
-          <button
-            onClick={
-              isActive
-                ? () => {
-                    setIsActive(false);
-                    clearTimerState(user.uid);
-                  }
-                : handleStart
-            }
-            className={`h-20 w-20 rounded-2xl flex items-center justify-center transition-all shadow-xl border-2 ${
-              isActive
-                ? 'bg-zinc-800 border-orange-500/50 text-orange-500 shadow-[0_0_30px_rgba(234,88,12,0.15)]'
-                : 'bg-white text-black border-white hover:scale-105 hover:shadow-[0_0_30px_rgba(255,255,255,0.4)]'
-            }`}
-          >
-            {isActive ? (
-              <Pause className="w-8 h-8 fill-current" />
-            ) : (
-              <Play className="w-8 h-8 fill-current ml-1" />
+        {/* Controls - Now Acting as Heading */}
+        <div className="relative z-10 flex flex-col items-center gap-3">
+          <div className="flex justify-center gap-4">
+            <button
+              onClick={
+                isActive
+                  ? () => {
+                      setIsActive(false);
+                      clearTimerState(user.uid);
+                    }
+                  : handleStart
+              }
+              className={`h-16 w-16 rounded-xl flex items-center justify-center transition-all shadow-xl border-2 ${
+                isActive
+                  ? 'bg-zinc-800 border-orange-500/50 text-orange-500 shadow-[0_0_30px_rgba(234,88,12,0.15)]'
+                  : 'bg-white text-black border-white hover:scale-105 hover:shadow-[0_0_30px_rgba(255,255,255,0.4)]'
+              }`}
+            >
+              {isActive ? (
+                <Pause className="w-6 h-6 fill-current" />
+              ) : (
+                <Play className="w-6 h-6 fill-current ml-1" />
+              )}
+            </button>
+          </div>
+          <span className="text-white font-black text-lg md:text-xl text-center">
+            {isActive ? 'Pause Session' : 'Start Focus Session'}
+          </span>
+
+          <div className="flex justify-center gap-4">
+            {!isActive && (
+              <button
+                onClick={handleReset}
+                className="h-12 w-12 rounded-xl bg-zinc-800/50 border border-zinc-700 flex items-center justify-center text-zinc-400 font-black hover:text-white hover:bg-zinc-800 transition-all"
+              >
+                <RotateCcw className="w-5 h-5" />
+              </button>
             )}
-          </button>
 
-          {!isActive && (
-            <button
-              onClick={handleReset}
-              className="h-20 w-20 rounded-2xl bg-zinc-800/50 border border-zinc-700 flex items-center justify-center text-zinc-400 font-black hover:text-white hover:bg-zinc-800 transition-all"
-            >
-              <RotateCcw className="w-8 h-8" />
-            </button>
-          )}
-
-          {isActive && timeLeft !== totalDuration && (
-            <button
-              onClick={() => setIsEnding(true)}
-              className="h-20 w-20 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500 hover:bg-red-500/20 transition-all"
-            >
-              <StopCircle className="w-8 h-8" />
-            </button>
-          )}
+            {isActive && timeLeft !== totalDuration && (
+              <button
+                onClick={() => setIsEnding(true)}
+                className="h-12 w-12 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500 hover:bg-red-500/20 transition-all"
+              >
+                <StopCircle className="w-5 h-5" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -599,7 +692,7 @@ function TimerView({
             <History className="w-4 h-4 text-orange-500" />
           </div>
           <h3 className="text-sm font-black text-zinc-400 uppercase tracking-widest">
-            Recent Sessions
+            Recent Focus Sessions
           </h3>
         </div>
 
@@ -625,7 +718,7 @@ function TimerView({
                   </span>
                   {s.reason ? (
                     <span className="text-[10px] font-black text-zinc-600 italic truncate max-w-[80px]">
-                      {s.reason}
+                      Stopped early
                     </span>
                   ) : (
                     <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -635,7 +728,7 @@ function TimerView({
             ))
           ) : (
             <div className="w-full text-center text-zinc-600 font-black text-sm border-2 border-dashed border-zinc-800 rounded-xl py-6">
-              No completed sessions yet. Start the clock!
+              No sessions yet. Start your first focused session.
             </div>
           )}
         </div>
@@ -693,18 +786,19 @@ function TaskBoardView({
   const handleDragOver = (e: React.DragEvent) => e.preventDefault();
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      <div className="flex justify-between items-center mb-6 px-1">
-        <h2 className="text-xl font-black text-white">Task Board</h2>
+    <div className="flex flex-col h-11/12 overflow-hidden">
+      <div className="flex justify-between items-center mb-3 px-1">
+        <h2 className="text-lg font-black text-white">Task Board</h2>
+        <p className="text-zinc-500 text-xs font-black">Break work into actionable objectives.</p>
         <Button
           onClick={() => setIsCreating(true)}
-          className="bg-zinc-100 text-black hover:bg-zinc-200"
+          className="bg-zinc-100 text-black hover:bg-zinc-200 text-xs px-2 py-1"
         >
-          <Plus className="w-4 h-4 mr-2" /> New Task
+          <Plus className="w-3 h-3 mr-1" /> New Task
         </Button>
       </div>
 
-      <div className="flex-1 flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
+      <div className="flex-1 flex gap-2 overflow-x-auto pb-3 scrollbar-hide">
         {TASK_COLUMNS.map(col => {
           const colTasks = tasks.filter((t: any) => t.status === col.id);
           return (
@@ -712,35 +806,35 @@ function TaskBoardView({
               key={col.id}
               onDrop={e => handleDrop(e, col.id)}
               onDragOver={handleDragOver}
-              className="min-w-[280px] w-full md:w-1/4 flex flex-col bg-zinc-900/40 border border-zinc-800 rounded-2xl h-full"
+              className="min-w-[180px] w-full md:w-1/4 flex flex-col bg-zinc-900/40 border border-zinc-800 rounded-xl h-full"
             >
-              <div className="p-4 border-b border-zinc-800 flex justify-between items-center">
+              <div className="p-2 border-b border-zinc-800 flex justify-between items-center">
                 <span
-                  className={`text-[10px] font-black uppercase tracking-widest text-${col.color}-500`}
+                  className={`text-[9px] font-black uppercase tracking-widest text-${col.color}-500`}
                 >
                   {col.label}
                 </span>
-                <span className="bg-zinc-800 text-zinc-400 font-black text-[10px] px-2 py-0.5 rounded-full">
+                <span className="bg-zinc-800 text-zinc-400 font-black text-[9px] px-1.5 py-0.5 rounded-full">
                   {colTasks.length}
                 </span>
               </div>
-              <div className="p-3 flex-1 overflow-y-auto space-y-3 scrollbar-hide">
+              <div className="p-2 flex-1 overflow-y-auto space-y-2 scrollbar-hide">
                 {colTasks.map((task: any) => (
                   <div
                     key={task.id}
                     draggable
                     onDragStart={e => handleDragStart(e, task.id)}
                     onClick={() => setViewingTask(task)}
-                    className="bg-black/40 border border-zinc-800 p-3 rounded-xl hover:border-zinc-600 cursor-pointer group transition-all hover:-translate-y-1 hover:shadow-lg"
+                    className="bg-black/40 border border-zinc-800 p-2 rounded-lg hover:border-zinc-600 cursor-pointer group transition-all hover:-translate-y-0.5 hover:shadow-lg"
                   >
-                    <div className="flex justify-between items-start mb-2">
-                      <span className="text-[10px] font-black text-zinc-500 border border-zinc-800 px-1.5 rounded bg-black">
+                    <div className="flex justify-between items-start mb-1">
+                      <span className="text-[9px] font-black text-zinc-500 border border-zinc-800 px-1 rounded bg-black">
                         {task.category}
                       </span>
                     </div>
-                    <p className="text-sm text-zinc-200 font-black line-clamp-2">{task.title}</p>
+                    <p className="text-xs text-zinc-200 font-black line-clamp-2">{task.title}</p>
                     {task.subtasks && task.subtasks.length > 0 && (
-                      <div className="mt-2 h-1 w-full bg-zinc-800 rounded-full overflow-hidden">
+                      <div className="mt-1 h-0.5 w-full bg-zinc-800 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-zinc-500 group-hover:bg-orange-500 transition-colors"
                           style={{
@@ -752,8 +846,8 @@ function TaskBoardView({
                   </div>
                 ))}
                 {colTasks.length === 0 && (
-                  <div className="h-20 flex items-center justify-center text-zinc-700 font-black text-xs font-medium border-2 border-dashed border-zinc-800 rounded-xl m-1 opacity-50">
-                    Drop Here
+                  <div className="h-12 flex items-center justify-center text-zinc-700 font-black text-[9px] font-medium border-2 border-dashed border-zinc-800 rounded-lg m-1 opacity-50">
+                    Drop tasks here
                   </div>
                 )}
               </div>
@@ -798,13 +892,13 @@ function SocketOverflowView({
   showToast,
   selectedQuestionFromSidebar,
   clearSelectedQuestion,
+  dailyQuestionCount,
 }: any) {
   const [isPosting, setIsPosting] = useState(false);
-  const [selectedRequest, setSelectedRequest] = useState<HelpRequest | null>(null);
   const [newPost, setNewPost] = useState({ title: '', description: '' });
-
-  // NEW: Tab Switcher State
+  const [selectedRequest, setSelectedRequest] = useState<HelpRequest | null>(null);
   const [activeTab, setActiveTab] = useState<'community' | 'mine'>('community');
+  const { showAlert } = useAlert();
 
   // Handle external question selection from sidebar
   useEffect(() => {
@@ -849,12 +943,37 @@ function SocketOverflowView({
             <Zap className="text-orange-500 fill-orange-500" /> Socket Overflow
           </h3>
           <p className="text-zinc-500 font-black text-sm mt-1">
-            Community debugging. Ask 3 questions/day.
+            Ask focused questions. Help others. Earn XP for real solutions.
           </p>
+          <div className="flex items-center gap-2 mt-2">
+            <p className="text-zinc-600 font-black text-xs">
+              Daily Questions: {dailyQuestionCount}/3
+            </p>
+          </div>
         </div>
         <Button
-          onClick={() => setIsPosting(!isPosting)}
-          className="bg-white text-black hover:bg-zinc-200 font-black px-6 py-3 h-auto"
+          onClick={async () => {
+            if (dailyQuestionCount >= 3) {
+              await showAlert({
+                title: 'Daily Limit Reached',
+                message: 'Daily Questions: 3/3. Next questions available at 12:00 PM.',
+                type: 'warning',
+                large: true,
+                actions: [
+                  {
+                    text: 'Okay',
+                    variant: 'primary',
+                    onClick: () => {},
+                  },
+                ],
+              });
+              return;
+            }
+            setIsPosting(!isPosting);
+          }}
+          className={`bg-white text-black hover:bg-zinc-200 font-black px-6 py-3 h-auto ${
+            dailyQuestionCount >= 3 ? 'opacity-50 cursor-not-allowed bg-zinc-700 text-zinc-400' : ''
+          }`}
         >
           {isPosting ? 'Cancel' : 'Ask Question'}
         </Button>
@@ -864,21 +983,21 @@ function SocketOverflowView({
         <div className="bg-zinc-900/40 border border-zinc-800 p-6 rounded-3xl animate-in slide-in-from-top-2">
           <input
             className="w-full bg-black/40 border border-zinc-700 rounded-xl p-4 text-white mb-4 focus:border-orange-500 outline-none font-black placeholder:text-zinc-700"
-            placeholder="Question Title"
+            placeholder="Short, clear question title"
             value={newPost.title}
             onChange={e => setNewPost({ ...newPost, title: e.target.value })}
           />
           <MarkdownInput
             value={newPost.description}
             onChange={val => setNewPost({ ...newPost, description: val })}
-            placeholder="Describe your issue..."
+            placeholder="Explain what you're stuck on. Include context and what you've tried."
             className="mb-4"
           />
           <Button
             onClick={handlePost}
             className="w-full bg-orange-600 hover:bg-orange-500 font-black py-3 h-auto"
           >
-            POST TO COMMUNITY
+            Post to Community
           </Button>
         </div>
       )}
@@ -893,7 +1012,7 @@ function SocketOverflowView({
               : 'text-zinc-500 hover:text-zinc-300'
           }`}
         >
-          Community Stack{' '}
+          Community
           <span className="bg-zinc-800 px-2 py-0.5 rounded-full text-xs ml-2">
             {requests.filter((r: any) => r.userId !== user.uid).length}
           </span>
@@ -934,10 +1053,14 @@ function SocketOverflowView({
               <div className="flex items-center gap-2">
                 {req.userId === user.uid && (
                   <button
-                    onClick={e => {
+                    onClick={async e => {
                       e.stopPropagation();
-                      onResolve(req.id);
-                      showToast('Question resolved', 'success');
+                      try {
+                        await onResolve(req.id, user.uid);
+                        showToast('Question resolved', 'success');
+                      } catch (e: any) {
+                        showToast(e.message, 'error');
+                      }
                     }}
                     className="text-xs font-black bg-green-500/10 border border-green-500/20 text-green-500 px-3 py-1 rounded hover:bg-green-500/20 transition-colors"
                   >
@@ -961,7 +1084,7 @@ function SocketOverflowView({
           <div className="text-center py-20 text-zinc-600 font-black italic">
             {activeTab === 'mine'
               ? "You haven't asked anything yet."
-              : 'No community questions active.'}
+              : 'No active community questions.'}
           </div>
         )}
       </div>
@@ -1077,7 +1200,7 @@ function CreateTaskModal({ user, onClose, onAdd }: any) {
         <input
           autoFocus
           className="w-full bg-black/50 border border-zinc-700 rounded-xl p-4 text-white mb-4 outline-none focus:border-white transition-colors font-black placeholder:text-zinc-600"
-          placeholder="Task Title"
+          placeholder="What do you want to work on?"
           value={data.title}
           onChange={e => setData({ ...data, title: e.target.value })}
         />
@@ -1086,7 +1209,7 @@ function CreateTaskModal({ user, onClose, onAdd }: any) {
           <div className="flex gap-2 mb-2">
             <input
               className="flex-1 bg-black/50 border border-zinc-700 rounded-lg p-2 text-sm text-white outline-none focus:border-zinc-500 font-black placeholder:text-zinc-600"
-              placeholder="Add subtask..."
+              placeholder="Add a smaller step…"
               value={subInput}
               onChange={e => setSubInput(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && addSub()}
@@ -1272,7 +1395,7 @@ function QuestionDetailModal({ request, user, onClose, onReply, onAccept }: any)
         <div className="p-4 border-t border-zinc-800 bg-zinc-950 flex gap-3">
           <input
             className="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg p-3 text-white outline-none focus:border-zinc-500 transition-colors font-black placeholder:text-zinc-600"
-            placeholder="Type your solution..."
+            placeholder="Type your solution…"
             value={reply}
             onChange={e => setReply(e.target.value)}
           />
