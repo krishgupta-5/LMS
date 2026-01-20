@@ -16,7 +16,7 @@ const ProfileIcon: React.FC<ProfileIconProps> = ({ className = '', size = 'md' }
   };
 
   return (
-    <div className={`flex items-center justify-center bg-zinc-700 rounded-full ${className}`}>
+    <div className={`flex items-center justify-center bg-black rounded-full ${className}`}>
       <User className={`${sizeClasses[size]} text-zinc-400`} />
     </div>
   );

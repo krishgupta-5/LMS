@@ -16,9 +16,13 @@ export const metadata = {
   title: 'Babua LMS',
   description: 'Free, practical tech education',
   icons: {
-    icon: '/main-logo.png',
+    icon: [
+      { url: '/main-logo.png', type: 'image/png' },
+      { url: '/favicon.ico', sizes: '32x32' }
+    ],
     apple: '/main-logo.png',
   },
+  manifest: '/site.webmanifest',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

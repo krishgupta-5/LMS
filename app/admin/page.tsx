@@ -399,31 +399,38 @@ export default function AdminDashboard() {
 
   // --- NEW HANDLER: Send Meeting Link ---
   const handleSendMeetingLink = async (booking: Booking) => {
-    if (!meetingLinkInput) return showToast('Enter link', 'error');
+    if (!meetingLinkInput) {
+      return showToast("Enter meeting link", "error");
+    }
 
     try {
-      // 1. Update DB Status
       await updateBookingStatus(booking.id!, {
         meetingLink: meetingLinkInput,
-        status: 'confirmed',
+        status: "confirmed",
       });
 
-      // 2. Open Email Client
-      const subject = encodeURIComponent(`Booking Confirmed: ${booking.serviceName}`);
-      const body = encodeURIComponent(
-        `Hi ${booking.userName},\n\nYour session for ${booking.serviceName} is confirmed.\n\nMeeting Link: ${meetingLinkInput}\n\nTime: ${booking.bookingDate} at ${booking.bookingTime}\n\nSee you there!\n\nCTO Bhaiya Team`
-      );
+      await fetch("/api/send-meeting-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          to: booking.userEmail,
+          userName: booking.userName,
+          serviceName: booking.serviceName,
+          meetingLink: meetingLinkInput,
+          bookingDate: booking.bookingDate,
+          bookingTime: booking.bookingTime,
+        }),
+      });
 
-      window.open(`mailto:${booking.userEmail}?subject=${subject}&body=${body}`);
+      showToast("Meeting confirmed & email sent", "success");
 
-      showToast('Status updated & Email client opened', 'success');
-      setMeetingLinkInput('');
-      setSelectedBookingId(null);
+      setMeetingLinkInput("");
       fetchAllData();
-    } catch (e) {
-      showToast('Error updating', 'error');
+    } catch {
+      showToast("Failed to send email", "error");
     }
   };
+
 
   // --- SUBSCRIPTION MANAGER HANDLERS ---
   const handleSubscriptionEventSubmit = async (e: React.FormEvent) => {
@@ -519,6 +526,91 @@ export default function AdminDashboard() {
     window.open(`mailto:${booking.userEmail}?subject=${subject}&body=${body}`);
     showToast('Email client opened', 'success');
   };
+
+  const handleConfirmJobApply = async (booking: Booking) => {
+    if (!meetingLinkInput) {
+      return showToast("Meeting link required", "error");
+    }
+
+    try {
+      // 1️⃣ Update Firestore (THIS FIXES PENDING ISSUE)
+      await updateBookingStatus(booking.id!, {
+        status: "confirmed",
+        meetingLink: meetingLinkInput,
+      });
+
+      // 2️⃣ Open Gmail with meeting link
+      const subject = encodeURIComponent(
+        `Job Discussion Scheduled – ${booking.serviceName}`
+      );
+
+      const body = encodeURIComponent(
+        `Hi ${booking.userName},
+
+Your job application discussion has been scheduled.
+
+Date: ${booking.bookingDate}
+Time: ${booking.bookingTime}
+
+Meeting Link:
+${meetingLinkInput}
+
+Please join on time.
+
+Babua Plus Team`
+      );
+
+      window.open(
+        `https://mail.google.com/mail/?view=cm&to=${booking.userEmail}&su=${subject}&body=${body}`,
+        "_blank"
+      );
+
+      showToast("Job apply confirmed", "success");
+      setMeetingLinkInput("");
+      fetchAllData();
+    } catch (error) {
+      console.error(error);
+      showToast("Failed to confirm job apply", "error");
+    }
+  };
+
+
+  const handleConfirmReview = async (booking: Booking) => {
+    try {
+      // 1️⃣ Update Firestore status
+      await updateBookingStatus(booking.id!, {
+        status: "confirmed",
+      });
+
+      // 2️⃣ Open Gmail (optional, your current behavior)
+      const subject = encodeURIComponent(
+        `${booking.serviceName} Review Confirmed`
+      );
+
+      const body = encodeURIComponent(
+        `Hi ${booking.userName},
+
+Your ${booking.serviceName} has been reviewed.
+
+We will share feedback shortly.
+
+Thanks,
+Babua Plus Team`
+      );
+
+      window.open(
+        `https://mail.google.com/mail/?view=cm&to=${booking.userEmail}&su=${subject}&body=${body}`,
+        "_blank"
+      );
+
+      showToast("Review confirmed", "success");
+      fetchAllData();
+    } catch (error) {
+      console.error(error);
+      showToast("Failed to confirm review", "error");
+    }
+  };
+
 
   // --- NEW HANDLER: Approve Weekly Guidance Subscription ---
   const handleApproveSubscription = async (booking: Booking) => {
@@ -1764,9 +1856,9 @@ export default function AdminDashboard() {
                           setHackathonConfig(prev =>
                             prev
                               ? {
-                                  ...prev,
-                                  problemRequirements: value.split('\n').filter(req => req.trim()),
-                                }
+                                ...prev,
+                                problemRequirements: value.split('\n').filter(req => req.trim()),
+                              }
                               : null
                           )
                         }
@@ -2047,11 +2139,10 @@ export default function AdminDashboard() {
                         </h3>
                         <button
                           onClick={handleToggleResultsLive}
-                          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
-                            resultsLive
-                              ? 'bg-green-600 text-white hover:bg-green-700'
-                              : 'bg-zinc-700 text-zinc-400 hover:bg-zinc-600'
-                          }`}
+                          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${resultsLive
+                            ? 'bg-green-600 text-white hover:bg-green-700'
+                            : 'bg-zinc-700 text-zinc-400 hover:bg-zinc-600'
+                            }`}
                         >
                           <div
                             className={`w-2 h-2 rounded-full ${resultsLive ? 'bg-green-400 animate-pulse' : 'bg-zinc-500'}`}
@@ -2216,9 +2307,9 @@ export default function AdminDashboard() {
                         setCommunityConfig(prev =>
                           prev
                             ? {
-                                ...prev,
-                                spotlight: { ...prev.spotlight, description: value },
-                              }
+                              ...prev,
+                              spotlight: { ...prev.spotlight, description: value },
+                            }
                             : null
                         )
                       }
@@ -2234,9 +2325,9 @@ export default function AdminDashboard() {
                           setCommunityConfig(prev =>
                             prev
                               ? {
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, demoLink: e.target.value },
-                                }
+                                ...prev,
+                                spotlight: { ...prev.spotlight, demoLink: e.target.value },
+                              }
                               : null
                           )
                         }
@@ -2248,9 +2339,9 @@ export default function AdminDashboard() {
                           setCommunityConfig(prev =>
                             prev
                               ? {
-                                  ...prev,
-                                  spotlight: { ...prev.spotlight, sourceLink: e.target.value },
-                                }
+                                ...prev,
+                                spotlight: { ...prev.spotlight, sourceLink: e.target.value },
+                              }
                               : null
                           )
                         }
@@ -2571,11 +2662,10 @@ export default function AdminDashboard() {
                   </div>
                   <button
                     onClick={() => handlePageVisibilityToggle('community')}
-                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${
-                      pageVisibility.community
-                        ? 'bg-green-600 hover:bg-green-700 text-white'
-                        : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
-                    }`}
+                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${pageVisibility.community
+                      ? 'bg-green-600 hover:bg-green-700 text-white'
+                      : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
+                      }`}
                   >
                     {pageVisibility.community ? '✓ Live' : 'Coming Soon'}
                   </button>
@@ -2596,11 +2686,10 @@ export default function AdminDashboard() {
                   </div>
                   <button
                     onClick={() => handlePageVisibilityToggle('bpl')}
-                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${
-                      pageVisibility.bpl
-                        ? 'bg-green-600 hover:bg-green-700 text-white'
-                        : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
-                    }`}
+                    className={`w-full py-3 px-4 rounded-lg font-bold text-sm transition-all ${pageVisibility.bpl
+                      ? 'bg-green-600 hover:bg-green-700 text-white'
+                      : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-400'
+                      }`}
                   >
                     {pageVisibility.bpl ? '✓ Live' : 'Coming Soon'}
                   </button>
@@ -2807,11 +2896,10 @@ export default function AdminDashboard() {
                             </td>
                             <td className="px-6 py-4">
                               <span
-                                className={`px-2 py-1 rounded text-[10px] uppercase font-bold tracking-wider ${
-                                  booking.status === 'confirmed'
-                                    ? 'bg-green-500/10 text-green-500 border border-green-500/20'
-                                    : 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/20'
-                                }`}
+                                className={`px-2 py-1 rounded text-[10px] uppercase font-bold tracking-wider ${booking.status === 'confirmed'
+                                  ? 'bg-green-500/10 text-green-500 border border-green-500/20'
+                                  : 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/20'
+                                  }`}
                               >
                                 {booking.status}
                               </span>
@@ -2820,7 +2908,7 @@ export default function AdminDashboard() {
                               {activePlusTab === 'resume-review' ? (
                                 // Resume & Project Review - Show custom email button
                                 <button
-                                  onClick={() => handleSendCustomEmail(booking)}
+                                  onClick={() => handleConfirmReview(booking)}
                                   className="flex items-center gap-2 text-xs bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded font-bold transition-colors"
                                 >
                                   <Mail className="w-3 h-3" /> Send Email
@@ -3064,14 +3152,12 @@ export default function AdminDashboard() {
                               isPlusOnly: !subscriptionForm.isPlusOnly,
                             })
                           }
-                          className={`w-12 h-6 rounded-full transition-colors relative ${
-                            subscriptionForm.isPlusOnly ? 'bg-purple-600' : 'bg-zinc-700'
-                          }`}
+                          className={`w-12 h-6 rounded-full transition-colors relative ${subscriptionForm.isPlusOnly ? 'bg-purple-600' : 'bg-zinc-700'
+                            }`}
                         >
                           <div
-                            className={`w-5 h-5 bg-white rounded-full transition-transform absolute top-0.5 ${
-                              subscriptionForm.isPlusOnly ? 'translate-x-6' : 'translate-x-0.5'
-                            }`}
+                            className={`w-5 h-5 bg-white rounded-full transition-transform absolute top-0.5 ${subscriptionForm.isPlusOnly ? 'translate-x-6' : 'translate-x-0.5'
+                              }`}
                           />
                         </button>
                       </div>
@@ -3165,15 +3251,14 @@ export default function AdminDashboard() {
                                     </span>
                                   )}
                                   <span
-                                    className={`px-2 py-1 rounded-full text-[10px] uppercase font-bold tracking-wider border ${
-                                      event.status === 'completed'
-                                        ? 'bg-green-500/10 text-green-400 border-green-500/30'
-                                        : event.status === 'live'
-                                          ? 'bg-red-500/10 text-red-400 border-red-500/30 animate-pulse'
-                                          : event.status === 'cancelled'
-                                            ? 'bg-red-500/10 text-red-400 border-red-500/30'
-                                            : 'bg-blue-500/10 text-blue-400 border-blue-500/30'
-                                    }`}
+                                    className={`px-2 py-1 rounded-full text-[10px] uppercase font-bold tracking-wider border ${event.status === 'completed'
+                                      ? 'bg-green-500/10 text-green-400 border-green-500/30'
+                                      : event.status === 'live'
+                                        ? 'bg-red-500/10 text-red-400 border-red-500/30 animate-pulse'
+                                        : event.status === 'cancelled'
+                                          ? 'bg-red-500/10 text-red-400 border-red-500/30'
+                                          : 'bg-blue-500/10 text-blue-400 border-blue-500/30'
+                                      }`}
                                   >
                                     {event.status === 'live' && '🔴 '}
                                     {event.status === 'upcoming' && '📅 '}

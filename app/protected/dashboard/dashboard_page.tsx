@@ -53,15 +53,25 @@ import Footer from '@/components/layout/Footer';
 
 // --- COMPONENTS ---
 
-// 1. Detailed Weekly Chart
+// 1. Detailed Weekly Chart (Fixed for Rolling Window)
 function WeeklyAnalysisChart({ weeklyTime }: { weeklyTime: number[] }) {
-  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const currentDayIndex = new Date().getDay();
+  // ✅ FIX: Generate labels for the Last 7 Days dynamically
+  // This ensures the last bar is always "Today"
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i)); // Go back 6 days, then forward
+    return d.toLocaleDateString('en-US', { weekday: 'short' });
+  });
 
-  const validWeeklyTime = weeklyTime.length === 7 ? weeklyTime : [0, 0, 0, 0, 0, 0, 0];
+  // Ensure we have data, otherwise default to zeros
+  const validWeeklyTime =
+    Array.isArray(weeklyTime) && weeklyTime.length === 7
+      ? weeklyTime
+      : [0, 0, 0, 0, 0, 0, 0];
+
   const totalTime = validWeeklyTime.reduce((a, b) => a + b, 0);
   const avgTime = Math.round(totalTime / 7);
-  const maxTime = Math.max(Math.max(...validWeeklyTime), 30);
+  const maxTime = Math.max(Math.max(...validWeeklyTime), 60);
 
   return (
     <div className="bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 rounded-3xl p-6 relative overflow-hidden group">
@@ -69,6 +79,7 @@ function WeeklyAnalysisChart({ weeklyTime }: { weeklyTime: number[] }) {
       <div className="absolute inset-0 bg-gradient-to-br from-red-500/3 via-transparent to-orange-500/3 pointer-events-none" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
 
+      {/* Header Section */}
       <div className="flex flex-col gap-4 mb-6 relative z-10">
         <div className="flex justify-between items-start">
           <div>
@@ -94,36 +105,44 @@ function WeeklyAnalysisChart({ weeklyTime }: { weeklyTime: number[] }) {
         </div>
       </div>
 
+      {/* Chart Bars Section */}
       <div className="h-40 flex items-end justify-between gap-2 relative z-10">
         {validWeeklyTime.map((time, i) => {
-          const height = Math.max(15, (time / maxTime) * 85);
-          const isToday = i === currentDayIndex;
+          const percentage = time === 0 ? 5 : (time / maxTime) * 100;
+
+          // ✅ FIX: In a rolling chart, the last item (index 6) is always Today
+          const isToday = i === 6;
 
           return (
-            <div key={i} className="w-full flex flex-col items-center gap-2 group/bar">
-              <div className="w-full relative h-full flex items-end">
+            <div
+              key={i}
+              className="w-full h-full flex flex-col justify-end items-center gap-2 group/bar"
+            >
+              {/* Bar Container: Takes available vertical space above text */}
+              <div className="w-full flex-1 relative flex items-end justify-center">
+                {/* The Actual Bar */}
                 <div
-                  className={`w-full rounded-t-sm relative transition-all duration-500 group-hover/bar:shadow-[0_0_20px_rgba(220,38,38,0.6)] ${
-                    time > 0
-                      ? 'bg-gradient-to-t from-red-500 to-orange-500 group-hover/bar:from-red-400 group-hover/bar:to-orange-400'
-                      : 'bg-zinc-700 group-hover/bar:bg-zinc-600'
-                  } ${isToday ? 'ring-2 ring-white/50 animate-pulse' : ''}`}
-                  style={{ height: `${height}%` }}
+                  className={`
+                    w-full max-w-[24px] rounded-t-sm relative transition-all duration-700 ease-out
+                    ${time > 0
+                      ? 'bg-gradient-to-t from-red-600 to-orange-500 group-hover/bar:from-red-500 group-hover/bar:to-orange-400'
+                      : 'bg-zinc-800 group-hover/bar:bg-zinc-700'
+                    }
+                    ${isToday ? 'ring-1 ring-white/50 shadow-[0_0_15px_rgba(239,68,68,0.4)]' : ''}
+                  `}
+                  style={{ height: `${percentage}%` }}
                 >
-                  {isToday && (
-                    <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-white text-[10px] font-bold">
-                      {time}m
-                    </div>
-                  )}
-                  <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-zinc-900 text-white text-[10px] font-bold px-2 py-1 rounded opacity-0 group-hover/bar:opacity-100 transition-opacity whitespace-nowrap border border-zinc-700 pointer-events-none z-20">
+                  {/* Tooltip on Hover */}
+                  <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-[10px] font-bold px-2 py-1 rounded opacity-0 group-hover/bar:opacity-100 transition-opacity whitespace-nowrap border border-zinc-800 pointer-events-none z-20 shadow-xl">
                     {time}m
                   </div>
                 </div>
               </div>
+
+              {/* Day Label */}
               <span
-                className={`text-[9px] font-bold uppercase transition-colors ${
-                  isToday ? 'text-white' : 'text-zinc-600 group-hover/bar:text-white'
-                }`}
+                className={`text-[10px] font-bold uppercase transition-colors ${isToday ? 'text-red-500' : 'text-zinc-600 group-hover/bar:text-zinc-400'
+                  }`}
               >
                 {days[i]}
               </span>
@@ -139,7 +158,6 @@ function WeeklyAnalysisChart({ weeklyTime }: { weeklyTime: number[] }) {
 function RichStatCard({ label, value, icon, subValue }: any) {
   return (
     <div className="bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 p-6 rounded-2xl hover:border-red-500/30 hover:bg-zinc-900/60 transition-all duration-300 group relative overflow-hidden">
-      {/* Background gradient overlay */}
       <div className="absolute inset-0 bg-gradient-to-br from-red-500/3 via-transparent to-orange-500/3 pointer-events-none" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
 
@@ -204,7 +222,6 @@ export default function DashboardPage() {
   const [practiceLoading, setPracticeLoading] = useState(false);
   const [solvedProblemIds, setSolvedProblemIds] = useState<Set<string>>(new Set());
 
-  // --- HANDLERS ---
   const handleSignOut = async () => {
     await signOut(auth);
     window.location.href = '/auth/login';
@@ -246,10 +263,10 @@ export default function DashboardPage() {
   const normalizeId = (id: string) =>
     id
       ? id
-          .toLowerCase()
-          .trim()
-          .replace(/^[0-9]+[\.\-\s]*/, '')
-          .replace(/[^a-z0-9]+/g, '-')
+        .toLowerCase()
+        .trim()
+        .replace(/^[0-9]+[\.\-\s]*/, '')
+        .replace(/[^a-z0-9]+/g, '-')
       : '';
 
   const loadPracticeArena = async () => {
@@ -367,7 +384,6 @@ export default function DashboardPage() {
     setExpandedModules(new Set());
   };
 
-  // --- EFFECTS ---
   useEffect(() => {
     if (!user?.uid) return;
     const unsubscribeProgress = subscribeToProgress(user.uid, progressData => {
@@ -400,7 +416,6 @@ export default function DashboardPage() {
         setWeeklyTime(await getWeeklyTime(user.uid));
         setUpcomingEvents(await getUpcomingEvents(user.uid));
 
-        // Check Premium Status
         const premiumStatus = await checkUserPremiumStatus(user.uid);
         setIsPremium(premiumStatus);
       } catch (e) {
@@ -438,7 +453,6 @@ export default function DashboardPage() {
 
   return (
     <AppShell>
-      {/* --- BACKGROUND LAYER --- */}
       <div className="fixed inset-0 z-0 bg-black">
         <div
           className="absolute inset-0 opacity-20"
@@ -454,7 +468,6 @@ export default function DashboardPage() {
         className="relative z-10 min-h-screen text-gray-100 p-4 md:p-8 max-w-7xl mx-auto"
         style={{ fontFamily: 'Space Grotesk, sans-serif' }}
       >
-        {/* MOBILE HEADER */}
         <div className="lg:hidden flex justify-between items-center mb-6 bg-zinc-900/50 backdrop-blur-lg p-4 rounded-2xl border border-zinc-800">
           <div className="flex items-center gap-3">
             <div className="h-8 w-8 rounded-full bg-gradient-to-br from-red-500 to-orange-500 p-[1px]">
@@ -491,11 +504,8 @@ export default function DashboardPage() {
           </Button>
         </div>
 
-        {/* --- MAIN GRID LAYOUT --- */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* === LEFT COLUMN (MAIN FEED) === */}
           <div className="lg:col-span-8 flex flex-col gap-6">
-            {/* Header Area */}
             <div className="flex flex-col gap-2 py-2">
               <h1 className="text-3xl md:text-4xl font-black text-white tracking-tight">
                 Hello,{' '}
@@ -509,7 +519,6 @@ export default function DashboardPage() {
               </p>
             </div>
 
-            {/* Tab Navigation */}
             <div className="sticky top-4 z-30 bg-[#0A0A0A]/90 backdrop-blur-xl p-1.5 rounded-2xl border border-zinc-800/80 flex overflow-x-auto no-scrollbar shadow-2xl mb-4">
               {TABS.map(tab => (
                 <button
@@ -517,10 +526,9 @@ export default function DashboardPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`
                     flex-1 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-300
-                    ${
-                      activeTab === tab.id
-                        ? 'bg-zinc-800 text-white shadow-lg shadow-black/50'
-                        : 'text-zinc-500 hover:text-zinc-300 hover:bg-zinc-900/50'
+                    ${activeTab === tab.id
+                      ? 'bg-zinc-800 text-white shadow-lg shadow-black/50'
+                      : 'text-zinc-500 hover:text-zinc-300 hover:bg-zinc-900/50'
                     }
                   `}
                 >
@@ -529,12 +537,9 @@ export default function DashboardPage() {
               ))}
             </div>
 
-            {/* CONTENT AREA */}
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 min-h-[500px] space-y-6">
-              {/* 1. OVERVIEW TAB */}
               {activeTab === 'dashboard' && (
                 <>
-                  {/* Key Metrics */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <RichStatCard
                       label="Problems Solved"
@@ -559,7 +564,6 @@ export default function DashboardPage() {
                     />
                   </div>
 
-                  {/* Upcoming Events */}
                   <div className="p-8 rounded-3xl bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 relative overflow-hidden min-h-[30vh] flex flex-col">
                     <div className="absolute inset-0 bg-gradient-to-br from-red-500/3 via-transparent to-orange-500/3 pointer-events-none" />
                     <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
@@ -578,12 +582,11 @@ export default function DashboardPage() {
                               key={ev.id}
                               className={`
                                 flex items-center gap-4 p-4 rounded-2xl border transition-all group cursor-pointer
-                                ${
-                                  ev.type === 'booking'
-                                    ? 'bg-yellow-900/10 border-yellow-500/20 hover:border-yellow-500/40' // ✨ Gold style for bookings
-                                    : ev.type === 'subscription'
-                                      ? 'bg-purple-900/10 border-purple-500/20 hover:border-purple-500/40' // Purple style for subscription events
-                                      : 'bg-black/40 border-zinc-800 hover:border-zinc-700' // Standard style
+                                ${ev.type === 'booking'
+                                  ? 'bg-yellow-900/10 border-yellow-500/20 hover:border-yellow-500/40'
+                                  : ev.type === 'subscription'
+                                    ? 'bg-purple-900/10 border-purple-500/20 hover:border-purple-500/40'
+                                    : 'bg-black/40 border-zinc-800 hover:border-zinc-700'
                                 }
                               `}
                               onClick={() => {
@@ -592,37 +595,31 @@ export default function DashboardPage() {
                                 }
                               }}
                             >
-                              {/* ICON CONTAINER */}
                               <div
-                                className={`p-3 rounded-xl ${
-                                  ev.type === 'live_class'
-                                    ? 'bg-red-500/10 text-red-500'
-                                    : ev.type === 'booking'
-                                      ? 'bg-yellow-500/10 text-yellow-500' // ✨ Gold Icon Background
-                                      : ev.type === 'subscription'
-                                        ? 'bg-purple-500/10 text-purple-500' // Purple Icon Background
-                                        : 'bg-blue-500/10 text-blue-500'
-                                }`}
+                                className={`p-3 rounded-xl ${ev.type === 'live_class'
+                                  ? 'bg-red-500/10 text-red-500'
+                                  : ev.type === 'booking'
+                                    ? 'bg-yellow-500/10 text-yellow-500'
+                                    : ev.type === 'subscription'
+                                      ? 'bg-purple-500/10 text-purple-500'
+                                      : 'bg-blue-500/10 text-blue-500'
+                                  }`}
                               >
                                 {ev.type === 'live_class' && <Video className="w-5 h-5" />}
-                                {ev.type === 'booking' && <Crown className="w-5 h-5" />}{' '}
-                                {/* ✨ Crown Icon */}
-                                {ev.type === 'subscription' && <Crown className="w-5 h-5" />}{' '}
-                                {/* Crown for subscription events */}
+                                {ev.type === 'booking' && <Crown className="w-5 h-5" />}
+                                {ev.type === 'subscription' && <Crown className="w-5 h-5" />}
                                 {ev.type === 'meeting' && <Users className="w-5 h-5" />}
                               </div>
 
-                              {/* TEXT CONTENT */}
                               <div className="flex-1">
                                 <div className="flex items-center gap-2 mb-1">
                                   <h4
-                                    className={`text-sm font-bold transition-colors ${
-                                      ev.type === 'booking'
-                                        ? 'text-yellow-100 group-hover:text-yellow-400'
-                                        : ev.type === 'subscription'
-                                          ? 'text-purple-100 group-hover:text-purple-400'
-                                          : 'text-white group-hover:text-red-400'
-                                    }`}
+                                    className={`text-sm font-bold transition-colors ${ev.type === 'booking'
+                                      ? 'text-yellow-100 group-hover:text-yellow-400'
+                                      : ev.type === 'subscription'
+                                        ? 'text-purple-100 group-hover:text-purple-400'
+                                        : 'text-white group-hover:text-red-400'
+                                      }`}
                                   >
                                     {ev.title}
                                   </h4>
@@ -647,7 +644,6 @@ export default function DashboardPage() {
                                 )}
                               </div>
 
-                              {/* ACTION INDICATOR */}
                               {ev.meetingLink && (
                                 <div className="opacity-0 group-hover:opacity-100 transition-opacity">
                                   <div className="p-2 bg-purple-500/20 rounded-lg border border-purple-500/30">
@@ -668,7 +664,6 @@ export default function DashboardPage() {
                 </>
               )}
 
-              {/* 2. COURSES TAB */}
               {activeTab === 'course-analysis' && (
                 <>
                   {!activeCourse ? (
@@ -684,7 +679,6 @@ export default function DashboardPage() {
 
                           <div className="w-full flex items-center justify-between p-6 relative z-10">
                             <div className="flex items-center gap-5">
-                              {/* Course Index Box */}
                               <div className="h-12 w-12 shrink-0 rounded-xl bg-zinc-900/50 backdrop-blur-sm border border-zinc-700/30 flex items-center justify-center font-mono text-lg font-bold text-zinc-500 group-hover:text-white group-hover:border-zinc-600/50 transition-all">
                                 {(index + 1).toString().padStart(2, '0')}
                               </div>
@@ -711,7 +705,6 @@ export default function DashboardPage() {
                     </div>
                   ) : (
                     <div className="space-y-8 animate-in slide-in-from-right-4 duration-300">
-                      {/* Back Button */}
                       <button
                         onClick={deselectCourse}
                         className="group flex items-center gap-2 text-sm font-bold text-zinc-500 hover:text-white transition-colors"
@@ -722,7 +715,6 @@ export default function DashboardPage() {
                         Back to Course List
                       </button>
 
-                      {/* Course Header */}
                       <div className="relative overflow-hidden rounded-3xl border border-zinc-700/50 bg-zinc-900/40 backdrop-blur-lg p-8">
                         <div className="absolute inset-0 bg-gradient-to-br from-red-500/3 via-transparent to-orange-500/3 pointer-events-none" />
                         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
@@ -732,7 +724,6 @@ export default function DashboardPage() {
                             {activeCourse.title}
                           </h2>
 
-                          {/* Progress Bar */}
                           <div className="flex flex-col gap-3 mb-8">
                             <div className="flex justify-between items-end">
                               <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">
@@ -750,7 +741,6 @@ export default function DashboardPage() {
                             </div>
                           </div>
 
-                          {/* Stats Grid */}
                           <div className="grid grid-cols-3 gap-4">
                             {[
                               { label: 'Lessons Completed', val: getCompletedLessonsCount() },
@@ -774,7 +764,6 @@ export default function DashboardPage() {
                         </div>
                       </div>
 
-                      {/* Module List (Clean UI) */}
                       <div className="flex flex-col gap-3">
                         {courseModules.map((module, i) => {
                           const modProgress = getModuleProgress(module.id);
@@ -785,14 +774,12 @@ export default function DashboardPage() {
                               key={module.id}
                               className={`
                                 rounded-2xl transition-all duration-300 overflow-hidden relative
-                                ${
-                                  isOpen
-                                    ? 'bg-zinc-900/40 backdrop-blur-lg ring-1 ring-zinc-700/50 border border-zinc-700/30'
-                                    : 'bg-zinc-900/20 backdrop-blur-md hover:bg-zinc-900/30 border border-zinc-800/50'
+                                ${isOpen
+                                  ? 'bg-zinc-900/40 backdrop-blur-lg ring-1 ring-zinc-700/50 border border-zinc-700/30'
+                                  : 'bg-zinc-900/20 backdrop-blur-md hover:bg-zinc-900/30 border border-zinc-800/50'
                                 }
                               `}
                             >
-                              {/* Background gradient overlay */}
                               <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 via-transparent to-orange-500/5 pointer-events-none" />
                               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.02),transparent_50%)] pointer-events-none" />
                               <button
@@ -803,21 +790,19 @@ export default function DashboardPage() {
                                   <div
                                     className={`
                                     w-2 h-2 rounded-full transition-colors
-                                    ${
-                                      isOpen
+                                    ${isOpen
                                         ? 'bg-white shadow-[0_0_10px_white]'
                                         : 'bg-zinc-700 group-hover:bg-zinc-500'
-                                    }
+                                      }
                                   `}
                                   />
 
                                   <div>
                                     <h4
-                                      className={`text-lg font-bold transition-colors ${
-                                        isOpen
-                                          ? 'text-white'
-                                          : 'text-zinc-400 group-hover:text-zinc-200'
-                                      }`}
+                                      className={`text-lg font-bold transition-colors ${isOpen
+                                        ? 'text-white'
+                                        : 'text-zinc-400 group-hover:text-zinc-200'
+                                        }`}
                                     >
                                       {module.title}
                                     </h4>
@@ -832,21 +817,18 @@ export default function DashboardPage() {
 
                                 <div className="flex items-center gap-4">
                                   <span
-                                    className={`text-sm font-bold ${
-                                      modProgress === 100 ? 'text-emerald-500' : 'text-zinc-600'
-                                    }`}
+                                    className={`text-sm font-bold ${modProgress === 100 ? 'text-emerald-500' : 'text-zinc-600'
+                                      }`}
                                   >
                                     {modProgress}%
                                   </span>
                                   <ChevronRight
-                                    className={`w-5 h-5 text-zinc-600 transition-transform duration-300 ${
-                                      isOpen ? 'rotate-90 text-white' : ''
-                                    }`}
+                                    className={`w-5 h-5 text-zinc-600 transition-transform duration-300 ${isOpen ? 'rotate-90 text-white' : ''
+                                      }`}
                                   />
                                 </div>
                               </button>
 
-                              {/* Lessons Accordion */}
                               {isOpen && (
                                 <div className="px-5 pb-5 pt-0 animate-in slide-in-from-top-2 duration-300 relative z-10">
                                   <div className="pl-7 flex flex-col gap-2 border-l-2 border-zinc-800/50 ml-1">
@@ -862,16 +844,14 @@ export default function DashboardPage() {
                                           >
                                             <div className="flex items-center gap-3">
                                               <div
-                                                className={`w-1.5 h-1.5 rounded-full ${
-                                                  completed ? 'bg-emerald-500' : 'bg-zinc-700'
-                                                }`}
+                                                className={`w-1.5 h-1.5 rounded-full ${completed ? 'bg-emerald-500' : 'bg-zinc-700'
+                                                  }`}
                                               />
                                               <span
-                                                className={`text-sm font-medium ${
-                                                  completed
-                                                    ? 'text-zinc-300 line-through decoration-zinc-600'
-                                                    : 'text-zinc-400 group-hover/lesson:text-white'
-                                                }`}
+                                                className={`text-sm font-medium ${completed
+                                                  ? 'text-zinc-300 line-through decoration-zinc-600'
+                                                  : 'text-zinc-400 group-hover/lesson:text-white'
+                                                  }`}
                                                 title={completed ? 'Completed' : ''}
                                               >
                                                 {lesson.title}
@@ -895,10 +875,8 @@ export default function DashboardPage() {
                 </>
               )}
 
-              {/* 3. PRACTICE ARENA TAB */}
               {activeTab === 'practice-arena' && (
                 <div className="space-y-8">
-                  {/* Header & Stats */}
                   <div className="flex flex-col md:flex-row items-end justify-between gap-4">
                     <div className="w-full">
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
@@ -910,7 +888,6 @@ export default function DashboardPage() {
                             Solve problems. Build patterns. Improve speed.
                           </p>
                         </div>
-                        {/* Success Rate Added Here */}
                         <div className="flex items-center gap-4">
                           {practiceStats && (
                             <div className="bg-zinc-900/40 backdrop-blur-lg px-5 py-3 rounded-2xl border border-zinc-700/50 flex items-center gap-4 relative overflow-hidden">
@@ -935,7 +912,6 @@ export default function DashboardPage() {
                         </div>
                       </div>
 
-                      {/* Detailed Difficulty Stats */}
                       {practiceStats && (
                         <>
                           <div className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">
@@ -975,7 +951,6 @@ export default function DashboardPage() {
                     </div>
                   </div>
 
-                  {/* LEETCODE STYLE FILTER BAR with BLUR BACKGROUND */}
                   <div className="flex flex-wrap items-center gap-2">
                     {categories.map(cat => (
                       <button
@@ -983,11 +958,10 @@ export default function DashboardPage() {
                         onClick={() => setSelectedCategory(cat)}
                         className={`
                             px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-300 border backdrop-blur-md
-                            ${
-                              selectedCategory === cat
-                                ? 'bg-white text-black border-white shadow-[0_0_15px_rgba(255,255,255,0.2)] scale-105'
-                                : 'bg-white/5 border-white/10 text-zinc-400 hover:bg-white/10 hover:border-white/20 hover:text-white'
-                            }
+                            ${selectedCategory === cat
+                            ? 'bg-white text-black border-white shadow-[0_0_15px_rgba(255,255,255,0.2)] scale-105'
+                            : 'bg-white/5 border-white/10 text-zinc-400 hover:bg-white/10 hover:border-white/20 hover:text-white'
+                          }
                         `}
                       >
                         {cat}
@@ -995,7 +969,6 @@ export default function DashboardPage() {
                     ))}
                   </div>
 
-                  {/* Problem List */}
                   <div className="bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 rounded-3xl overflow-hidden min-h-[400px] relative">
                     <div className="absolute inset-0 bg-gradient-to-br from-red-500/3 via-transparent to-orange-500/3 pointer-events-none" />
                     <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
@@ -1065,11 +1038,9 @@ export default function DashboardPage() {
                 </div>
               )}
 
-              {/* 4. SETTINGS TAB (CLEAN UI & WORKING) */}
               {activeTab === 'settings' && (
                 <div className="flex justify-center items-start pt-10">
                   <div className="w-full max-w-lg bg-zinc-900/50 backdrop-blur-xl border border-zinc-800 rounded-3xl p-8 relative overflow-hidden">
-                    {/* Decorative Blob */}
                     <div className="absolute top-0 right-0 w-32 h-32 bg-red-500/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" />
 
                     <div className="flex items-center gap-3 mb-8">
@@ -1135,12 +1106,9 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* === RIGHT COLUMN (SIDEBAR) === */}
           <div className="lg:col-span-4 flex flex-col gap-6">
-            {/* Weekly Analysis Chart */}
             <WeeklyAnalysisChart weeklyTime={weeklyTime} />
 
-            {/* Profile/Quick Actions */}
             <div className="bg-zinc-900/40 backdrop-blur-lg border border-zinc-700/50 rounded-3xl p-6 relative overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-br from-red-500/3 via-transparent to-orange-500/3 pointer-events-none" />
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.01),transparent_50%)] pointer-events-none" />
@@ -1166,17 +1134,14 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <div>
-                    {/* DYNAMIC PREMIUM BADGE LOGIC */}
                     <div className="flex items-center gap-2">
                       <div className="font-bold text-white text-lg">{user.displayName}</div>
 
                       {isPremium ? (
-                        // PRO BADGE (If 'weekly-guidance' purchased)
                         <div className="bg-gradient-to-r from-yellow-400 to-orange-500 text-black text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 shadow-lg shadow-orange-500/20">
                           <Crown className="w-3 h-3 fill-black" /> PRO
                         </div>
                       ) : (
-                        // FREE BADGE (Default)
                         <div className="bg-zinc-800 border border-zinc-700 text-zinc-400 text-[10px] font-bold px-2 py-0.5 rounded-full">
                           FREE
                         </div>
