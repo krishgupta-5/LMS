@@ -1,5 +1,9 @@
+'use client';
+
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { useAuth } from '@/components/layout/AuthProvider';
+import { useAlert } from './Alert';
 
 type BookNowButtonProps = {
   href: string;
@@ -18,6 +22,40 @@ export default function BookNowButton({
   className = '',
   disabled = false,
 }: BookNowButtonProps) {
+  const { user, loading } = useAuth();
+  const { showAlert } = useAlert();
+
+  const handleButtonClick = async () => {
+    if (loading) return;
+
+    if (!user) {
+      await showAlert({
+        title: 'Login Required',
+        message: 'You need to be logged in to track your progress and mark problems as solved.',
+        type: 'warning',
+        large: true,
+        actions: [
+          {
+            text: 'Go to Login',
+            variant: 'primary',
+            onClick: () => {
+              window.location.href = '/auth/login';
+            },
+          },
+          {
+            text: 'Maybe Later',
+            variant: 'secondary',
+            onClick: () => {},
+          },
+        ],
+      });
+      return;
+    }
+
+    // If user is logged in, proceed to the href
+    window.location.href = href;
+  };
+
   const baseClasses =
     'font-bold uppercase tracking-wide rounded transition-all duration-200 inline-flex items-center gap-2';
 
@@ -44,8 +82,8 @@ export default function BookNowButton({
   }
 
   return (
-    <Link href={href}>
-      <button className={buttonClasses}>{children}</button>
-    </Link>
+    <button onClick={handleButtonClick} className={buttonClasses}>
+      {children}
+    </button>
   );
 }
