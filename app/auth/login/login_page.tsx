@@ -26,6 +26,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   // --- Forgot Password States ---
   const [showResetModal, setShowResetModal] = useState(false);
@@ -35,6 +36,10 @@ export default function LoginPage() {
   const { user } = useAuth();
   const router = useRouter();
   const { addToast } = useToast();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // --- Login Logic ---
   async function handleLogin(e: React.FormEvent) {
@@ -273,64 +278,68 @@ export default function LoginPage() {
           </div>
 
           {/* Form */}
-          <form onSubmit={handleLogin} className="space-y-4 lg:space-y-5">
-            <div className="space-y-1.5">
-              <label className="text-[10px] uppercase font-bold text-zinc-500 ml-1 tracking-wider">
-                Email
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                placeholder="name@example.com"
-                className="w-full bg-zinc-900/30 border border-zinc-800 focus:border-[#ef4444]/50 focus:ring-1 focus:ring-[#ef4444]/50 rounded-lg p-3 lg:p-4 text-sm text-white placeholder-zinc-700 outline-none transition-all"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex justify-between items-center ml-1">
-                <label className="text-[10px] uppercase font-bold text-zinc-500 tracking-wider">
-                  Password
+          {mounted && (
+            <form onSubmit={handleLogin} className="space-y-4 lg:space-y-5">
+              <div className="space-y-1.5">
+                <label className="text-[10px] uppercase font-bold text-zinc-500 ml-1 tracking-wider">
+                  Email
                 </label>
-                <button
-                  type="button"
-                  onClick={() => setShowResetModal(true)}
-                  className="text-[10px] text-[#ef4444] hover:text-red-400 hover:underline font-medium"
-                >
-                  Forgot?
-                </button>
-              </div>
-              <div className="relative group">
                 <input
-                  type={showPassword ? 'text' : 'password'}
+                  type="email"
                   required
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  onFocus={() => setPasswordFocused(true)}
-                  onBlur={() => setPasswordFocused(false)}
-                  placeholder="••••••••"
-                  className="w-full bg-zinc-900/30 border border-zinc-800 focus:border-[#ef4444]/50 focus:ring-1 focus:ring-[#ef4444]/50 rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-white placeholder-zinc-700 outline-none transition-all"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  className="w-full bg-zinc-900/30 border border-zinc-800 focus:border-[#ef4444]/50 focus:ring-1 focus:ring-[#ef4444]/50 rounded-lg p-3 lg:p-4 text-sm text-white placeholder-zinc-700 outline-none transition-all"
+                  suppressHydrationWarning
                 />
-                {(password.length > 0 || passwordFocused) && (
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex justify-between items-center ml-1">
+                  <label className="text-[10px] uppercase font-bold text-zinc-500 tracking-wider">
+                    Password
+                  </label>
                   <button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 text-zinc-700 hover:text-zinc-500 transition-colors"
+                    onClick={() => setShowResetModal(true)}
+                    className="text-[10px] text-[#ef4444] hover:text-red-400 hover:underline font-medium"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    Forgot?
                   </button>
-                )}
+                </div>
+                <div className="relative group">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    onFocus={() => setPasswordFocused(true)}
+                    onBlur={() => setPasswordFocused(false)}
+                    placeholder="••••••••"
+                    className="w-full bg-zinc-900/30 border border-zinc-800 focus:border-[#ef4444]/50 focus:ring-1 focus:ring-[#ef4444]/50 rounded-lg px-3 lg:px-4 py-2.5 lg:py-3 text-sm text-white placeholder-zinc-700 outline-none transition-all"
+                    suppressHydrationWarning
+                  />
+                  {(password.length > 0 || passwordFocused) && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-3 text-zinc-700 hover:text-zinc-500 transition-colors"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
 
-            <button
-              disabled={loading}
-              className="w-full bg-[#ef4444] hover:bg-red-600 text-white font-bold py-3 lg:py-3.5 rounded-lg mt-2 transition-all shadow-[0_0_20px_-5px_rgba(239,68,68,0.4)] hover:shadow-[0_0_25px_-5px_rgba(239,68,68,0.6)] disabled:opacity-50 text-[10px] lg:text-xs uppercase tracking-widest"
-            >
-              {loading ? 'SIGNING IN...' : 'SIGN IN'}
-            </button>
-          </form>
+              <button
+                disabled={loading}
+                className="w-full bg-[#ef4444] hover:bg-red-600 text-white font-bold py-3 lg:py-3.5 rounded-lg mt-2 transition-all shadow-[0_0_20px_-5px_rgba(239,68,68,0.4)] hover:shadow-[0_0_25px_-5px_rgba(239,68,68,0.6)] disabled:opacity-50 text-[10px] lg:text-xs uppercase tracking-widest"
+              >
+                {loading ? 'SIGNING IN...' : 'SIGN IN'}
+              </button>
+            </form>
+          )}
 
           <p className="text-center mt-6 lg:mt-8 text-[9px] lg:text-[10px] text-zinc-600 leading-normal font-medium px-2">
             By clicking continue, you agree to our{' '}
@@ -386,6 +395,7 @@ export default function LoginPage() {
                   value={resetEmail}
                   onChange={e => setResetEmail(e.target.value)}
                   required
+                  suppressHydrationWarning
                 />
                 <button
                   type="submit"
