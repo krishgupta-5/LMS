@@ -2,19 +2,82 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // ✅ NEW RULE: User Data Security
-    // This allows a user to read/write their OWN data in the "users" collection.
-    // This is required for the Practice/Revision tracking to work securely.
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+    /* ===============================
+       USERS (profile + subcollections)
+       /users/{uid}
+    ================================ */
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+                          && request.auth.uid == userId;
     }
 
-    // ✅ TEMPORARY RULE: General Access (for testing)
-    // This allows general access until 2026.
-    // Eventually, you should remove this part to secure your app.
-    match /{document=**} {
-      allow read, write: if request.time < timestamp.date(2026, 1, 27);
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null
+                          && request.auth.uid == userId;
+    }
+
+    /* ===============================
+       USER STATS (CRITICAL FIX 🔥)
+       /user_stats/{uid}
+    ================================ */
+    match /user_stats/{userId} {
+      // user can read & update their own stats
+      allow read, write: if request.auth != null
+                          && request.auth.uid == userId;
+    }
+
+    /* ===============================
+       LEADERBOARD / STATS QUERIES
+       Allows: orderBy("xp")
+    ================================ */
+    match /user_stats/{document=**} {
+      allow read: if request.auth != null;
+    }
+
+    /* ===============================
+       COURSES (public read, admin write)
+    ================================ */
+    match /courses/{courseId} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+                    request.auth.token.role == 'admin';
+    }
+
+    /* ===============================
+       MODULES (public read, admin write)
+    ================================ */
+    match /modules/{moduleId} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+                    request.auth.token.role == 'admin';
+    }
+
+    /* ===============================
+       LESSONS (public read, admin write)
+    ================================ */
+    match /lessons/{lessonId} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+                    request.auth.token.role == 'admin';
+    }
+
+    /* ===============================
+       BOOKINGS (premium check)
+       /bookings
+    ================================ */
+    match /bookings/{bookingId} {
+      allow read: if request.auth != null
+                   && request.auth.uid == resource.data.userId;
+      allow write: if request.auth != null;
+    }
+
+    /* ===============================
+       PUBLIC CONTENT (optional)
+    ================================ */
+    match /public/{document=**} {
+      allow read: if true;
+      allow write: if false;
     }
   }
 }

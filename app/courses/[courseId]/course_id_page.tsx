@@ -134,6 +134,7 @@ export default async function CourseDetailPage({
     modules = fetchedModules.map(sanitizeData);
     lessons = fetchedLessons.map(sanitizeData);
   } catch (error) {
+    console.error('Error fetching course data:', error);
     console.error('Using Mock Data');
     course = {
       title: 'Mastering DSA Patterns',
@@ -266,13 +267,13 @@ export default async function CourseDetailPage({
               {(course.learningOutcomes && course.learningOutcomes.length > 0
                 ? course.learningOutcomes
                 : [
-                    'Sliding Window & Two Pointers',
-                    'Fast & Slow Pointers (Cycle Detection)',
-                    'Merge Intervals & Cyclic Sort',
-                    'Tree BFS & DFS Patterns',
-                    "Two Heaps & Top 'K' Elements",
-                    'Dynamic Programming (0/1 Knapsack)',
-                  ]
+                  'Sliding Window & Two Pointers',
+                  'Fast & Slow Pointers (Cycle Detection)',
+                  'Merge Intervals & Cyclic Sort',
+                  'Tree BFS & DFS Patterns',
+                  "Two Heaps & Top 'K' Elements",
+                  'Dynamic Programming (0/1 Knapsack)',
+                ]
               ).map((item: string, i: number) => (
                 <div
                   key={i}
