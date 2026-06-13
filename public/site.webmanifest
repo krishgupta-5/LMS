@@ -1,6 +1,6 @@
 {
-  "name": "Babua LMS",
-  "short_name": "Babua LMS",
+  "name": "LMS",
+  "short_name": "LMS",
   "description": "Free, practical tech education",
   "start_url": "/",
   "display": "standalone",

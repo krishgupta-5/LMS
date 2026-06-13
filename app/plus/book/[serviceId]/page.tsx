@@ -110,9 +110,9 @@ const SERVICES: Record<
     amount: 59,
     period: '/ entry',
     description:
-      'Participate in the Babua Premier League and compete with serious builders and problem solvers.',
+      'Participate in the Premier League and compete with serious builders and problem solvers.',
     features: [
-      'Entry to Babua Premier League',
+      'Entry to Premier League',
       'Team matching support',
       'Prize pool worth ₹1,00,000+',
     ],
@@ -229,7 +229,7 @@ export default function BookingPage() {
         await createBooking({
           userId: user.uid,
           userEmail: user.email!,
-          userName: user.displayName || 'Babua User',
+          userName: user.displayName || 'User',
           type: serviceId as BookingType,
           serviceName: service.title,
           amount: service.amount,

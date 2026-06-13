@@ -641,7 +641,7 @@ export async function getUserStatistics(): Promise<{
 }
 
 /**
- * Checks if the user has purchased the Babua Plus (Weekly Guidance) membership.
+ * Checks if the user has purchased the Plus (Weekly Guidance) membership.
  */
 export async function checkUserPremiumStatus(userId: string): Promise<boolean> {
   try {
@@ -649,7 +649,7 @@ export async function checkUserPremiumStatus(userId: string): Promise<boolean> {
     const q = query(
       bookingsRef,
       where('userId', '==', userId),
-      where('type', '==', 'weekly-guidance') // Matches the Babua Plus service ID
+      where('type', '==', 'weekly-guidance') // Matches the Plus service ID
     );
 
     const snapshot = await getDocs(q);

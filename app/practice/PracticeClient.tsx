@@ -183,7 +183,7 @@ export default function PracticeClient({ initialProblems }: PracticeClientProps)
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500"></span>
             </div>
             <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-300">
-              BABUA DSA SHEET
+              DSA SHEET
             </span>
           </div>
 

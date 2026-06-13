@@ -58,18 +58,26 @@ export const subscribeToProgress = (
   // Listens to "questionProgress" where practice problems are stored
   const q = collection(db, 'users', userId, 'questionProgress');
 
-  return onSnapshot(q, (snapshot: any) => {
-    const progressData: Record<string, ProgressRecord> = {};
-    snapshot.forEach((doc: any) => {
-      const data = doc.data();
-      progressData[doc.id] = {
-        ...data,
-        // Safely convert Firestore timestamp to string if needed
-        nextReviewAt: data.nextReviewAt?.toDate ? data.nextReviewAt.toDate().toISOString() : null,
-      } as ProgressRecord;
-    });
-    callback(progressData);
-  });
+  return onSnapshot(
+    q,
+    (snapshot: any) => {
+      const progressData: Record<string, ProgressRecord> = {};
+      snapshot.forEach((doc: any) => {
+        const data = doc.data();
+        progressData[doc.id] = {
+          ...data,
+          // Safely convert Firestore timestamp to string if needed
+          nextReviewAt: data.nextReviewAt?.toDate ? data.nextReviewAt.toDate().toISOString() : null,
+        } as ProgressRecord;
+      });
+      callback(progressData);
+    },
+    error => {
+      console.error('❌ User progress subscription error:', error);
+      // Return empty data on permission error to prevent crashes
+      callback({});
+    }
+  );
 };
 
 // 2. Update/Mark Problem as Solved

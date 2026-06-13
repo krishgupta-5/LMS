@@ -35,7 +35,6 @@ import {
   saveSnippet,
   getUserSnippets,
   deleteSnippet,
-  LANGUAGE_VERSIONS,
   CodeSnippet,
 } from '@/services/codeEditor.service';
 import { useAuthGuard } from '@/lib/useAuthGuard';
@@ -43,20 +42,41 @@ import { useAlert } from '@/components/ui/Alert';
 
 // --- STARTER TEMPLATES ---
 const STARTER_CODE: Record<string, string> = {
-  javascript: `// JavaScript Starter\n// Type your input in the "Input" box below\nconst fs = require('fs');\nconst stdin = fs.readFileSync(0, 'utf-8');\nconst name = stdin.trim() || "World";\n\nconsole.log("Hello, " + name + "!");`,
-  python: `# Python Starter\n# Type your input in the "Input" box below\nimport sys\n\ntry:\n    name = sys.stdin.read().strip()\n    if not name: name = "World"\nexcept:\n    name = "World"\n\nprint(f"Hello, {name}!")`,
+  javascript: `// JavaScript Starter\nconst fs = require('fs');\nconst stdin = fs.readFileSync(0, 'utf-8');\nconst name = stdin.trim() || "World";\n\nconsole.log("Hello, " + name + "!");`,
+  typescript: `// TypeScript Starter\nconst greeting: string = "Hello";\nconsole.log(greeting + " World!");`,
+  python: `# Python Starter\nimport sys\n\ntry:\n    name = sys.stdin.read().strip()\n    if not name: name = "World"\nexcept:\n    name = "World"\n\nprint(f"Hello, {name}!")`,
   java: `// Java Starter\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        String name = "World";\n        if(scanner.hasNext()) {\n            name = scanner.next();\n        }\n        System.out.println("Hello, " + name + "!");\n    }\n}`,
+  c: `// C Starter\n#include <stdio.h>\n\nint main() {\n    printf("Hello World!\\n");\n    return 0;\n}`,
   cpp: `// C++ Starter\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string name;\n    if (cin >> name) {\n        cout << "Hello, " << name << "!" << endl;\n    } else {\n        cout << "Hello, World!" << endl;\n    }\n    return 0;\n}`,
-  c: `#include <stdio.h>\nint main() { printf("Hello World"); return 0; }`,
-  typescript: `console.log("Hello TypeScript");`,
-  go: `package main\nimport "fmt"\nfunc main() { fmt.Println("Hello Go") }`,
-  rust: `fn main() { println!("Hello Rust"); }`,
-  php: `<?php echo "Hello PHP"; ?>`,
+  csharp: `// C# Starter\nusing System;\n\nclass Program {\n    static void Main() {\n        Console.WriteLine("Hello World!");\n    }\n}`,
+  go: `// Go Starter\npackage main\n\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello World!")\n}`,
+  rust: `// Rust Starter\nfn main() {\n    println!("Hello World!");\n}`,
+  php: `<?php\n// PHP Starter\necho "Hello World!";\n?>`,
+  ruby: `# Ruby Starter\nputs "Hello World!"`,
+  swift: `// Swift Starter\nprint("Hello World!")`,
+  kotlin: `// Kotlin Starter\nfun main() {\n    println("Hello World!")\n}`
 };
 
 export default function CodeEditor() {
   const user = useAuthGuard();
   const { showAlert } = useAlert();
+
+  // Explicitly defined inside the component to prevent scope/compilation errors
+  const SUPPORTED_LANGUAGES = [
+    'javascript',
+    'typescript',
+    'python',
+    'java',
+    'c',
+    'cpp',
+    'csharp',
+    'go',
+    'rust',
+    'php',
+    'ruby',
+    'swift',
+    'kotlin'
+  ];
 
   // --- STATE ---
   const [language, setLanguage] = useState('javascript');
@@ -148,16 +168,16 @@ export default function CodeEditor() {
         langExt.push(python());
         break;
       case 'cpp':
-        langExt.push(cpp());
-        break;
       case 'c':
-        langExt.push(cpp());
-        break;
+      case 'csharp':     
       case 'java':
-        langExt.push(java());
+      case 'kotlin':     
+        langExt.push(cpp()); 
         break;
       case 'rust':
-        langExt.push(rust());
+      case 'go':
+      case 'swift':
+        langExt.push(rust()); 
         break;
       case 'php':
         langExt.push(php());
@@ -211,14 +231,27 @@ export default function CodeEditor() {
   // --- HANDLERS ---
   const handleRun = async () => {
     setIsRunning(true);
+
     if (isMobile) setMobileTab('output');
     else if (!isIoOpen) setIsIoOpen(true);
+
     setOutput([]);
+
     try {
       const result = await executeCode(language, code, stdin);
-      setOutput(result.run ? result.run.output.split('\n') : ['Error: ' + result.message]);
+
+      console.log('JDoodle Response:', result);
+
+      if (result.output) {
+        setOutput(result.output.split('\n'));
+      } else if (result.error) {
+        setOutput([result.error]);
+      } else {
+        setOutput([JSON.stringify(result, null, 2)]);
+      }
     } catch (error) {
-      setOutput(['Execution Error. Check connection.']);
+      console.error(error);
+      setOutput(['Execution failed']);
     } finally {
       setIsRunning(false);
     }
@@ -361,7 +394,7 @@ export default function CodeEditor() {
               <Plus className="w-4 h-4" />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1">
+          <div className="flex-1 overflow-y-auto scrollbar-hide p-2 space-y-1">
             {user ? (
               snippets.length > 0 ? (
                 snippets.map(s => (
@@ -440,8 +473,8 @@ export default function CodeEditor() {
                   />
                 </button>
                 {isLangMenuOpen && (
-                  <div className="absolute top-full left-0 mt-1 w-48 max-h-[300px] overflow-y-auto bg-card border border-border rounded-lg shadow-2xl z-50 p-1">
-                    {Object.keys(LANGUAGE_VERSIONS).map(lang => (
+                  <div className="absolute top-full left-0 mt-1 w-48 max-h-[300px] overflow-y-auto scrollbar-hide bg-card border border-border rounded-lg shadow-2xl z-50 p-1">
+                    {SUPPORTED_LANGUAGES.map(lang => (
                       <button
                         key={lang}
                         onClick={() => {
@@ -569,7 +602,7 @@ export default function CodeEditor() {
             />
           )}
 
-          {/* OUTPUT (BOTTOM) - CLEANED UP */}
+          {/* OUTPUT (BOTTOM) */}
           <div
             style={
               !isMobile
@@ -592,7 +625,6 @@ export default function CodeEditor() {
             <div className="flex-1 p-3 font-mono text-xs overflow-auto scrollbar-hide bg-muted text-foreground">
               {output.length > 0 ? (
                 output.map((line, i) => (
-                  // FIXED: Removed '$' and border lines for clean output
                   <div key={i} className="whitespace-pre-wrap break-all">
                     {line}
                   </div>

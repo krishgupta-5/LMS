@@ -13,7 +13,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata = {
-  title: 'Babua LMS',
+  title: 'LMS',
   description: 'Free, practical tech education',
   icons: {
     icon: [

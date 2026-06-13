@@ -12,14 +12,14 @@ export default function ContactPage() {
           {/* Contact Info */}
           <div className="space-y-6 text-gray-400">
             <p>
-              Have questions about Babua Plus or our courses? Reach out to us. We usually respond
+              Have questions about Plus or our courses? Reach out to us. We usually respond
               within 24 hours.
             </p>
 
             <div className="space-y-2">
               <h3 className="text-white font-bold">Operating Address</h3>
               <p>
-                Babua Labs Pvt Ltd.
+                LMS Labs Pvt Ltd.
                 <br />
                 123, Tech Park, Sector 62
                 <br />
@@ -29,7 +29,7 @@ export default function ContactPage() {
 
             <div className="space-y-2">
               <h3 className="text-white font-bold">Email Us</h3>
-              <p>support@babualms.com</p>
+              <p>support@lms.com</p>
             </div>
 
             <div className="space-y-2">

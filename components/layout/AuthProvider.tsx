@@ -45,13 +45,18 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
       // Initialize user stats in Firestore when user logs in
       if (currentUser) {
         try {
+          console.log('AuthProvider: Initializing user stats for', currentUser.uid);
           await initializeUserStats(currentUser.uid, {
             displayName: currentUser.displayName || undefined,
             photoURL: currentUser.photoURL || undefined,
             email: currentUser.email || undefined,
           });
-        } catch (error) {
-          console.error('Error initializing user stats:', error);
+          console.log('AuthProvider: User stats initialized successfully');
+        } catch (error: any) {
+          console.error('AuthProvider: Error initializing user stats:', error);
+          console.error('AuthProvider: Error code:', error.code);
+          console.error('AuthProvider: Error message:', error.message);
+          // Don't block the app if stats initialization fails
         }
       }
 

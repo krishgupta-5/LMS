@@ -28,7 +28,7 @@ export default function PrivacyPage() {
             <section>
               <h2 className="text-xl font-bold text-white mb-4">1. Introduction</h2>
               <p className="leading-relaxed">
-                Babua LMS ("we," "our," or "us") is committed to protecting your privacy. This
+                LMS ("we," "our," or "us") is committed to protecting your privacy. This
                 Privacy Policy explains how we collect, use, disclose, and safeguard your
                 information when you visit our website and use our Learning Management System.
               </p>
@@ -186,7 +186,7 @@ export default function PrivacyPage() {
                 If you have any questions about this Privacy Policy, please contact us:
               </p>
               <div className="space-y-1 text-[#ef4444]">
-                <p>Email: privacy@babua-lms.com</p>
+                <p>Email: privacy@lms.com</p>
                 <p>Address: 123 Learning Street, Education City, EC 12345</p>
               </div>
             </section>

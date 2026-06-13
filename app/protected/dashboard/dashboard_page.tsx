@@ -7,7 +7,6 @@ import { useEffect, useState } from 'react';
 import {
   getUserXPDirect,
   getUserStats,
-  initializeUserStats,
   checkUserPremiumStatus,
 } from '@/services/users.service';
 import { getUpcomingEvents } from '@/services/dashboard.service';
@@ -55,7 +54,7 @@ import Footer from '@/components/layout/Footer';
 
 // 1. Detailed Weekly Chart (Fixed for Rolling Window)
 function WeeklyAnalysisChart({ weeklyTime }: { weeklyTime: number[] }) {
-  // ✅ FIX: Generate labels for the Last 7 Days dynamically
+  // Generate labels for the Last 7 Days dynamically
   // This ensures the last bar is always "Today"
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
@@ -108,7 +107,7 @@ function WeeklyAnalysisChart({ weeklyTime }: { weeklyTime: number[] }) {
         {validWeeklyTime.map((time, i) => {
           const percentage = time === 0 ? 5 : (time / maxTime) * 100;
 
-          // ✅ FIX: In a rolling chart, the last item (index 6) is always Today
+          // In a rolling chart, the last item (index 6) is always Today
           const isToday = i === 6;
 
           return (
@@ -185,10 +184,13 @@ export default function DashboardPage() {
   const user = useAuthGuard();
   useTimeTracking(user?.uid);
 
+  // --- 1. DECLARE ALL HOOKS FIRST ---
+
   const [activeTab, setActiveTab] = useState('dashboard');
   const [stats, setStats] = useState({ xp: 0, streak: 0, rank: 0, topicXP: 0, solved: 0 });
   const [weeklyTime, setWeeklyTime] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]);
-  const [loading, setLoading] = useState(false);
+  const [dataLoading, setDataLoading] = useState(false);
+  const [dataError, setDataError] = useState(false);
 
   // Password State
   const [passwordData, setPasswordData] = useState({
@@ -222,10 +224,13 @@ export default function DashboardPage() {
   const [practiceLoading, setPracticeLoading] = useState(false);
   const [solvedProblemIds, setSolvedProblemIds] = useState<Set<string>>(new Set());
 
+  // --- 2. DECLARE ALL FUNCTIONS ---
+
   const handleSignOut = async () => {
     await signOut(auth);
     window.location.href = '/auth/login';
   };
+
   const handlePasswordChange = (key: string, value: string) => {
     setPasswordData(prev => ({ ...prev, [key]: value }));
     setPasswordError('');
@@ -244,7 +249,7 @@ export default function DashboardPage() {
       return setPasswordError('Passwords do not match.');
     }
 
-    setLoading(true);
+    setDataLoading(true);
     try {
       await updatePassword(auth.currentUser, passwordData.newPassword);
       setPasswordSuccess('Password updated successfully.');
@@ -256,7 +261,7 @@ export default function DashboardPage() {
         setPasswordError(e.message || 'Failed to update password.');
       }
     } finally {
-      setLoading(false);
+      setDataLoading(false);
     }
   };
 
@@ -305,7 +310,15 @@ export default function DashboardPage() {
       });
       setStats(prev => ({ ...prev, solved: rawSolvedCount }));
     } catch (e) {
-      console.error(e);
+      console.error('Error loading practice arena:', e);
+      setPracticeProblems([]);
+      setPracticeStats({
+        totalSolved: 0,
+        totalQuestions: 0,
+        difficultyBreakdown: { Easy: 0, Medium: 0, Hard: 0 },
+        successRate: 0,
+      });
+      setSolvedProblemIds(new Set());
     } finally {
       setPracticeLoading(false);
     }
@@ -318,7 +331,8 @@ export default function DashboardPage() {
       const publishedCourses = await listPublishedCourses();
       setCourses(publishedCourses);
     } catch (e) {
-      console.error(e);
+      console.error('Error loading course analysis:', e);
+      setCourses([]);
     } finally {
       setCourseAnalysisLoading(false);
     }
@@ -343,7 +357,10 @@ export default function DashboardPage() {
         lessonsData.length > 0 ? Math.round((completedCount / lessonsData.length) * 100) : 0
       );
     } catch (e) {
-      console.error(e);
+      console.error('Error selecting course:', e);
+      setCourseModules([]);
+      setCourseLessons([]);
+      setOverallProgress(0);
     } finally {
       setCourseAnalysisLoading(false);
     }
@@ -351,13 +368,16 @@ export default function DashboardPage() {
 
   const isLessonCompleted = (id: string) =>
     activeCourse && courseProgress[activeCourse.id]?.completedLessons?.includes(id);
+
   const getCompletedLessonsCount = () =>
     activeCourse ? courseProgress[activeCourse.id]?.completedLessons?.length || 0 : 0;
+
   const getModuleProgress = (moduleId: string) => {
     const modLessons = courseLessons.filter(l => l.moduleId === moduleId);
     const completed = modLessons.filter(l => isLessonCompleted(l.id)).length;
     return modLessons.length > 0 ? Math.round((completed / modLessons.length) * 100) : 0;
   };
+
   const toggleModuleExpansion = (id: string) =>
     setExpandedModules(prev => {
       const n = new Set(prev);
@@ -384,45 +404,73 @@ export default function DashboardPage() {
     setExpandedModules(new Set());
   };
 
+  // --- 3. DECLARE ALL EFFECTS ---
+
   useEffect(() => {
     if (!user?.uid) return;
-    const unsubscribeProgress = subscribeToProgress(user.uid, progressData => {
-      setUserProgress(progressData);
-      setStats(prev => ({
-        ...prev,
-        solved: Object.keys(progressData).filter(k => !k.startsWith('lesson_')).length,
-      }));
-    });
-    const unsubscribeCourseProgress = subscribeToCourseProgress(user.uid, data =>
-      setCourseProgress(data)
-    );
-    const fetchData = async () => {
-      try {
-        await initializeUserStats(user.uid, {
-          displayName: user.displayName || undefined,
-          photoURL: user.photoURL || undefined,
-          email: user.email || undefined,
-        });
-        const userXP = await getUserXPDirect(user.uid);
-        const otherStats = await getUserStats(user.uid, user);
-        const solvedDocs = await getDocs(collection(db, 'users', user.uid, 'questionProgress'));
-        setStats({
-          xp: userXP,
-          streak: otherStats.streak || 0,
-          rank: otherStats.rank || 0,
-          topicXP: userXP,
-          solved: solvedDocs.size,
-        });
-        setWeeklyTime(await getWeeklyTime(user.uid));
-        setUpcomingEvents(await getUpcomingEvents(user.uid));
 
-        const premiumStatus = await checkUserPremiumStatus(user.uid);
-        setIsPremium(premiumStatus);
-      } catch (e) {
-        console.error(e);
+    let unsubscribeProgress: () => void = () => {};
+    let unsubscribeCourseProgress: () => void = () => {};
+
+    const setupData = async () => {
+      try {
+        unsubscribeProgress = subscribeToProgress(user.uid, progressData => {
+          setUserProgress(progressData);
+          setStats(prev => ({
+            ...prev,
+            solved: Object.keys(progressData).filter(k => !k.startsWith('lesson_')).length,
+          }));
+        });
+        unsubscribeCourseProgress = subscribeToCourseProgress(user.uid, data =>
+          setCourseProgress(data)
+        );
+      } catch (error) {
+        console.error('Error setting up subscriptions:', error);
       }
+
+      const fetchData = async () => {
+        if (!user?.uid) {
+          console.error('No user UID available for fetching data');
+          setDataError(true);
+          return;
+        }
+
+        try {
+          console.log('Fetching dashboard data for user:', user.uid);
+          const userXP = await getUserXPDirect(user.uid);
+          const otherStats = await getUserStats(user.uid, user);
+          const solvedDocs = await getDocs(collection(db, 'users', user.uid, 'questionProgress'));
+          setStats({
+            xp: userXP,
+            streak: otherStats.streak || 0,
+            rank: otherStats.rank || 0,
+            topicXP: userXP,
+            solved: solvedDocs.size,
+          });
+          setWeeklyTime(await getWeeklyTime(user.uid));
+          setUpcomingEvents(await getUpcomingEvents(user.uid));
+
+          const premiumStatus = await checkUserPremiumStatus(user.uid);
+          setIsPremium(premiumStatus);
+        } catch (e: any) {
+          console.error('Error fetching dashboard data:', e);
+          setDataError(true);
+          setStats({
+            xp: 0,
+            streak: 0,
+            rank: 0,
+            topicXP: 0,
+            solved: 0,
+          });
+          setWeeklyTime([0, 0, 0, 0, 0, 0, 0]);
+          setUpcomingEvents([]);
+        }
+      };
+      fetchData();
     };
-    fetchData();
+
+    setupData();
+
     return () => {
       unsubscribeProgress();
       unsubscribeCourseProgress();
@@ -442,14 +490,26 @@ export default function DashboardPage() {
     if (activeTab === 'practice-arena' && practiceProblems.length === 0) loadPracticeArena();
   }, [activeTab, user]);
 
-  if (!user) return null;
-
   const TABS = [
     { id: 'dashboard', label: 'Overview' },
     { id: 'course-analysis', label: 'Your Active Courses' },
     { id: 'practice-arena', label: 'Practice Arena' },
     { id: 'settings', label: 'Account Settings' },
   ];
+
+  // --- 4. SAFE EARLY RETURNS AFTER ALL HOOKS ---
+
+  if (user === undefined || !user) {
+    return (
+      <AppShell>
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-zinc-400">Loading...</div>
+        </div>
+      </AppShell>
+    );
+  }
+
+  // --- 5. MAIN RENDER ---
 
   return (
     <AppShell>
@@ -1105,10 +1165,10 @@ export default function DashboardPage() {
                       <div className="pt-2">
                         <Button
                           onClick={handlePasswordUpdate}
-                          disabled={loading || !passwordData.newPassword}
-                          className={`w-full font-bold py-4 rounded-xl transition-all ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:scale-[1.02]'} bg-white text-black hover:bg-zinc-200`}
+                          disabled={dataLoading || !passwordData.newPassword}
+                          className={`w-full font-bold py-4 rounded-xl transition-all ${dataLoading ? 'opacity-50 cursor-not-allowed' : 'hover:scale-[1.02]'} bg-white text-black hover:bg-zinc-200`}
                         >
-                          {loading ? 'Updating Security...' : 'Save New Password'}
+                          {dataLoading ? 'Updating Security...' : 'Save New Password'}
                         </Button>
                       </div>
                     </div>

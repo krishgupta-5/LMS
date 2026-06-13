@@ -10,21 +10,6 @@ import {
   doc,
 } from 'firebase/firestore';
 
-// --- PISTON API CONFIG ---
-const PISTON_API_URL = 'https://emkc.org/api/v2/piston/execute';
-
-export const LANGUAGE_VERSIONS: Record<string, string> = {
-  javascript: '18.15.0',
-  typescript: '5.0.3',
-  python: '3.10.0',
-  java: '15.0.2',
-  c: '10.2.0',
-  cpp: '10.2.0',
-  go: '1.16.2',
-  rust: '1.68.2',
-  php: '8.2.3',
-};
-
 export interface CodeSnippet {
   id?: string;
   userId: string;
@@ -34,23 +19,53 @@ export interface CodeSnippet {
   createdAt: any;
 }
 
-// 1. EXECUTE CODE (Updated to accept stdin)
-export const executeCode = async (language: string, sourceCode: string, stdin: string = '') => {
-  const runtimeLanguage = language === 'c' || language === 'cpp' ? 'c++' : language;
+// ===============================
+// JDOODLE CONFIGURATION
+// ===============================
+// Map frontend language names to JDoodle API specific identifiers and version indexes
+const JDOODLE_MAP: Record<string, { id: string; versionIndex: string }> = {
+  javascript: { id: 'nodejs', versionIndex: '4' },   // Node.js 17.x
+  typescript: { id: 'typescript', versionIndex: '4' },// TypeScript 4.x
+  python: { id: 'python3', versionIndex: '4' },      // Python 3.9.x
+  java: { id: 'java', versionIndex: '4' },           // JDK 17.x
+  c: { id: 'c', versionIndex: '5' },                 // GCC 11.1.0
+  cpp: { id: 'cpp', versionIndex: '5' },             // G++ 11.1.0
+  csharp: { id: 'csharp', versionIndex: '4' },       // Mono 6.12.0
+  go: { id: 'go', versionIndex: '4' },               // Go 1.16.5
+  rust: { id: 'rust', versionIndex: '4' },           // Rust 1.53.0
+  php: { id: 'php', versionIndex: '4' },             // PHP 8.0.7
+  ruby: { id: 'ruby', versionIndex: '4' },           // Ruby 3.0.1
+  swift: { id: 'swift', versionIndex: '4' },         // Swift 5.3.3
+  kotlin: { id: 'kotlin', versionIndex: '3' },       // Kotlin 1.5.10
+};
 
+// ===============================
+// EXECUTE CODE (JDoodle)
+// ===============================
+export const executeCode = async (
+  language: string,
+  sourceCode: string,
+  stdin: string = ''
+) => {
   try {
-    const response = await fetch(PISTON_API_URL, {
+    // Translate frontend language to JDoodle API format, default to index '0'
+    const mapped = JDOODLE_MAP[language] || { id: language, versionIndex: '0' };
+
+    const response = await fetch('/api/run', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify({
-        language: runtimeLanguage,
-        version: LANGUAGE_VERSIONS[language] || '*',
-        files: [{ content: sourceCode }],
-        stdin: stdin, // ✅ Pass standard input here
+        script: sourceCode,
+        language: mapped.id,             // e.g., 'nodejs' instead of 'javascript'
+        versionIndex: mapped.versionIndex, // Pass the correct version index to your backend
+        stdin,
       }),
     });
 
     const data = await response.json();
+
     return data;
   } catch (error) {
     console.error('Execution failed:', error);
@@ -58,7 +73,9 @@ export const executeCode = async (language: string, sourceCode: string, stdin: s
   }
 };
 
-// 2. SAVE SNIPPET (Unchanged)
+// ===============================
+// SAVE SNIPPET
+// ===============================
 export const saveSnippet = async (
   userId: string,
   title: string,
@@ -72,6 +89,7 @@ export const saveSnippet = async (
       code,
       createdAt: serverTimestamp(),
     });
+
     return { success: true };
   } catch (error) {
     console.error('Error saving snippet:', error);
@@ -79,22 +97,38 @@ export const saveSnippet = async (
   }
 };
 
-// 3. GET USER SNIPPETS (Unchanged)
+// ===============================
+// GET USER SNIPPETS
+// ===============================
 export const getUserSnippets = async (userId: string) => {
   try {
-    const q = query(collection(db, 'users', userId, 'snippets'), orderBy('createdAt', 'desc'));
+    const q = query(
+      collection(db, 'users', userId, 'snippets'),
+      orderBy('createdAt', 'desc')
+    );
+
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as CodeSnippet);
+
+    return snapshot.docs.map(
+      doc => ({ id: doc.id, ...doc.data() }) as CodeSnippet
+    );
   } catch (error) {
     console.error('Error fetching snippets:', error);
     return [];
   }
 };
 
-// 4. DELETE SNIPPET (Unchanged)
-export const deleteSnippet = async (userId: string, snippetId: string) => {
+// ===============================
+// DELETE SNIPPET
+// ===============================
+export const deleteSnippet = async (
+  userId: string,
+  snippetId: string
+) => {
   try {
-    await deleteDoc(doc(db, 'users', userId, 'snippets', snippetId));
+    await deleteDoc(
+      doc(db, 'users', userId, 'snippets', snippetId)
+    );
   } catch (error) {
     console.error('Error deleting snippet:', error);
     throw error;

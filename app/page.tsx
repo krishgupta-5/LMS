@@ -168,7 +168,7 @@ export default function LandingPage() {
             <div className="relative w-full h-full">
               <Image
                 src="/logo_gif-s5Eujut_.gif"
-                alt="Babua LMS Logo"
+                alt="LMS Logo"
                 fill
                 className="object-contain drop-shadow-2xl"
                 unoptimized
@@ -178,7 +178,6 @@ export default function LandingPage() {
 
           {/* Headline */}
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tighter text-white mb-6 md:mb-8 leading-tight px-4">
-            BABUA{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500 pr-2">
               LMS
             </span>
@@ -270,7 +269,7 @@ export default function LandingPage() {
               <iframe
                 className="absolute inset-0 w-full h-full rounded-2xl"
                 src="https://www.youtube.com/embed/vMndRzz1SRo?si=0llLBeI2_1-zUW-V"
-                title="Our Journey - Babua LMS"
+                title="Our Journey - LMS"
                 frameBorder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen

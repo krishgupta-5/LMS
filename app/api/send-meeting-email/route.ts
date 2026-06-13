@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     });
 
     await transporter.sendMail({
-      from: `"Babua Plus" <${process.env.GMAIL_EMAIL}>`,
+      from: `"Plus" <${process.env.GMAIL_EMAIL}>`,
       to,
       subject: `Booking Confirmed: ${serviceName}`,
       html: `
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
         <p><b>Meeting Link:</b></p>
         <a href="${meetingLink}">${meetingLink}</a>
         <br/><br/>
-        <p>Babua Plus Team 🚀</p>
+        <p>Plus Team 🚀</p>
       `,
     });
 

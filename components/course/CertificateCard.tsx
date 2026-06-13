@@ -21,7 +21,7 @@ export default function CertificateCard() {
         <Trophy className="w-16 h-16 text-red-600 mb-6 drop-shadow-[0_0_15px_rgba(220,38,38,0.5)]" />
 
         <h4 className="text-xl font-black italic text-white mb-1 uppercase tracking-tight relative z-10">
-          Babua <span className="text-red-600">LMS</span>
+          <span className="text-red-600">LMS</span>
         </h4>
 
         <h5 className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-zinc-500 mb-8 relative z-10">

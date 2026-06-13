@@ -27,7 +27,7 @@ export default function Footer() {
     { name: 'Terms & Conditions', href: '/policies/terms' },
     { name: 'Privacy Policy', href: '/policies/privacy' },
     { name: 'Refund Policy', href: '/policies/refund' },
-    { name: 'Support', href: 'mailto:support@babualms.com', external: true },
+    { name: 'Support', href: 'mailto:support@lms.com', external: true },
   ];
 
   const socialLinks = [
@@ -72,13 +72,13 @@ export default function Footer() {
                 <div className="h-10 w-10 rounded-lg bg-zinc-900/50 backdrop-blur-sm border border-zinc-700/50 flex items-center justify-center relative z-10 overflow-hidden">
                   <img
                     src="/main-logo.png"
-                    alt="Babua LMS"
+                    alt="LMS"
                     className="h-7 w-7 object-contain opacity-90"
                   />
                 </div>
               </div>
               <span className="font-bold text-2xl tracking-tight group-hover:text-white transition-colors">
-                Babua <span className="text-red-500">LMS</span>
+                <span className="text-red-500">LMS</span>
               </span>
             </Link>
 
@@ -164,7 +164,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="flex flex-col sm:flex-row items-center gap-4 text-xs font-medium text-gray-600">
-            <span>&copy; {currentYear} Babua LMS. All rights reserved.</span>
+            <span>&copy; {currentYear} LMS. All rights reserved.</span>
           </div>
           <div className="flex items-center text-gray-500 text-xs font-medium">
             <span>Made with</span>

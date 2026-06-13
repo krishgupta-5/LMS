@@ -86,11 +86,11 @@ export default function Navbar() {
             <div className="h-10 w-10 rounded-lg bg-zinc-900/50 backdrop-blur-sm border border-zinc-700/50 flex items-center justify-center overflow-hidden">
               <img
                 src="/main-logo.png"
-                alt="Babua LMS"
+                alt="LMS"
                 className="h-7 w-7 object-contain opacity-90"
               />
             </div>
-            Babua <span className="text-red-500">LMS</span>
+            <span className="text-red-500">LMS</span>
           </Link>
 
           {/* --- RIGHT: ACTIONS --- */}
@@ -209,7 +209,7 @@ export default function Navbar() {
                 </svg>
               }
             >
-              Babua Plus
+              Plus
             </MenuItem>
 
             <MenuItem
@@ -217,7 +217,7 @@ export default function Navbar() {
               onClick={() => setIsOpen(false)}
               icon={<Code2 className="h-4 w-4" />}
             >
-              Babua Code Editor
+              Code Editor
             </MenuItem>
 
             <div className="my-1 h-px bg-white/10" />

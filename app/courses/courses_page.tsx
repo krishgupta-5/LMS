@@ -135,7 +135,7 @@ export default function CohortPageUI({ courses }: { courses?: any[] }) {
               variants={fadeInUp}
               className="text-4xl md:text-6xl lg:text-7xl font-black italic tracking-tighter uppercase leading-none mb-4"
             >
-              Babua <span className="text-red-600">Cohorts</span>
+              <span className="text-red-600">Cohorts</span>
             </motion.h1>
 
             <motion.p

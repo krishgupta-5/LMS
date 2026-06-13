@@ -10,7 +10,7 @@ export default function ShippingPage() {
         <div className="space-y-6 text-sm leading-relaxed">
           <h2 className="text-xl font-bold text-white mt-4">1. Digital Delivery</h2>
           <p>
-            Babua LMS sells exclusively digital products (Online Courses, Mentorship, and Digital
+            LMS sells exclusively digital products (Online Courses, Mentorship, and Digital
             Assets). <strong>No physical goods are shipped.</strong>
           </p>
 
@@ -25,7 +25,7 @@ export default function ShippingPage() {
           <p>
             If you do not receive access within 15 minutes of purchase, please check your spam
             folder or contact support at{' '}
-            <strong className="text-white">support@babualms.com</strong>.
+            <strong className="text-white">support@lms.com</strong>.
           </p>
         </div>
       </Container>

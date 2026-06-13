@@ -24,7 +24,7 @@ export default function RefundPage() {
           <h2 className="text-xl font-bold text-white mt-4">3. How to Request</h2>
           <p>
             To request a refund, email us at{' '}
-            <strong className="text-white">support@babualms.com</strong> with your Order ID. Refunds
+            <strong className="text-white">support@lms.com</strong> with your Order ID. Refunds
             are processed within 5-7 working days.
           </p>
 

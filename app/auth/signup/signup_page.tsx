@@ -132,7 +132,7 @@ export default function SignupPage() {
             <div className="absolute top-2 left-3 flex gap-2">
               <span className="text-[#ef4444]">public</span>
               <span className="text-[#569cd6]">class</span>
-              <span className="text-[#4ec9b0]">BabuaLMS</span>
+              <span className="text-[#4ec9b0]">LMS</span>
               <span className="text-zinc-500">{'{'}</span>
             </div>
             <div className="absolute top-8 left-3">
@@ -144,7 +144,7 @@ export default function SignupPage() {
             <div className="absolute top-14 left-6">
               <span className="text-[#569cd6]">System.out.println</span>
               <span className="text-zinc-500">(</span>
-              <span className="text-[#ce9178]">"WELCOME TO BABUA LMS"</span>
+              <span className="text-[#ce9178]">"WELCOME TO LMS"</span>
               <span className="text-zinc-500">);</span>
             </div>
             <div className="absolute top-20 left-3 text-zinc-500">{'}'}</div>
@@ -159,7 +159,7 @@ export default function SignupPage() {
         <div className="mt-12 text-center max-w-md">
           <h2 className="text-2xl font-bold mb-3 tracking-tight text-white">Unlock Pro Learning</h2>
           <p className="text-zinc-500 text-sm leading-relaxed font-medium">
-            Join thousands of students improving their skills with the Babua Learning Management
+            Join thousands of students improving their skills with our Learning Management
             System.
           </p>
         </div>
@@ -173,12 +173,12 @@ export default function SignupPage() {
             <div className="w-10 h-10 lg:w-12 lg:h-12 bg-zinc-900/50 backdrop-blur-sm border border-zinc-700/50 rounded-xl flex items-center justify-center mb-4 lg:mb-6 shadow-inner overflow-hidden">
               <img
                 src="/main-logo.png"
-                alt="Babua LMS"
+                alt="LMS"
                 className="h-7 w-7 lg:h-9 lg:w-9 object-contain opacity-90"
               />
             </div>
             <h1 className="text-2xl lg:text-3xl font-black italic tracking-wide uppercase text-white text-center">
-              WELCOME TO <span className="text-[#ef4444]">BABUA LMS</span>
+              WELCOME TO <span className="text-[#ef4444]">LMS</span>
             </h1>
             <p className="text-zinc-500 text-[10px] lg:text-xs font-medium mt-2 lg:mt-3 tracking-wide text-center">
               Sign up to create your account

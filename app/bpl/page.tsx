@@ -31,13 +31,14 @@ import {
 import { db } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
 
 export default function BPLPage() {
   const [hackathonConfig, setHackathonConfig] = useState<HackathonConfig | null>(null);
   const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
   const [pageVisibility, setPageVisibility] = useState({ bpl: true });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const handleHackathonConfigUpdate = async (updates: Partial<HackathonConfig>) => {
     try {
@@ -62,6 +63,24 @@ export default function BPLPage() {
           setPageVisibility(visibilitySnap.data() as typeof pageVisibility);
       } catch (error) {
         console.error('Error fetching hackathon data:', error);
+        setError(true);
+        // Set default values to ensure page renders
+        setHackathonConfig({
+          isActive: false,
+          isRegistrationOpen: false,
+          isSubmissionOpen: false,
+          joinLink: '#',
+          submitLink: '#',
+          problemTitle: 'Loading...',
+          problemDesc: 'Please wait while we load the hackathon details.',
+          problemRequirements: [],
+          problemPdf: '#',
+          deadline: new Date().toISOString(),
+          teamSize: '2-4',
+          rules: [],
+        });
+        setTimelineEvents([]);
+        setPageVisibility({ bpl: true });
       } finally {
         setLoading(false);
       }
@@ -90,9 +109,23 @@ export default function BPLPage() {
   if (!hackathonConfig) {
     return (
       <AppShell>
+        <div
+          className="fixed inset-0 z-0 pointer-events-none opacity-20"
+          style={{
+            backgroundImage: `linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)`,
+            backgroundSize: '40px 40px',
+          }}
+        />
+        <div className="fixed top-0 left-0 right-0 h-full bg-[#000000] -z-50" />
         <Container className="pt-8 sm:pt-16 pb-20 relative z-10">
-          <div className="flex items-center justify-center min-h-[50vh]">
-            <div className="text-red-400">Failed to load hackathon data</div>
+          <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
+            <Heart className="w-16 h-16 text-red-500 fill-red-500 mx-auto mb-6 animate-pulse" />
+            <h1 className="text-4xl md:text-6xl font-black text-white italic uppercase tracking-tighter mb-4 drop-shadow-2xl">
+              Coming Soon
+            </h1>
+            <p className="text-zinc-400 text-lg uppercase tracking-widest font-bold">
+              Premier League
+            </p>
           </div>
         </Container>
       </AppShell>
@@ -117,7 +150,7 @@ export default function BPLPage() {
               Coming Soon
             </h1>
             <p className="text-zinc-400 text-lg uppercase tracking-widest font-bold">
-              Babua Premier League
+              Premier League
             </p>
           </div>
         </Container>
@@ -143,7 +176,7 @@ export default function BPLPage() {
               Coming Soon
             </h1>
             <p className="text-zinc-400 text-lg uppercase tracking-widest font-bold">
-              Babua Premier League
+              Premier League
             </p>
           </div>
         </Container>
@@ -183,7 +216,7 @@ export default function BPLPage() {
 
           {/* Title */}
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-black italic tracking-tighter uppercase leading-none mb-6">
-            Babua <span className="text-red-600">Premier League</span>
+            <span className="text-red-600">Premier League</span>
           </h1>
 
           {/* Description */}

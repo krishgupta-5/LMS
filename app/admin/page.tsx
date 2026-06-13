@@ -270,7 +270,7 @@ export default function AdminDashboard() {
     bpl: true,
   });
 
-  // --- BABUA PLUS STATE (NEW) ---
+  // --- PLUS STATE (NEW) ---
   const [activePlusTab, setActivePlusTab] = useState<BookingType>('mock-interview');
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [meetingLinkInput, setMeetingLinkInput] = useState<string>('');
@@ -368,7 +368,7 @@ export default function AdminDashboard() {
         const defaultComm: CommunityConfig = {
           isActive: true,
           spotlight: {
-            title: 'Babua LMS Dashboard',
+            title: 'LMS Dashboard',
             description: 'A clean, scalable LMS built with Next.js.',
             demoLink: '',
             sourceLink: '',
@@ -555,7 +555,7 @@ ${meetingLinkInput}
 
 Please join on time.
 
-Babua Plus Team`
+Plus Team`
       );
 
       window.open(
@@ -590,7 +590,7 @@ Your ${booking.serviceName} has been reviewed.
 We will share feedback shortly.
 
 Thanks,
-Babua Plus Team`
+Plus Team`
       );
 
       window.open(
@@ -1239,7 +1239,7 @@ Babua Plus Team`
                 className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap ${activeTab === tab ? 'bg-red-600 text-white shadow-lg shadow-red-900/20' : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/5'}`}
               >
                 {tab === 'plus'
-                  ? 'Babua Plus'
+                  ? 'Plus'
                   : tab === 'subscription'
                     ? 'Subscription Manager'
                     : tab}
@@ -2765,7 +2765,7 @@ Babua Plus Team`
             </div>
           )}
 
-          {/* ======================= BABUA PLUS TAB (NEW) ======================= */}
+          {/* ======================= PLUS TAB (NEW) ======================= */}
           {activeTab === 'plus' && (
             <div className="lg:col-span-12">
               {/* SUB TABS */}

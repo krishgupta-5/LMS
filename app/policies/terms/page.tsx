@@ -11,7 +11,7 @@ export default function TermsPage() {
           <p>
             <strong>Last Updated: Dec 2025</strong>
           </p>
-          <p>Welcome to Babua LMS. By accessing our website, you agree to these terms.</p>
+          <p>Welcome to LMS. By accessing our website, you agree to these terms.</p>
 
           <h2 className="text-xl font-bold text-white mt-4">1. Usage</h2>
           <p>
@@ -21,7 +21,7 @@ export default function TermsPage() {
 
           <h2 className="text-xl font-bold text-white mt-4">2. Intellectual Property</h2>
           <p>
-            All course materials, videos, and code snippets are the property of Babua LMS. You may
+            All course materials, videos, and code snippets are the property of LMS. You may
             not reproduce or redistribute them without permission.
           </p>
 
@@ -33,7 +33,7 @@ export default function TermsPage() {
 
           <h2 className="text-xl font-bold text-white mt-4">4. Limitation of Liability</h2>
           <p>
-            Babua LMS is not liable for any damages arising from the use or inability to use our
+            LMS is not liable for any damages arising from the use or inability to use our
             services.
           </p>
         </div>

@@ -16,7 +16,7 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-export default function BabuaPlusPage() {
+export default function PlusPage() {
   return (
     <AppShell>
       {/* --- BACKGROUND LAYER (Matches Landing Page) --- */}
@@ -47,7 +47,6 @@ export default function BabuaPlusPage() {
 
           {/* Headline */}
           <h1 className="text-5xl sm:text-6xl md:text-8xl font-black tracking-tighter text-white mb-6 leading-none">
-            BABUA{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-600">
               PLUS
             </span>
@@ -188,7 +187,7 @@ export default function BabuaPlusPage() {
                       <Crown className="w-10 h-10 text-black" />
                     </div>
                     <div className="font-black text-2xl text-white uppercase tracking-widest">
-                      Babua
+                      Plus
                     </div>
                     <div className="font-bold text-xs text-yellow-500 uppercase tracking-[0.4em]">
                       Guidance
@@ -261,7 +260,7 @@ export default function BabuaPlusPage() {
         {/* --- TRUST FOOTER --- */}
         <div className="text-center mb-20 px-4">
           <p className="text-zinc-500 text-sm font-medium">
-            Babua Plus is built for real outcomes. No hidden charges. No pressure. Pay only for what
+            Plus is built for real outcomes. No hidden charges. No pressure. Pay only for what
             you need.
           </p>
         </div>

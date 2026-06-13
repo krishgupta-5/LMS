@@ -28,7 +28,7 @@ export default function TermsPage() {
             <section>
               <h2 className="text-xl font-bold text-white mb-4">1. Acceptance of Terms</h2>
               <p className="leading-relaxed">
-                By accessing and using Babua LMS ("the Service"), you accept and agree to be bound
+                By accessing and using LMS ("the Service"), you accept and agree to be bound
                 by the terms and provision of this agreement. If you do not agree to abide by the
                 above, please do not use this service.
               </p>
@@ -37,7 +37,7 @@ export default function TermsPage() {
             <section>
               <h2 className="text-xl font-bold text-white mb-4">2. Description of Service</h2>
               <p className="leading-relaxed">
-                Babua LMS is a Learning Management System designed to provide educational content
+                LMS is a Learning Management System designed to provide educational content
                 and resources to students. The service includes access to courses, learning
                 materials, and related educational tools.
               </p>
@@ -75,7 +75,7 @@ export default function TermsPage() {
             <section>
               <h2 className="text-xl font-bold text-white mb-4">5. Intellectual Property</h2>
               <p className="leading-relaxed">
-                All content, features, and functionality of the Service are owned by Babua LMS and
+                All content, features, and functionality of the Service are owned by LMS and
                 are protected by copyright, trademark, and other intellectual property laws. You may
                 not reproduce, distribute, or create derivative works without our express written
                 permission.
@@ -102,7 +102,7 @@ export default function TermsPage() {
             <section>
               <h2 className="text-xl font-bold text-white mb-4">8. Limitation of Liability</h2>
               <p className="leading-relaxed">
-                In no event shall Babua LMS, nor its directors, employees, partners, agents,
+                In no event shall LMS, nor its directors, employees, partners, agents,
                 suppliers, or affiliates, be liable for any indirect, incidental, special,
                 consequential, or punitive damages, including without limitation, loss of profits,
                 data, use, goodwill, or other intangible losses.
@@ -123,7 +123,7 @@ export default function TermsPage() {
               <p className="leading-relaxed">
                 If you have any questions about these Terms, please contact us at:
               </p>
-              <p className="text-[#ef4444] mt-2">legal@babua-lms.com</p>
+              <p className="text-[#ef4444] mt-2">legal@lms.com</p>
             </section>
 
             <div className="mt-12 pt-8 border-t border-zinc-800">

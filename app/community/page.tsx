@@ -170,7 +170,7 @@ export default function CommunityPage() {
               Coming Soon
             </h1>
             <p className="text-zinc-400 text-lg uppercase tracking-widest font-bold">
-              Babua Community
+              Community
             </p>
           </div>
         </Container>
@@ -202,14 +202,14 @@ export default function CommunityPage() {
               ></span>
             </div>
             <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-300">
-              Babua Community • {pageVisibility.community ? 'Live' : 'Offline'}
+              Community • {pageVisibility.community ? 'Live' : 'Offline'}
             </span>
           </div>
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black italic tracking-tighter uppercase leading-none mb-6">
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black italic text-white tracking-tighter uppercase leading-none mb-6">
             Join The <span className="text-green-500">Community</span>
           </h1>
           <p className="text-sm md:text-base text-zinc-500 max-w-xl leading-relaxed font-medium">
-            Learn together, stay accountable, and participate in hackathons with Babua Community.
+            Learn together, stay accountable, and participate in hackathons with our community.
           </p>
           <div className="flex flex-col sm:flex-row gap-6 w-full max-w-lg justify-center mt-4">
             <div className="relative group w-full">

@@ -1,5 +1,5 @@
 import { db } from '@/lib/firebase';
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
 
 // --- TYPES ---
 export interface HackathonConfig {
@@ -34,7 +34,7 @@ const DEFAULT_CONFIG: HackathonConfig = {
   isSubmissionOpen: false,
   problemTitle: 'Build a Cohort-based Learning Management System (LMS)',
   problemDesc:
-    "Design and build a cohort-based LMS inspired by Babua's learning philosophy. The system should focus on structured learning, clean UX, and scalability.",
+    "Design and build a cohort-based LMS inspired by our learning philosophy. The system should focus on structured learning, clean UX, and scalability.",
   problemPdf:
     'https://github.com/team-codebug/babua-dsa-patterns-course/blob/main/BPL-Problem-Statement.pdf',
   deadline: '2026-01-01',
@@ -103,11 +103,8 @@ export const getHackathonConfig = async (): Promise<HackathonConfig> => {
 
     if (docSnap.exists()) {
       return docSnap.data() as HackathonConfig;
-    } else {
-      // Create default config if it doesn't exist
-      await setDoc(docRef, DEFAULT_CONFIG);
-      return DEFAULT_CONFIG;
     }
+    return DEFAULT_CONFIG;
   } catch (error) {
     console.error('Error fetching hackathon config:', error);
     return DEFAULT_CONFIG;
@@ -131,11 +128,8 @@ export const getTimelineEvents = async (): Promise<TimelineEvent[]> => {
 
     if (docSnap.exists()) {
       return docSnap.data().events as TimelineEvent[];
-    } else {
-      // Create default timeline if it doesn't exist
-      await setDoc(docRef, { events: DEFAULT_TIMELINE });
-      return DEFAULT_TIMELINE;
     }
+    return DEFAULT_TIMELINE;
   } catch (error) {
     console.error('Error fetching timeline events:', error);
     return DEFAULT_TIMELINE;

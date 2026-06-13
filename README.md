@@ -1,18 +1,18 @@
-# Babua LMS – Cohort-Based Learning Platform
+# LMS – Cohort-Based Learning Platform
 
-Babua LMS is a cohort-based Learning Management System designed to provide **high-quality free education**, with optional paid services for learners who want deeper guidance and career support.
+LMS is a cohort-based Learning Management System designed to provide **high-quality free education**, with optional paid services for learners who want deeper guidance and career support.
 
-Access the platform at **Babua LMS** (https://babua-lms.vercel.app) and manage content through the **Admin Panel** (https://babua-lms.vercel.app/Admin).
+Access the platform at **LMS** (https://lms.vercel.app) and manage content through the **Admin Panel** (https://lms.vercel.app/Admin).
 
 ---
 
-## What is Babua LMS?
+## What is LMS?
 
-Babua LMS addresses a major gap in online education.
+LMS addresses a major gap in online education.
 
 Free learning resources are often scattered, unstructured, and overwhelming, making it difficult for learners to follow a clear path and stay consistent.
 
-Babua LMS solves this problem by offering:
+LMS solves this problem by offering:
 
 - Structured cohort-based learning
 - Module-wise and lesson-wise organization
@@ -47,9 +47,9 @@ All LMS content is fully dynamic and controlled through the Admin Panel, allowin
 
 ## Revenue Model (Optional Paid Services)
 
-Babua LMS follows a **freemium-first** model. Core education remains free, while career-focused services generate sustainable revenue.
+LMS follows a **freemium-first** model. Core education remains free, while career-focused services generate sustainable revenue.
 
-### Babua Guidance
+### Guidance
 
 Weekly live mentorship and accountability sessions designed to help learners stay consistent, resolve doubts, and follow a structured roadmap.
 
@@ -73,9 +73,9 @@ All paid services are optional and never block access to free learning content.
 
 ---
 
-## Babua Premier League (BPL)
+## Premier League (BPL)
 
-Babua LMS also runs **Babua Premier League (BPL)**, a project-based learning initiative focused on real-world exposure.
+LMS also runs **Premier League (BPL)**, a project-based learning initiative focused on real-world exposure.
 
 - Industry-inspired problem statements
 - Team-based collaboration
@@ -111,7 +111,7 @@ This project demonstrates:
 
 ## Pricing & Access Note
 
-Babua LMS keeps learning accessible by default.
+LMS keeps learning accessible by default.
 
 - All courses, cohorts, and learning content are available free of cost
 - Paid services are pay-per-use, not subscriptions
@@ -134,7 +134,7 @@ This ensures no learner is blocked from education due to financial constraints.
 
 ## Vision
 
-Babua LMS aims to become a trusted ecosystem where:
+LMS aims to become a trusted ecosystem where:
 
 - Learning remains free and structured
 - Career support is transparent and optional
